@@ -9,7 +9,7 @@ tags:
   - forgejo
   - caddy
   - crawlers
-publish: false
+publish: true
 ---
 
 My personal [Forgejo](https://forgejo.org/) instance was being crawled to death (like [every](https://people.kernel.org/monsieuricon/creepy-crawlies) [other](https://drolosoft.com/blog/ddos-by-ai-crawlers.html) [public](https://codeberg.org/forgejo/discussions/issues/320) [forges](https://erwanleboucher.dev/blog/under-attack/)). Thousands of home IPs, each asking for some file at some old commit, then disepeared, at 5 to 10 requests per second, on an old [Intel Atom N2800 (4 cores, 1.86GHz)](https://www.intel.com/content/www/us/en/products/sku/58917/intel-atom-processor-n2800-1m-cache-1-86-ghz/specifications.html) with a spinning hard drive. This has the side-effect of making my server really unresponsive (at best, fully broken at worst).
