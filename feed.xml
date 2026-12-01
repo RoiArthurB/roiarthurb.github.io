@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
 	<id>https://arthurbrugiere.fr/</id>
 	<title>Arthur Brugière</title>
 	<subtitle>Computer Researcher / IT Geek</subtitle>
@@ -7,17 +7,20 @@
 	<link rel="self" type="application/atom+xml" href="https://arthurbrugiere.fr/feed.xml" />
 	<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/" />
 	<author><name>Arthur Brugière</name></author>
-	<entry>
+	<rights>Posts are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) unless noted otherwise.</rights>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/11/small-coding-model-arc-igpu/</id>
 		<title>Tuning small LLMs on my ThinkPad&apos;s Arc iGPU: from backend, to fast(-ish) long context</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/11/small-coding-model-arc-igpu/" />
 		<published>2026-11-09T00:00:00.000Z</published>
 		<updated>2026-11-09T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="LLM" />
 		<category term="llama.cpp" />
 		<category term="intel" />
 		<category term="laptop" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">The xe driver, dense vs MoE, and speculative decoding at depth. What I measured running small models on an Arc 140T with llama.cpp SYCL.</summary>
 		<content type="html"><![CDATA[<p>I wanted a small local model to drive a coding agent on my laptop. No server, no cloud, just the integrated GPU (iGPU) of my ThinkPad. On a short prompt, with proper tuning, a small model decodes at about <em>20 tokens per second</em>, which is perfectly fine. The trouble starts when the context fills up, and a coding agent fills it up fast.</p>
 <p>This post is for anyone running llama.cpp on an Intel iGPU who wonders which knobs actually matter once the context grows. Three things came out of a few weeks of poking at it: the kernel driver matters (nearly doubles the speed), the model that wins on a short prompt (MoE) is not the one that wins at 13k tokens (dense), and speculative decoding goes from 1.7x faster on an empty context to 2x <em>slower</em> at 28k tokens.</p>
@@ -538,17 +541,19 @@ A word on noise: with two runs per prompt, the speculative numbers at depth vary
 <p>[^graph]: <code>GGML_SYCL_ENABLE_GRAPH=1</code>. On Ling, decode went from 22.9 to 22.4 t/s, which is noise. On MiniCPM5 it aborted with &quot;Graph nodes cannot depend on events from outside the graph&quot;.</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/11/trying-openvino-arc-igpu/</id>
 		<title>Trying OpenVINO on my ThinkPad&apos;s Arc iGPU</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/11/trying-openvino-arc-igpu/" />
 		<published>2026-11-09T00:00:00.000Z</published>
 		<updated>2026-11-09T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="LLM" />
 		<category term="llama.cpp" />
 		<category term="intel" />
 		<category term="openvino" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">Intel&apos;s own AI toolkit on Intel&apos;s own laptop chip should be a perfect match. I tried three ways in, here&apos;s why I went back to SYCL.</summary>
 		<content type="html"><![CDATA[<p>Intel makes the chip in my laptop, and Intel makes <a href="https://docs.openvino.ai/"><em>OpenVINO</em></a>, a toolkit to run AI models on Intel hardware: CPU, GPU and NPU from one runtime. On paper, it's the obvious way to run a small LLM on my ThinkPad. In practice, I struggled. A lot. Several times over the full month of October 2026: crashes, one silent fallback to the CPU, some requantization shenanigans before I got anything useful.</p>
 <p>No suspense: on an empty context, OpenVINO reads prompts nearly <em>three times faster</em> than <a href="https://arthurbrugiere.fr/blog/2026/11/small-coding-model-arc-igpu/">my llama.cpp SYCL setup</a>. But that number needs an asterisk, and past 8k tokens the advantage is gone. Here's my journey, every wall I hit, and why I stayed on SYCL.</p>
@@ -853,18 +858,20 @@ optimum-cli export openvino --model openbmb/MiniCPM5-2B --weight-format fp16 ~/m
 <p>[^double]: Most likely my test script's fault rather than OpenVINO's: the non-streaming run printed clean (if useless) text.</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/10/eduvpn-split-tunnel/</id>
 		<title>Making a split tunnel out of eduVPN for mail and intranet only</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/10/eduvpn-split-tunnel/" />
 		<published>2026-10-21T00:00:00.000Z</published>
 		<updated>2026-10-21T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="linux" />
 		<category term="network" />
 		<category term="wireguard" />
 		<category term="networkmanager" />
 		<category term="vpn" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">My institute wants me on a VPN to send mail, but I made that VPN carry only my mails and nothing more.</summary>
 		<content type="html"><![CDATA[<p>My institute (IRD) was hacked recently and is strengthening its security by requiring all users to use a VPN. As a result, I can only send mail from Thunderbird on my professional laptop when I'm connected to its <a href="https://www.eduvpn.org/">eduVPN</a> (an institutional VPN solution). The problem: I'm working in Vietnam and the VPN is hosted in France. I don't want my whole laptop behind that VPN for the sake of one SMTP server (a ping to <code>1.1.1.1</code> went from around <em>37 ms</em> to around <em>330 ms</em> on the VPN).</p>
 <figure>
@@ -1092,30 +1099,38 @@ $ sudo wg show eduVPN | grep handshake
 [^3]: EndeavourOS uses <code>systemd-resolvconf</code> instead.</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="fr">
 		<id>https://theconversation.com/fusion-ird-cnrs-les-specificites-de-lird-qui-seraient-perdues-a-la-suite-du-projet-de-reorganisation-289436</id>
 		<title>Fusion IRD‑CNRS : les spécificités de l’IRD qui seraient perdues à la suite du projet de réorganisation</title>
 		<link rel="alternate" type="text/html" href="https://theconversation.com/fusion-ird-cnrs-les-specificites-de-lird-qui-seraient-perdues-a-la-suite-du-projet-de-reorganisation-289436" />
 		<published>2026-09-23T00:00:00.000Z</published>
 		<updated>2026-09-23T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Alexis Drogoul</name><uri>https://orcid.org/0000-0002-9685-9199</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
+		<author><name>Edi Prifti</name><uri>https://orcid.org/0000-0001-8861-1305</uri></author>
+		<author><name>Jean-Daniel Zucker</name><uri>https://orcid.org/0000-0002-5597-7922</uri></author>
+		<author><name>Jihad Zahir</name><uri>https://orcid.org/0000-0003-1263-2593</uri></author>
+		<author><name>Mamadou Sy</name><uri>https://orcid.org/0000-0003-0597-1132</uri></author>
+		<author><name>Ramsès Djidjou-Demasse</name><uri>https://orcid.org/0000-0003-1684-5190</uri></author>
 		<category term="french research" />
 		<summary type="html">France’s proposed merger of the IRD with the CNRS could put at risk the IRD’s unique role in sustainable development research and eight decades of partnerships with countries in the Global South.</summary>
 		<content type="html"><![CDATA[<p>France’s proposed merger of the IRD with the CNRS could put at risk the IRD’s unique role in sustainable development research and eight decades of partnerships with countries in the Global South.</p>
 <p><a href="https://theconversation.com/fusion-ird-cnrs-les-specificites-de-lird-qui-seraient-perdues-a-la-suite-du-projet-de-reorganisation-289436">Read on The Conversation ↗</a></p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/09/my-inspiron-7-hours-battery/</id>
 		<title>My $50 flea-market Dell with 7+ hours of video on one charge</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/09/my-inspiron-7-hours-battery/" />
 		<published>2026-09-06T00:00:00.000Z</published>
 		<updated>2026-09-06T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="linux" />
 		<category term="laptop" />
 		<category term="energy" />
 		<category term="debian" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">How I turned a $50 flea-market Dell Inspiron 11 into my travel laptop, and got 7+ hours of video out of its damaged battery.</summary>
 		<content type="html"><![CDATA[<h1>Taming an Inspiron 11 for travel</h1>
 <p>This is my travel laptop. It's a <a href="https://dl.dell.com/manuals/all-products/esuprt_laptop/esuprt_inspiron_laptop/inspiron-11-3158-laptop_reference%20guide_en-us.pdf">Dell Inspiron 11 2-in-1</a> from 2015 that I bought at a flea market in Vietnam: it turned on, it cost very little, and now it goes everywhere with me. It's a ten-year-old machine with a <a href="https://www.intel.com/content/www/us/en/products/sku/88180/intel-core-i36100u-processor-3m-cache-2-30-ghz/specifications.html">6th gen i3 processor</a>, the only test that mattered before buying it was &quot;does it work?&quot;, and it did.</p>
@@ -1409,17 +1424,19 @@ network.predictor.enabled = false
 [^2]: https://linrunner.de/tlp/introduction.html</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/08/llama-server-lfm-parallel/</id>
 		<title>Three LFM2.5-2.6B in parallel on an iGPU</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/08/llama-server-lfm-parallel/" />
 		<published>2026-08-21T00:00:00.000Z</published>
 		<updated>2026-08-21T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="linux" />
 		<category term="LLM" />
 		<category term="llama.cpp" />
 		<category term="self-hosting" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">Ollama queued every request in a single slot because lfm2 is blocklisted from parallelism. llama-server fixed it.</summary>
 		<content type="html"><![CDATA[<p>Since <a href="https://arthurbrugiere.fr/blog/2026/08/ollama-intel-igpu/">my last post</a>, <a href="https://ollama.com">Ollama</a> has been serving <a href="https://www.liquid.ai/blog/lfm2-5-2-6b">LFM2.5-2.6B</a> from the Iris Xe iGPU of my Intel NUC. And, since it works, I started using it in my homelab.</p>
 <p><a href="https://openwebui.com">OpenWebUI</a> for chat, my <a href="https://hermes-agent.nousresearch.com">agent Hermes</a> pointed at the same Ollama endpoint, both expecting something that answers while they talk. Within a day or two, the machine felt broken again: I'd send one message and Ollama was slow again to begin answering, even when nothing else should have been talking to my model.</p>
@@ -1614,18 +1631,20 @@ How long does that cache live? Nothing expires by age; it's a question of how ma
 <p>[^2]: Most LLMs are transformers: every layer attends to every previous token, which is what makes them slow down as a conversation grows. LFM2 is a hybrid architecture. That specific design is why a 2.6B model reads 3,000 tokens at 240 tok/s on an iGPU, and why its speed barely moves as the conversation gets longer.</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/08/ollama-intel-igpu/</id>
 		<title>Running Ollama on iGPU on Linux</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/08/ollama-intel-igpu/" />
 		<published>2026-08-16T00:00:00.000Z</published>
 		<updated>2026-08-16T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="linux" />
 		<category term="LLM" />
 		<category term="ollama" />
 		<category term="intel" />
 		<category term="self-hosting" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">How I got 3x inference speed on a five-year-old Intel NUC iGPU</summary>
 		<content type="html"><![CDATA[<p>Like everyone, I'm interested in running my own <a href="https://en.wikipedia.org/wiki/Large_language_model">Large Language Models (LLM)</a>, so I installed Ollama in my homelab some time ago. Ollama is a tool to easily run LLM, and exposes this local AI as a server to be used by other applications. It's not the best tool to get the most out of the machine, but it's the simplest to install and manage with plenty of nice QoL.</p>
 <p>But, since I installed it, Ollama has been the most disappointing service on my home server. The machine I installed it on is an <a href="https://en.wikipedia.org/wiki/Intel_nuc">Intel NUC</a> <a href="https://www.asus.com/supportonly/nuc11pahi5/helpdesk_manual/">NUC11PAHi5</a> from 2021 (an <a href="https://www.intel.com/content/www/us/en/products/sku/208658/intel-core-i51135g7-processor-8m-cache-up-to-4-20-ghz/specifications.html">11th-gen Tiger Lake i5-1135G7</a> with 4 cores, 8 threads, Iris Xe graphics <em>(80@1.30 GHz)</em>, and 32 GB of RAM). It runs headless Debian 13, doesn't have a dedicated GPU and hosts a little less than 40 other Docker containers, all sharing the same 4 CPU cores.</p>
@@ -1887,16 +1906,18 @@ I made a follow-up article to continue to fine-tune my installation and run conc
 [^2]: I don't fully understand how quantization magic works. I just took the recommended one from LFM's own documentation, and generally that's what the internet recommends.</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/08/headscale-to-netbird-benchmark/</id>
 		<title>I benchmarked Headscale against NetBird, then migrated</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/08/headscale-to-netbird-benchmark/" />
 		<published>2026-08-14T00:00:00.000Z</published>
 		<updated>2026-08-14T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="linux" />
 		<category term="server" />
 		<category term="mesh-network" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">Two mesh VPNs, one Viettel CGNAT line, and the four measurements that moved my homelab off Headscale.</summary>
 		<content type="html"><![CDATA[<p>My homelab is not in one place. Some boxes run in my apartment in Hanoi, others at my parents' house in France, plus a few VPSs. Most machines sit behind routers I do not administer, and my laptop and phone move around with me. Reaching any of it from anywhere else used to mean port forwarding, or publishing a service to the open internet behind a login form and hoping for the best.</p>
 <p>A mesh <a href="https://en.wikipedia.org/wiki/Virtual_private_network">Virtual Private Network</a> (<em>mesh VPN</em> for short) solves that. Every machine gets a private address that belongs to it and an encrypted tunnel to every other machine, built peer-to-peer instead of routed through a central concentrator. <code>ssh my-server.internal</code> is the same command whether I type it from the living room or from a phone on 5G.</p>
@@ -2109,17 +2130,19 @@ ping -c 500 -i 0.05 nuc.nb.internal    # NetBird
 [^6]: I made a mistake while writing this article... Thanks <a href="https://old.reddit.com/r/Tailscale/comments/1vp753w/i_benchmarked_tailscale_against_netbird_then/p3v707d/">Reddit</a> for the correction!</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/08/disabling-a-touchscreen-for-good/</id>
 		<title>Disabling a touchscreen for good on X11 desktop</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/08/disabling-a-touchscreen-for-good/" />
 		<published>2026-08-13T00:00:00.000Z</published>
 		<updated>2026-08-13T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="linux" />
 		<category term="gui" />
 		<category term="X11" />
 		<category term="udev" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">A @reboot cron never disabled my laptop touchscreen. Finding the layer that does.</summary>
 		<content type="html"><![CDATA[<p>I own an old <a href="https://www.dell.com/support/product-details/en-vn/product/inspiron-11-3158-laptop/overview"><em>Dell Inspiron 2-in-1 11-3158</em></a> that I bought at a flea market years ago and made my travel machine: an i3-6100U running <a href="https://mxlinux.org/">MX Linux</a> with <a href="https://en.wikipedia.org/wiki/Cinnamon_(desktop_environment)">Cinnamon</a>, maxed at 8GB of DDR3 RAM[^1].</p>
 <figure>
@@ -2203,16 +2226,18 @@ $ sudo libinput list-devices | grep -i elan  # X11 and Wayland
 <p>[^1]: It's a 10-year-old machine, not the most powerful one, but it works very well and is good enough as a travel laptop 🧔‍♂️</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/08/quest-adb-setup-simple/</id>
 		<title>Auto-configuring Meta Quest headsets for classroom use with ADB</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/08/quest-adb-setup-simple/" />
 		<published>2026-08-10T00:00:00.000Z</published>
 		<updated>2026-08-10T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="meta quest" />
 		<category term="adb" />
 		<category term="network" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">How Meta Quest headsets are setup for classroom use in the SIMPLE Project.</summary>
 		<content type="html"><![CDATA[<p>To run a demo with some Meta Quest headsets, you need to be able to keep them connected to WiFi and keep their display on. Unfortunately, they ship with consumer defaults that fight you on that. The <a href="https://project-simple.eu/"><em>SIMPLE Project</em></a> handles this by pushing a complete ADB configuration profile every time a headset connects to the platform. Here's what the headset tries to do, why it breaks your demo, and how SIMPLE stops it.</p>
 <blockquote>
@@ -2340,16 +2365,18 @@ Disabling auto-updates keeps your fleet in a known software state, which is what
 <p>At least I'm happy to run them in the project now 😁</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/06/install-omv-8-without-ipv6/</id>
 		<title>Installing OpenMediaVault without IPv6</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/06/install-omv-8-without-ipv6/" />
 		<published>2026-06-04T00:00:00.000Z</published>
 		<updated>2026-06-04T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="linux" />
 		<category term="nas" />
 		<category term="network" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">When IPv6 is the future, but you can&apos;t connect to it</summary>
 		<content type="html"><![CDATA[<p>I needed a <a href="https://en.wikipedia.org/wiki/Network-attached_storage"><em>Network Attached Storage</em></a> (<em>NAS</em>) for my lab. I had a Dell Vostro 3888 sitting around, an i3-10100 with 20GB RAM, one SSD, and two 1TB HDDs. <a href="https://www.openmediavault.org">OpenMediaVault</a> (<em>OMV</em>) seemed like the obvious choice. The install should have taken twenty minutes. It took most of an afternoon, because I had no IPv6, and other issues.</p>
 <p>Here is every issue I ran into, in order, so you don't have to repeat my mistakes.</p>
@@ -2469,17 +2496,19 @@ Command: btrfs scrub start /srv/dev-disk-by-uuid-XXXX
 <p>[^1]: Microsoft made this change in Windows 11 24H2, released in late 2024. It affects both the SMB signing requirement and guest logon behavior on Pro and Enterprise editions. See <a href="https://techcommunity.microsoft.com/blog/filecab/accessing-a-third-party-nas-with-smb-in-windows-11-24h2-may-fail/4154300">Microsoft's official guidance on SMB signing and guest authentication</a>.</p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/05/packaging-nodejs-windows-sea/</id>
 		<title>Packaging a Node.js application with SEA and native binaries</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/05/packaging-nodejs-windows-sea/" />
 		<published>2026-05-29T00:00:00.000Z</published>
 		<updated>2026-05-29T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="windows" />
 		<category term="nodejs" />
 		<category term="sea" />
 		<category term="packaging" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">How a filename on Windows broke my full packaged application</summary>
 		<content type="html"><![CDATA[<p>Packaging a Node.js application into a single executable sounds like a solved problem. Tools exist. You build your JavaScript, bundle your assets, point a packager at your entry file, and you get a binary. On macOS and Linux, this workflow delivers. On Windows, with a native WebSocket module in your dependency tree, the same workflow produces a file that crashes before it prints a single log line.</p>
 <p>I spent several days in that gap between &quot;possible on paper&quot; and &quot;working in practice.&quot; The project is <a href="https://github.com/project-SIMPLE/simple.webplatform">SIMPLE Webplatform</a>, a Node.js application that bundles a web frontend, a WebSocket server (via <code>uWebSockets.js</code>, the fastest WebSocket implementation for Node.js with a minimal memory footprint), and all the background logic and streaming layer into one stack. Shipping it meant producing a single file that a researcher or developer could download and double-click without installing Node.js, opening a terminal, or running <code>npm install</code>.</p>
@@ -2554,15 +2583,17 @@ module.exports = mod.exports;
 <p><em>The full implementation is in <a href="https://github.com/project-SIMPLE/simple.webplatform/pull/151">project-SIMPLE/simple.webplatform#151</a>.</em></p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/05/macbook-air-access-point/</id>
 		<title>Using Your MacBook as a Local WiFi Access Point</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/05/macbook-air-access-point/" />
 		<published>2026-05-25T00:00:00.000Z</published>
 		<updated>2026-05-25T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="macOS" />
 		<category term="network" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">How I&apos;ve been able to use a MacBook Air as a router without internet connection.</summary>
 		<content type="html"><![CDATA[<h2>The Problem</h2>
 <p>I needed my MacBook Air M2 (Sonoma) to broadcast its own WiFi network, being a WiFi server instead of a client. Not to share an internet connection, just to create a local wireless network so other devices could connect to it and talk to each other. Think local development and setting up a private LAN without carrying a router.</p>
@@ -2634,16 +2665,18 @@ Settings seems to cache these parameters. Quit the Settings application before a
 <p>[^note]: I made a backup of <em>Zhuhuilin</em>'s scripts <a href="https://git.arthurbrugiere.fr/roiarthurb/macOS_Internet-Sharing_Without_Internet-Connection">here</a></p>
 ]]></content>
 	</entry>
-	<entry>
+	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/05/mq3-wireless-adb/</id>
 		<title>Making ADB Wireless more *accessible* on Meta Quest headsets</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/05/mq3-wireless-adb/" />
 		<published>2026-05-21T00:00:00.000Z</published>
 		<updated>2026-05-21T00:00:00.000Z</updated>
-		<author><name>Arthur Brugière</name><uri>https://arthurbrugiere.fr/</uri></author>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
 		<category term="meta quest" />
 		<category term="adb" />
 		<category term="network" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
 		<summary type="html">How I&apos;ve been able to enable ADB Wireless without user interaction.</summary>
 		<content type="html"><![CDATA[<p>Meta Quest headsets have a nasty habit of forgetting your wireless ADB trust relationship every time they reboot. For a research project deploying ten headsets to a classroom of teachers who've never touched a terminal, <em>&quot;just run <code>adb tcpip 5555</code> again&quot;</em> isn't a solution, it's a support ticket generator at best. I spent weeks trying to automate the &quot;Allow wireless debugging?&quot; popup out of existence. The path involved dead ends, Android security walls, and finally a brute-force accessibility hack that actually works.</p>
 <figure>
