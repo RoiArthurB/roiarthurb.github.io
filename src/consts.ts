@@ -6,6 +6,15 @@ export const SITE_DESCRIPTION = 'Computer Researcher / IT Geek';
 
 export const CV_URL = '/resume.pdf';
 
+// Default author (authors.json id) for posts that don't list `authors`.
+export const SITE_AUTHOR_ID = 'arthur-brugiere';
+
+// Licence of the blog posts. Rogue Scholar needs CC BY to archive them and mint DOIs.
+export const CONTENT_LICENSE = {
+  name: 'CC BY 4.0',
+  url: 'https://creativecommons.org/licenses/by/4.0/',
+};
+
 export const CONTACT = {
   organization: 'Arthur Brugière',
   addressLines: [

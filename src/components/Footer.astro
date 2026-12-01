@@ -2,6 +2,7 @@
 const today = new Date();
 import {
   CONTACT,
+  CONTENT_LICENSE,
   CV_URL,
   FOOTER_CREDIT,
   SITE_DESCRIPTION,
@@ -22,7 +23,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
                 {SITE_DESCRIPTION}
             </p>
             <div class="copyright">
-                &copy; {today.getFullYear()} {SITE_TITLE}.<br/>All rights reserved.
+                &copy; {today.getFullYear()} {SITE_TITLE}.<br/>Notebook posts under <a href={CONTENT_LICENSE.url} rel="license noopener" target="_blank">{CONTENT_LICENSE.name}</a>.
             </div>
         </div>
 
@@ -307,6 +308,10 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         font-size: 0.85rem;
         color: var(--color-text-muted);
         line-height: 1.5;
+    }
+    .copyright a {
+        color: inherit;
+        text-decoration: underline;
     }
     address {
         font-style: normal;
