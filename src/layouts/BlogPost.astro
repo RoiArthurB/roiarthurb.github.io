@@ -8,7 +8,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import Giscus from '../components/Giscus.astro';
-import { CONTENT_LICENSE } from '../consts';
+import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
 import { getPostAuthors } from '../utils/authors';
 import { url } from '../utils/paths';
 
@@ -16,10 +16,40 @@ type Props = CollectionEntry<'blog'>['data'] & { id?: string, headings?: { depth
 
 const { title, description, pubDate, updatedDate, heroImage, authors, tags, lang = 'en', doi, id, headings = [], toc, comments = true, readingTime } = Astro.props;
 // Highwire Press tags (read by Google Scholar & Zotero) want every author, even ones missing from authors.json.
-const citationAuthors = getPostAuthors(authors).map((author) => author.name);
+const postAuthors = getPostAuthors(authors);
 const citationDate = pubDate.toISOString().slice(0, 10).replaceAll('-', '/');
 const doiUrl = doi ? `https://doi.org/${doi}` : undefined;
 const fallbackHero = id ? url(`/blog/${id}.webp`) : url('/og.webp');
+
+// schema.org description of the post. JSON.stringify drops the undefined fields.
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	'@id': canonicalUrl,
+	url: canonicalUrl,
+	mainEntityOfPage: canonicalUrl,
+	headline: title,
+	description,
+	datePublished: pubDate.toISOString(),
+	dateModified: (updatedDate ?? pubDate).toISOString(),
+	inLanguage: lang,
+	image: id ? new URL(url(`/blog/${id}.webp`), Astro.site).href : undefined,
+	keywords: tags,
+	license: CONTENT_LICENSE.url,
+	isPartOf: { '@type': 'Blog', name: SITE_TITLE, url: new URL(url('/blog'), Astro.site).href },
+	author: postAuthors.map(({ name, orcid, website }) => ({
+		'@type': 'Person',
+		'@id': orcid,
+		name,
+		url: website,
+		sameAs: orcid,
+	})),
+	sameAs: doiUrl,
+	identifier: doi ? { '@type': 'PropertyValue', propertyID: 'DOI', value: doi, url: doiUrl } : undefined,
+};
+// A literal `</script>` in a title would close the tag early.
+const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 ---
 
 <html lang={lang}>
@@ -33,11 +63,12 @@ const fallbackHero = id ? url(`/blog/${id}.webp`) : url('/og.webp');
 		<!-- Scholarly metadata: licence + citation tags for Google Scholar, Zotero and DOI resolvers -->
 		<link rel="license" href={CONTENT_LICENSE.url} />
 		<meta name="citation_title" content={title} />
-		{citationAuthors.map((name) => <meta name="citation_author" content={name} />)}
+		{postAuthors.map(({ name }) => <meta name="citation_author" content={name} />)}
 		<meta name="citation_publication_date" content={citationDate} />
 		<meta name="citation_language" content={lang} />
 		{doi && <meta name="citation_doi" content={doi} />}
-		{doi && <meta name="dc.identifier" content={`doi:${doi}`} />}
+		{doi && <meta name="DC.Identifier" content={`doi:${doi}`} />}
+		<script is:inline type="application/ld+json" set:html={jsonLdHtml} />
 		<style>
 			html {
 				scroll-padding-top: 5.5rem; /* Account for sticky header height when scrolling to anchors */
