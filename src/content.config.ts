@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { isDoi, normalizeDoi } from './utils/doi';
 
 type SchemaContext = { image: () => any };
 
@@ -24,7 +25,11 @@ const blog = defineCollection({
 			url: z.string().url().optional(),
 			publisher: z.string().optional(),
 			lang: z.string().optional(),
-			doi: z.string().optional(),
+			// Bare DOI or full doi.org URL: always stored as the bare `10.xxxx/…` form.
+			doi: z.string()
+				.transform(normalizeDoi)
+				.refine((doi) => doi === undefined || isDoi(doi), { message: 'Not a valid DOI (expected 10.xxxx/… or https://doi.org/10.xxxx/…)' })
+				.optional(),
 			archived: z.string().url().optional(),
 		}).refine((data) => !data.url || data.publisher, {
 			message: 'External posts (with a `url`) need a `publisher`',
