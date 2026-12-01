@@ -22,8 +22,8 @@
 		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
 		<rights>CC BY 4.0</rights>
 		<summary type="html">A swarm of headless Chromes on home IPs was crushing the little Atom box hosting my forge. No Anubis, no Cloudflare, just Caddy. Here&apos;s every attempt until the bots got nothing but a 401.</summary>
-		<content type="html"><![CDATA[<p>My personal <a href="https://forgejo.org/">Forgejo</a> instance was being crawled to death (like <a href="https://people.kernel.org/monsieuricon/creepy-crawlies">every</a> <a href="https://drolosoft.com/blog/ddos-by-ai-crawlers.html">other</a> <a href="https://codeberg.org/forgejo/discussions/issues/320">public</a> <a href="https://erwanleboucher.dev/blog/under-attack/">forges</a>). Thousands of home IPs, each asking for some file at some old commit, then disepeared, at 5 to 10 requests per second, on an old <a href="https://www.intel.com/content/www/us/en/products/sku/58917/intel-atom-processor-n2800-1m-cache-1-86-ghz/specifications.html">Intel Atom N2800 (4 cores, 1.86GHz)</a> with a spinning hard drive. This has the side-effect of making my server really unresponsive (at best, fully broken at worst).</p>
-<p>Spoiler: I didn't make the forge private and I didn't want to put <a href="https://github.com/TecharoHQ/anubis">Anubis</a> or Cloudflare in front of it. All I did is a couple of lines of <a href="https://caddyserver.com/">Caddy</a> config which now blocks anonymous requests for the expensive pages before Forgejo even hears about it, and Forgejo went from <em>118 % CPU</em> to it's normal <em>0.3 %</em>.</p>
+		<content type="html"><![CDATA[<p>My personal <a href="https://forgejo.org/">Forgejo</a> instance was being crawled to death (like <a href="https://people.kernel.org/monsieuricon/creepy-crawlies">every</a> <a href="https://drolosoft.com/blog/ddos-by-ai-crawlers.html">other</a> <a href="https://codeberg.org/forgejo/discussions/issues/320">public</a> <a href="https://erwanleboucher.dev/blog/under-attack/">forge</a>). Thousands of home IPs, each asking for some file at some old commit and then disappearing, at 5 to 10 requests per second, on an old <a href="https://www.intel.com/content/www/us/en/products/sku/58917/intel-atom-processor-n2800-1m-cache-1-86-ghz/specifications.html">Intel Atom N2800 (2 cores / 4 threads, 1.86 GHz)</a> with a spinning hard drive. This had the side effect of making my server really unresponsive at best, and fully broken at worst.</p>
+<p>Spoiler: I didn't make the forge private and I didn't want to put <a href="https://github.com/TecharoHQ/anubis">Anubis</a> or Cloudflare in front of it. All I did was add a couple of lines of <a href="https://caddyserver.com/">Caddy</a> config, which now block anonymous requests for the expensive pages before Forgejo even hears about them, and Forgejo went from <em>118 % CPU</em> to its normal <em>0.3 %</em>.</p>
 <blockquote>
 <p>[!NOTE]
 <a href="https://caddyserver.com/" target="_blank" rel="noopener noreferrer"><img src="https://arthurbrugiere.fr/images/2026/11/keeping-my-forgejo-public-against-ai-crawlers-with-caddy-logo.svg" alt="Caddy logo" style="box-shadow: none;"></a></p>
@@ -33,9 +33,9 @@
 </blockquote>
 <h2>My forge, my tiny server</h2>
 <p>The forge is my personal and public backup.</p>
-<p>Most of my work lives on GitHub, but GitHub isn't a place I control and things can vanish one day<a href="TOOD">^github</a>. There's also some projects I don't want to share at all (like the git backup of my Obsidian vault, some fun personal projects, etc). So everything gets a copy on my own Forgejo: current projects, old ones, code snippets for this blog, mirrors of the projects I work on. It's a personal forge that basically no one but me uses. I'm also a self-hosting addict, so I had to you know 🤷</p>
+<p>Most of my work lives on GitHub, but GitHub isn't a place I control and things can vanish one day. There are also some projects I don't want to share at all (like the git backup of my Obsidian vault, some fun personal projects, etc). So everything gets a copy on my own Forgejo: current projects, old ones, code snippets for this blog, mirrors of the projects I work on. It's a personal forge that basically no one but me uses. I'm also a self-hosting addict, so I had to, you know 🤷</p>
 <p>One important thing there is that I do want it public. Anyone should be able to read and clone the open stuff. Account creation is closed, so &quot;public&quot; means browsing and cloning, nothing more.</p>
-<p>It runs on a small rented bare-metal server at OVH, hosts a small dozen of Docker containers (such as my <a href="https://opencloud.eu/">OpenCloud</a> with its <a href="https://radicale.org/">Radicale</a> calendar, a mail archive, an RSS reader, a CI runner...):</p>
+<p>It runs on a small rented bare-metal server at OVH, which hosts a small dozen Docker containers (such as my <a href="https://opencloud.eu/">OpenCloud</a> with its <a href="https://radicale.org/">Radicale</a> calendar, a mail archive, an RSS reader, a CI runner...):</p>
 <table>
 <thead>
 <tr>
@@ -70,12 +70,12 @@
 </tr>
 </tbody>
 </table>
-<p>I noticed my server was struggling because OpenCloud and Radicale synchronisation kept breaking, and the whole machine sat under a huge constant load. My <a href="https://github.com/henrygd/beszel">Beszel</a> monitoring summarize it as such:</p>
+<p>I noticed my server was struggling because OpenCloud and Radicale synchronisation kept breaking, and the whole machine sat under a huge constant load. My <a href="https://github.com/henrygd/beszel">Beszel</a> monitoring sums it up like this:</p>
 <figure>
     <img src="https://arthurbrugiere.fr/images/2026/11/keeping-my-forgejo-public-against-ai-crawlers-with-caddy-beszel.webp" alt="Beszel dashboard over 30 days: system CPU with spikes up to about 50 % from mid-October to November 2, then flat at a few percent; Docker CPU shows Forgejo using 40 % of the 42 % total on October 31" />
     <figcaption>30 days of Beszel. The holes in the Docker graphs aren't missing data from my side: the server was so busy it couldn't even report to Beszel 😅</figcaption>
 </figure>
-<p>That's a 30-day average view, so the real peaks were worse (100%). On October 31 at 19:30 (when it was crawled under bots), Forgejo alone was using <em>40 %</em> of the <em>42 %</em> total container CPU. Then, from November 3 on (once I finished blocking everything), flat.</p>
+<p>That's a 30-day average view, so the real peaks were worse (100%). On October 31 at 19:30 (while it was buried under bots), Forgejo alone was using <em>40 %</em> of the <em>42 %</em> total container CPU. Then, from November 3 on (once I finished blocking everything), flat.</p>
 <p>What I wanted:</p>
 <ol>
 <li>The forge stays public</li>
@@ -94,13 +94,13 @@
     # ...
     cpus: 2   # at most 2 of the 4 threads
     mem_limit: 512m # also limit the RAM usage
-    memswap_limit: 1g # also offload to saw, even tho stupid on HDD
+    memswap_limit: 1g # also allow swapping, even though it's stupid on an HDD
 </code></pre>
 <p><code>docker stats</code> just before:</p>
 <pre><code class="language-txt">NAME               CPU %     MEM USAGE / LIMIT     MEM %
 docker-forgejo-1   118.63%   416.1MiB / 512MiB     81.28%
 </code></pre>
-<p>My server is responsive again, but this isn't fixing the flooding problem. All it does is giving an infinite queue to the service and everything is just slower to answer from my server (making it bad to use for me too in the mean time).</p>
+<p>My server is responsive again, but this isn't fixing the flooding problem. All it does is give the service an infinite queue, and everything on my server is just slower to answer (making it bad to use for me too in the meantime).</p>
 <p>So I went to look at what the flood was and how to stop it.</p>
 <h3>What the logs said</h3>
 <pre><code class="language-log">[...]
@@ -113,20 +113,20 @@ GET /gama-platform/gama/src/commit/f0c691e1.../gama.core/src/gama/gaml/operators
 </code></pre>
 <blockquote>
 <p>[!NOTE]
-Most of the logs will be trimmed: commit hashes shortened (nothing interesting there), and only the last two octets of each IP hidden, since these are random people's home connections I don't want to list them.</p>
+Most of the logs will be trimmed: commit hashes shortened (nothing interesting there), and the last two octets of each IP hidden, since these are random people's home connections and I don't want to list them.</p>
 </blockquote>
 <p>Each line has a different IP and asks for a single file <em>at a specific commit</em>: the file view (<code>src/commit</code>), the raw file (<code>raw/commit</code>), its history (<code>commits/commit</code>) or its <em>blame</em> (who wrote each line, <code>blame/commit</code>). Each of those makes Forgejo run git operations, between 150 ms and 2 s of CPU on this machine. And it almost always hits <code>gama-platform/*</code>: my mirrors of the <a href="https://gama-platform.org/">GAMA</a> platform, a big Java project with years of history. For a crawler, thousands of commits times thousands of files is a practically infinite list of URLs.</p>
 <p>Banning IPs was pointless: they rotate on every request. That's a <a href="https://en.wikipedia.org/wiki/Proxy_server"><em>residential proxy</em></a> network: the scraper rents bandwidth on ordinary home and mobile connections, so its traffic looks like regular people[^proxies].</p>
-<p>The quick fix was to set, within Forgejo, the GAMA organisation to &quot;limited&quot; (the organisation and its repo are only visible to logged-in users), and the load dropped (almost) right away. But it also hid exactly what I wanted to keep the forge public as I'm the only existing user on it.</p>
+<p>The quick fix was to set, within Forgejo, the GAMA organisation to &quot;limited&quot; (the organisation and its repo are only visible to logged-in users), and the load dropped (almost) right away. But it also hid exactly what I wanted to keep public, and since I'm the only user on the forge, nobody could see those projects anymore.</p>
 <h2>Idea 2: a cookie to identify browsers</h2>
 <p>Since each crawler request comes from a different IP, I figured they don't keep any state (some one-shot requests fetching pages with curl commands or such).</p>
-<p>So the idea is: block the commit-pinned paths in Caddy, and let a request through only if it carries a custom <a href="https://en.wikipedia.org/wiki/HTTP_cookie">cookie</a>. Without one, Caddy answers with a tiny page that sets the cookie and reloads itself to redirect to the requested page. A browser goes through in a blink, a (bad) script would never.</p>
+<p>So the idea is: block the commit-pinned paths in Caddy, and let a request through only if it carries a custom <a href="https://en.wikipedia.org/wiki/HTTP_cookie">cookie</a>. Without one, Caddy answers with a tiny page that sets the cookie and reloads itself to redirect to the requested page. A browser goes through in a blink, a (bad) script never would.</p>
 <blockquote>
 <p>[!TIP]
 My first version was simpler/dumber and simply returned a 403 on those paths. But I did it like an ass and I immediately locked myself out 😂</p>
 <p>When you open a file from a commit (even the latest one), Forgejo links to it through <code>/src/commit/&lt;sha&gt;/…</code>. Hence the cookie version:</p>
 </blockquote>
-<pre><code class="language-plaintext"># My reversed forge URL, please don't crawl
+<pre><code class="language-plaintext"># My reverse-proxied forge URL, please don't crawl
 git.arthurbrugiere.fr {
 	# Heavy page and no cookie? Set one and reload
 	@pinned_nocookie {
@@ -151,7 +151,7 @@ git.arthurbrugiere.fr {
 </code></pre>
 <p>I set the organisation public again, and the bot traffic showed up within seconds... Crap...</p>
 <h3>A fatty forge</h3>
-<p>Actually, I noticed in the log something even worst:</p>
+<p>Actually, I noticed something even worse in the logs:</p>
 <pre><code class="language-log">GET /gama-platform/gama.old/archive/f2618e4c...:ummisco.gama.ui.modeling.tar.gz for 88.177.x.x, 200 OK in 2108.2ms
 GET /gama-platform/gama.experimental/archive/GAMA_1.9.0:ummisco.gama.extension.hecras/models/GAMA%20to%20hecras/Phuc%20Xa%20Simulation.zip for 47.82.x.x, elapsed 3991.6ms
 GET /gama-platform/gama.old/rss/branch/GAMA_MPI/msi.gama.models/models/Toy%20Models/Comodels/.project for 47.79.x.x, 200 OK in 2130.2ms
@@ -161,22 +161,22 @@ GET /gama-platform/gama.old/rss/branch/GAMA_MPI/msi.gama.models/models/Toy%20Mod
 2.7G    ./forgejo/gitea/repo-archive
 </code></pre>
 <p>2.7 GB of tarballs nobody will ever download, sitting on my tired HDD. I purged them from <em>Site Administration -&gt; Maintenance operations</em> (back down to 9.5 MB), then extended the regex to every expensive page type I could think of: <code>src|raw|blame|commits|commit|archive|rss|atom|compare|graph|activity</code>.</p>
-<h3>Not your usual script-kiddy</h3>
+<h3>Not your usual script kiddie</h3>
 <p>It held for a few hours. Then:</p>
-<pre><code class="language-log">GET /favicon.ico for 104.105.x.x, 301 Moved Permanently in 0.1ms
-GET /gama-platform/gama/src/commit/ee250296.../gama.feature.devtools/build.properties for 104.105.x.x, 200 OK in 228.4ms
+<pre><code class="language-log">GET /favicon.ico for 104.165.x.x, 301 Moved Permanently in 0.1ms
+GET /gama-platform/gama/src/commit/ee250296.../gama.feature.devtools/build.properties for 104.165.x.x, 200 OK in 228.4ms
 GET /favicon.ico for 104.165.x.x, 301 Moved Permanently in 0.1ms
 GET /gama-platform/gama/blame/commit/b6030ce2.../gama.core/src/gama/core/util/IReference.java for 104.165.x.x, 200 OK in 462.5ms
 </code></pre>
 <p>The interesting part is the <code>/favicon.ico</code> being fetched before each page.</p>
-<p>Scripts don't fetch favicons, that's a browser thing. These bots run a real <a href="https://en.wikipedia.org/wiki/Headless_browser">headless browser</a> (Chrome without a window), which happily stores my cookie, follows my refresh and whatever simple system I'll set to block one-shot fetch. Each request gets a fresh browser on a fresh home IP, and from Caddy's point of view it's a <em>human</em> visitor like any other. The cookie trick only filters the dumb scrapers.</p>
+<p>Scripts don't fetch favicons, that's a browser thing. These bots run a real <a href="https://en.wikipedia.org/wiki/Headless_browser">headless browser</a> (Chrome without a window), which happily stores my cookie, follows my refresh and gets past whatever simple system I set up to block one-shot fetches. Each request gets a fresh browser on a fresh home IP, and from Caddy's point of view it's a <em>human</em> visitor like any other. The cookie trick only filters the dumb scrapers.</p>
 <h2>Idea 3: a slow queue of requests</h2>
 <p>If I can't tell the bots apart, maybe I can at least limit how many expensive pages Forgejo builds at the same time and make my forge less interesting to crawl. Caddy's <code>reverse_proxy</code> can cap its connections to the backend (<code>max_conns_per_host 2</code>), and extra requests wait in a queue. That would keep the CPU in check, sure.</p>
 <p>However, the bots send at least 5 requests per second, Forgejo can answer maybe 2 to 6 per second, so the queue only ever grows. A real visitor would sit at the end of it behind hundreds/thousands of bot requests, and never get the page. Rejecting the extra requests instead of queuing them isn't better: a human would just get the same &quot;busy&quot; odds as a bot.</p>
 <h2>Idea 4: logged in or nothing</h2>
 <p>That leaves one thing the bots can't fake: an account on my forge. <a href="https://gitea.com">Gitea</a> (the project Forgejo forked from) has a <code>REQUIRE_SIGNIN_VIEW = expensive</code> setting for exactly this, which keeps the expensive pages for logged-in users. As far as I could find, Forgejo doesn't have it as of November 2026, so let's do it by hand!</p>
 <h3>Asking Forgejo who's logged in</h3>
-<p>The trick comes from <a href="https://blog.tusooa.xyz/2026/07/09/Stop-crawling-my-code-repositories/">tusooa's post on the same crawlers</a>: ask Forgejo for a cheap page that needs a login. <code>/user/settings</code> returns <code>200</code> if you're logged in and a <code>303</code> redirect to the login page if not. Caddy's <a href="https://caddyserver.com/docs/caddyfile/directives/forward_auth"><code>forward_auth</code></a> does exactly that: before proxying a request, it sends a copy to another URL (with the same visitor identity, ie. cookies) and only continues on a <code>2xx</code>. Anything else goes straight back to the client:</p>
+<p>The trick comes from <a href="https://blog.tusooa.xyz/2026/07/09/Stop-crawling-my-code-repositories/">tusooa's post on the same crawlers</a>: ask Forgejo for a cheap page that needs a login. <code>/user/settings</code> returns <code>200</code> if you're logged in and a <code>303</code> redirect to the login page if not. Caddy's <a href="https://caddyserver.com/docs/caddyfile/directives/forward_auth"><code>forward_auth</code></a> does exactly that: before proxying a request, it sends a copy to another URL (with the same visitor identity, i.e. cookies) and only continues on a <code>2xx</code>. Anything else goes straight back to the client:</p>
 <pre><code class="language-plaintext">	# Long list of all the expensive pages
 	@heavy path_regexp ^/[^/]+/[^/]+/(src/commit|src/tag|raw/commit|blame|commits|commit|archive|rss|atom|compare|graph|activity)(/|$)
 	handle @heavy {
@@ -198,13 +198,13 @@ GET /gama-platform/gama/blame/commit/b6030ce2.../gama.core/src/gama/core/util/IR
 GET /favicon.ico for 189.81.x.x, 301 Moved Permanently in 0.1ms
 GET /user/login for 189.81.x.x, 200 OK in 12.0ms
 </code></pre>
-<p>What it means: The <code>/user/settings</code> line is Caddy's check (logged with the bot's IP), then the bot's browser follows the redirect to the login page and grabs the favicon on the way. About 13 ms per bot request, instead of 200 to 4,000 ms of CPU work.</p>
+<p>What it means: the <code>/user/settings</code> line is Caddy's check (logged with the bot's IP), then the bot's browser follows the redirect to the login page and grabs the favicon on the way. About 13 ms per bot request, instead of 200 to 4,000 ms of CPU work.</p>
 <h3>Not even asking Forgejo</h3>
 <p>13 ms at 10 requests per second is fine, but it still meant work on my machine. So I looked at what cookies Forgejo sets for an anonymous visitor:</p>
 <pre><code class="language-bash">$ curl -sI https://git.arthurbrugiere.fr/ | grep -i set-cookie
 $
 </code></pre>
-<p>Nothing. Forgejo only gives you a session cookie once you log in. This means that a request without one can't come from a logged-in user, so Caddy can identify them without asking Forgejo and answer it alone, with a small 401 page and a login link that brings you back to the file you wanted:</p>
+<p>Nothing. Forgejo only gives you a session cookie once you log in. This means that a request without one can't come from a logged-in user, so Caddy can identify them without asking Forgejo and answer them alone, with a small 401 page and a login link that brings you back to the file you wanted:</p>
 <pre><code class="language-plaintext">	@heavy_anonymous {
 		path_regexp ^/[^/]+/[^/]+/(src/commit|src/tag|raw/commit|blame|commits|commit|archive|rss|atom|compare|graph|activity)(/|$)
 		# Forgejo's session cookie, and the &quot;remember me&quot; one
@@ -216,7 +216,7 @@ $
 	}
 </code></pre>
 <p>It goes before <code>handle @heavy</code>, which stays for anyone carrying a cookie: if a bot ever forges one, it falls back to the login check and still gets nothing. The cookie names are Forgejo's defaults[^cookie]; check yours in your browser's dev tools while logged in.</p>
-<p>Since then, nearly all the bot traffic Forgejo sees is the favicon their browsers fetch after reading my 401 page, 0.1 ms each. A trickle of old-branch file views remains (<code>src/branch/GAMA_1.8.1/…</code>, about one a minute at 100 to 300 ms), which is the swarm finishing whatever URLs list it can still reach. If it ever grows, <code>src/branch</code> can join the regex.</p>
+<p>Since then, nearly all the bot traffic Forgejo sees is the favicon their browsers fetch after reading my 401 page, 0.1 ms each. A trickle of old-branch file views remains (<code>src/branch/GAMA_1.8.1/…</code>, about one a minute at 100 to 300 ms), which is the swarm finishing whatever URLs it can still reach. If it ever grows, <code>src/branch</code> can join the regex.</p>
 <h2>The extras I added anyway</h2>
 <p>Two more things went in along the way. Neither did anything against the residential swarm, but they're cheap:</p>
 <ul>
@@ -276,7 +276,7 @@ with open(sys.argv[1], &quot;w&quot;) as f:   # written in place, so a bind moun
 <pre><code class="language-txt">0 4 * * 1  python3 /etc/caddy/update-blocklist.py /etc/caddy/blocklist.caddy &amp;&amp; systemctl reload caddy
 </code></pre>
 </details>
-<h2>The final script</h2>
+<h2>The final config</h2>
 <p>Here's the final Forgejo site block that I'm using:</p>
 <pre><code class="language-plaintext">import blocklist.caddy   # defines (block_scrapers)
 
@@ -284,7 +284,7 @@ git.arthurbrugiere.fr {
 	import block_scrapers   # cloud IP ranges, dropped
 	import block_aibots     # declared AI User-Agents, dropped
 
-	# Proactively block visit without any cookie on heavy pages
+	# Proactively block visits without any cookie on heavy pages
 	@heavy_anonymous {
 		path_regexp ^/[^/]+/[^/]+/(src/commit|src/tag|raw/commit|blame|commits|commit|archive|rss|atom|compare|graph|activity)(/|$)
 		not header_regexp Cookie (i_like_gitea|gitea_incredible)=
@@ -309,7 +309,7 @@ git.arthurbrugiere.fr {
 	}
 }
 </code></pre>
-<p>What does it mean for visitors:</p>
+<p>What it means for visitors:</p>
 <table>
 <thead>
 <tr>
@@ -346,7 +346,7 @@ git.arthurbrugiere.fr {
 </tr>
 </tbody>
 </table>
-<p>The main inconvenience is that an anonymous visitor can't dig into the history in the browser. That's a minor inconvenience still as, again, most projects are mirrors and it still allows to clone the repo and run <code>git log</code> like a grown-up, and release attachments are still downloadable. I can live with that drawback.</p>
+<p>The main inconvenience is that an anonymous visitor can't dig into the history in the browser. It's still a minor one since, again, most projects are mirrors: anyone can still clone the repo and run <code>git log</code> like a grown-up, and release attachments are still downloadable. I can live with that drawback.</p>
 <p>And the container's stats:</p>
 <table>
 <thead>
@@ -384,13 +384,13 @@ git.arthurbrugiere.fr {
 </tr>
 </tbody>
 </table>
-<p>Why not Anubis, then? It's great, and it's probably the right answer for a forge with real users (<a href="https://xeiaso.net/talks/2025/bsdcan-anubis/">it's been made for that exact use case!</a>). I wanted to see how far I could go without it, and I don't want a <a href="https://en.wikipedia.org/wiki/Proof_of_work">proof-of-work</a> loading screen between me and my own stuff. I'm tired of seeing it everywhere and waiting several seconds for every page[^anubis].</p>
-<p><em>Bref</em>, the load has been flat for a week and nothing is trying to walk through each file of each commit of my forge anymore. It's still public, I didn't install anything new, and the swarm now spends its headless Chromes reading a one-line HTML page 😁</p>
+<p>Why not Anubis, then? It's great, and it's probably the right answer for a forge with real users (<a href="https://xeiaso.net/talks/2025/bsdcan-anubis/">it's been made for that exact use case!</a>). I wanted to see how far I could go without it, and I don't want a <a href="https://en.wikipedia.org/wiki/Proof_of_work">proof-of-work</a> loading screen between me and my own stuff (a challenge that is <a href="https://cmpxchg8b.com/anubis.html">pretty cheap for a datacenter to solve anyway</a>). I'm tired of seeing it everywhere and waiting several seconds for every page[^anubis].</p>
+<p><em>Bref</em>, the load has been flat for weeks and nothing is trying to walk through each file of each commit of my forge anymore. It's still public, I didn't install anything new, and the swarm now spends its headless Chromes reading a one-line HTML page 😁</p>
 <!-- --- -->
 <p>[^proxies]: From what I read, that bandwidth usually comes from SDKs bundled into free apps, whose users don't really know their connection is being rented out. Not something you can fix from a Caddyfile.</p>
 <p>[^cookie]: <code>i_like_gitea</code> is the default session cookie name inherited from Gitea, and <code>gitea_incredible</code> the &quot;remember me&quot; one. Yes, really. Both can be changed in <code>app.ini</code>, so check yours.</p>
 <p>[^ua]: If one of your tools suddenly stops reaching your sites, look at that list first.</p>
-<p>[^anubis]: Anubis <a href="https://cmpxchg8b.com/anubis.html">can let some IPs or clients skip the challenge</a>, I think. I didn't look into it, I don't care 🙃</p>
+<p>[^anubis]: Anubis <a href="https://anubis.techaro.lol/docs/admin/policies">can let some IP ranges skip the challenge</a> with an <code>ALLOW</code> rule. I didn't look into it, I don't care 🙃</p>
 ]]></content>
 	</entry>
 	<entry xml:lang="en">
