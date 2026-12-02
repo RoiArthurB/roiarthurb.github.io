@@ -214,6 +214,21 @@ p {
 	color: var(--color-text-muted);
 }
 
+/* Line breaking: avoid a lone word on the last line of text, and spread
+   multi-line headings evenly. Browsers without support simply ignore it. */
+p,
+li,
+blockquote,
+figcaption {
+	text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+	text-wrap: balance;
+}
+
 a {
 	color: var(--color-accent);
 	text-decoration: none;
