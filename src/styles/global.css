@@ -5,6 +5,7 @@
 	--font-sans: 'Atkinson', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 	--font-serif-fancy: "Epical", "Georgia", "Times New Roman", Times, serif;
 	--font-serif: "Agina", "Georgia", "Times New Roman", Times, serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
 
 	/* --- LIGHT THEME (Default) --- */
 	--color-bg: #faf8f4;        /* warm paper instead of stark white */
@@ -106,6 +107,13 @@ main {
 	margin: 0 auto;
 	padding: 3rem 1rem;
 	flex: 1;
+}
+
+code,
+kbd,
+samp,
+pre {
+	font-family: var(--font-mono);
 }
 
 h1,
