@@ -75,7 +75,6 @@ export const GET: APIRoute = async ({ props }) => {
 
     const safeTitle = (props.title as string).replace(/&/g, 'and');
     let image = await generateOgImage(safeTitle, props.subtitle as string, {
-        tagline: props.tagline as string | undefined,
         author: props.author as string | undefined,
         icon: props.icon as OgOptions['icon'],
         bgImage: props.bgImage as string | undefined,

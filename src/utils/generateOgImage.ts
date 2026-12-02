@@ -9,12 +9,11 @@ import { ogPalette } from './ogPalette';
 // Build-time only: Satori rasterises OG cards on the server, so these fonts live
 // outside `public/` to keep them out of the published output.
 async function loadLocalFont(filename: string) {
-    const buf = await readFile(resolve(process.cwd(), 'src/assets/fonts/inter', filename));
+    const buf = await readFile(resolve(process.cwd(), 'src/assets/fonts/atkinson', filename));
     return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
 }
 
 export interface OgOptions {
-    tagline?: string;   // secondary footer line — hidden if absent
     author?: string;    // primary footer line  — hidden if absent
     icon?: 'book' | 'folder' | 'code' | 'flask';  // bottom-right icon — hidden if absent
     fontSize?: number;  // title font size override — if absent keeps 84px + overflow:hidden + max-height
@@ -52,8 +51,10 @@ const iconPaths: Record<string, string> = {
 };
 
 export async function generateOgImage(title: string, subtitle: string, options: OgOptions = {}) {
-    const fontDataRegular = await loadLocalFont('Inter-Regular.ttf');
-    const fontDataBold = await loadLocalFont('Inter-Bold.ttf');
+    // Atkinson Hyperlegible, the site's body font. Satori reads woff but not the
+    // woff2 served to browsers, hence these build-only copies.
+    const fontDataRegular = await loadLocalFont('atkinson-regular.woff');
+    const fontDataBold = await loadLocalFont('atkinson-bold.woff');
     const bgDataUri = options.bgImage ? await encodeImageAsDataUri(options.bgImage) : null;
     const palette = ogPalette(options.seed);
 
@@ -63,25 +64,23 @@ export async function generateOgImage(title: string, subtitle: string, options: 
     const badgeHtml = subtitle ? `
         <div style="display: flex; justify-content: flex-start; align-items: flex-start; width: 100%;">
             <div style="display: flex; align-items: center; padding: 12px 24px; background-color: rgba(255, 255, 255, 0.1); border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2);">
-                <span style="color: #ffffff; font-size: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                <span style="color: #faf8f4; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
                     ${subtitle}
                 </span>
             </div>
         </div>
     ` : '';
 
-    // No default label under the author name: only an explicit tagline is shown.
-    const effectiveTagline = options.tagline || '';
-
-    const footerHtml = (options.author || effectiveTagline || options.icon) ? `
+    // Site colours: paper (#faf8f4) for the title and badge, dark-theme ink
+    // (#ddd4c0) for the name, the dark page colour (#1f1f1e) for the icon stroke.
+    const footerHtml = (options.author || options.icon) ? `
         <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
-                ${effectiveTagline ? `<span style="color: #94a3b8; font-size: 28px; font-weight: 400;">${effectiveTagline}</span>` : ''}
-                ${options.author ? `<span style="color: #cbd5e1; font-size: 32px; font-weight: 700;">${options.author}</span>` : ''}
+                ${options.author ? `<span style="color: #ddd4c0; font-size: 32px; font-weight: 700;">${options.author}</span>` : ''}
             </div>
             ${options.icon ? `
-                <div style="display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; background-color: #ffffff; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div style="display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; background-color: #faf8f4; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1f1f1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         ${iconPaths[options.icon]}
                     </svg>
                 </div>
@@ -90,7 +89,7 @@ export async function generateOgImage(title: string, subtitle: string, options: 
     ` : '';
 
     const markup = html(`
-        <div style="background-color: ${palette.base}; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Inter';">
+        <div style="background-color: ${palette.base}; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Atkinson';">
 
             ${bgDataUri ? `<img src="${bgDataUri}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;" />` : ''}
             ${bgDataUri 
@@ -106,7 +105,7 @@ export async function generateOgImage(title: string, subtitle: string, options: 
                 ${badgeHtml}
 
                 <div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: 20px; align-items: center;">
-                    <div style="display: flex; color: #ffffff; ${titleStyle} font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin: 0; max-width: 900px;">
+                    <div style="display: flex; color: #faf8f4; ${titleStyle} font-weight: 700; line-height: 1.1; margin: 0; max-width: 960px; text-wrap: balance;">
                         ${title}
                     </div>
                 </div>
@@ -120,8 +119,8 @@ export async function generateOgImage(title: string, subtitle: string, options: 
         width: 1200,
         height: 630,
         fonts: [
-            { name: "Inter", data: fontDataRegular, weight: 400, style: "normal" },
-            { name: "Inter", data: fontDataBold, weight: 700, style: "normal" }
+            { name: "Atkinson", data: fontDataRegular, weight: 400, style: "normal" },
+            { name: "Atkinson", data: fontDataBold, weight: 700, style: "normal" }
         ],
     });
 

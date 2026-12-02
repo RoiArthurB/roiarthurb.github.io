@@ -65,7 +65,7 @@ const AMBER: OgPalette = {
             position: 'top: -150px; right: -50px;',
         },
         {
-            gradient: 'linear-gradient(45deg, rgba(196, 127, 0, 0.25), rgba(196, 127, 0, 0))',
+            gradient: 'linear-gradient(45deg, rgba(255, 171, 0, 0.2), rgba(255, 171, 0, 0))',
             size: 600,
             position: 'bottom: -150px; left: -50px;',
         },
