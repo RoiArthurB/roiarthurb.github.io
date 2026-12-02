@@ -1,0 +1,11 @@
+Atkinson Hyperlegible, version 1.002
+
+© 2020 Braille Institute of America, Inc., a 501(c)(3) Charitable Organization.
+
+Braille Institute of America, Inc. provides Atkinson Hyperlegible for use, without derivatives or alteration, to the public free of charge for all non-commercial and commercial work. No attribution required.
+
+https://www.BrailleInstitute.org/
+
+---
+Copied verbatim from the fonts' own name table (copyright, licence description
+and licence URL records). Covers atkinson-regular and atkinson-bold.
