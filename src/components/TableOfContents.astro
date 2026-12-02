@@ -205,10 +205,12 @@ const toc = headings.filter(
     margin: 0;
   }
 
+  /* Tap targets: 0.35rem top and bottom makes each link about 28px tall,
+     above the 24px WCAG 2.5.8 minimum (was 20px, edge to edge). */
   .toc-item-mobile a {
     display: block;
-    padding-top: 0.1rem;
-    padding-bottom: 0.1rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
     color: var(--color-text-muted);
     text-decoration: none;
     transition: color 0.2s ease;
