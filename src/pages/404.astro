@@ -111,7 +111,10 @@ import { url } from '../utils/paths';
         padding: 1rem;
       }
 
-      .suggest h3 {
+      .suggest h2 {
+        display: block;
+        padding-bottom: 0;
+        border-bottom: none;
         margin: 0 0 0.8rem;
         font-family: var(--font-sans);
         font-size: 0.95rem;
@@ -187,7 +190,7 @@ import { url } from '../utils/paths';
           </div>
 
           <aside class="suggest">
-            <h3>Quick Destinations</h3>
+            <h2>Quick Destinations</h2>
             <ul>
               <li><a href={url('/projects')}>Projects</a></li>
               <li><a href={url('/software')}>Software</a></li>
