@@ -1,11 +1,13 @@
 [
   {
     "id": "project-an-cu",
-    "title": "Project An Cư",
+    "title": "TRANSFORM - Project An Cư",
     "description": "Developing digital simulations and interactive tools to help local officials and residents visualize and test practical solutions for managing climate-related flooding and extreme heat in South-East Asia.",
     "ogLabel": "An Cư",
+    "projectType": "PEPR project",
     "year": [2026, 2028],
-    "status": "Coming Soon",
+    "status": "Current",
+    "link": "https://www.ird.fr/index.php/transform-une-nouvelle-ambition-scientifique-pour-penser-lhabitabilite-de-la-terre",
     "authors": []
   },
   {
@@ -13,6 +15,7 @@
     "title": "TAngible iNterface thought Gama Orchestration (TANGO)",
     "description": "An open-source research framework designed to bridge the gap between digital and physical simulations by using the GAMA platform to orchestrate a fleet of modular, low-cost robots that embody complex agent-based models in real time.",
     "ogLabel": "TANGO",
+    "projectType": "2026 UMMISCO project",
     "year": [2026, 2027],
     "status": "Current",
     "authors": [],
@@ -21,8 +24,9 @@
   },
   {
     "id": "project-simple-eveil",
-    "title": "Environnements Virtuels pour l'Éducation Immersive au développement durable en Langue française (ÉVEIL)",
+    "title": "Environnements Virtuels pour l'Éducation Immersive au développement durable en Langue française (EVEIL)",
     "description": "An extension of the SIMPLE project, led by IRD and funded by the SCAC (the French Embassy's Service for Cooperation and Cultural Action) and the Institut Français. Using immersive education a step further by using Virtual Reality tools for French language learning.",
+    "projectType": "FEFR project",
     "year": [2025, 2026],
     "status": "Completed",
     "authors": [],
@@ -34,6 +38,7 @@
     "id": "project-simple",
     "title": "Sustainability Issues Metaverse for building Participatory Learning Environments (SIMPLE)",
     "description": "The general objective of SIMPLE is to raise awareness of young audiences on the challenges of finding sustainable solutions to environmental problems by developing, testing, and delivering a “sustainability metaverse”, i.e., an infrastructure and a set of pedagogical methods based on immersive virtual reality environments, serious games, and scientific simulations.",
+    "projectType": "European Global Gateway project",
     "year": [2023, 2027],
     "status": "Current",
     "authors": [],
@@ -45,8 +50,9 @@
     "id": "project-star-farm",
     "title": "Smart Agro-ecological Transformation of Farming Systems towards Resilience and Sustainability in Middle and Coastal Zones of the Viet Nam Mekong Delta (STAR-FARM)",
     "description": "The overall objective of the STAR-FARM project is to facilitate smart agro-ecological transformation of agri-food farming systems of the Viet Nam’s Mekong Delta (VMD) and strengthen resilience to climate change, environmental degradation, and other external shocks.",
+    "projectType": "European Global Gateway project",
     "year": [2025, 2026],
-    "status": "Current",
+    "status": "Completed",
     "authors": [],
     "ogLabel": "STAR-FARM",
     "link": "https://capacity4dev.europa.eu/projects/desira/info/star-farm_en"
@@ -66,6 +72,7 @@
     "id": "project-comokit",
     "title": "COvid19 MOdeling KIT (COMOKIT)",
     "description": "Building a modeling kit written in GAMA for analyzing and comparing interventions against the COVID-19 epidemic at the scale of a city.",
+    "projectType": "ANRS project",
     "year": [2020,2023],
     "status": "Completed",
     "authors": [],
@@ -77,6 +84,7 @@
     "id": "project-escape",
     "title": "Exploring by Simulation Cities Awareness on Population Evacuation (ESCAPE)",
     "description": "ESCAPE is a research project developing agent-based simulation tools to help decision-makers design and evaluate mass evacuation strategies in urban areas facing natural or technological disasters.",
+    "projectType": "ANR project",
     "year": [2019,2020],
     "status": "Completed",
     "authors": [],
@@ -86,12 +94,12 @@
   },
   {
     "id": "project-hka",
-    "title": "Hoan Kiem Air",
+    "title": "HoanKiemAir",
     "description": "Simulating traffic and air pollution in Hanoi's Hoan Kiem district using an agent-based model on the GAMA platform, helping authorities and the public evaluate the impact of pedestrianization on air quality.",
     "year": [2019,2020],
     "status": "Completed",
     "authors": [],
-    "link": "https://anr.fr/Projet-ANR-16-CE39-0011",
+    "link": "https://hal.science/hal-02968254/file/HoanKiemAir_simulatingimpactsofurbanmanagementpracticesontrafficandairpollution.pdf",
     "heroImage": "/src/assets/projects/HKA.jpg"
   }
 ]
