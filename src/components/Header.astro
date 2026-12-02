@@ -8,7 +8,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 
 <header>
 	<nav>
-		<h2 style="font-family: var(--font-serif);"><a href={url('/')}>{SITE_TITLE}</a></h2>
+		<div class="site-title"><a href={url('/')}>{SITE_TITLE}</a></div>
         
 		<div class="internal-links">
 			<HeaderLink href={url('/')}>Home</HeaderLink>
@@ -24,7 +24,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 				</div>
 			</div>
 			{cvHref && <HeaderLink href={cvHref} target="_blank">CV</HeaderLink>}
-            <HeaderLink href={url('/slashes')} style="color: var(--color-bg)">/</HeaderLink>
+            <HeaderLink href={url('/slashes')} class="secret-link">/</HeaderLink>
 		</div>
 
         <div class="header-actions">
@@ -36,7 +36,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
                 <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             </button>
 
-            <button id="menu-toggle" aria-label="Toggle Menu">
+            <button id="menu-toggle" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-menu">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
         </div>
@@ -69,8 +69,20 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         localStorage.setItem('theme', newTheme);
     });
 
-    document.getElementById('menu-toggle')?.addEventListener('click', () => {
-        document.getElementById('mobile-menu')?.classList.toggle('hidden');
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const setMenuOpen = (open: boolean) => {
+        mobileMenu?.classList.toggle('hidden', !open);
+        menuToggle?.setAttribute('aria-expanded', String(open));
+    };
+    menuToggle?.addEventListener('click', () => {
+        setMenuOpen(mobileMenu?.classList.contains('hidden') ?? false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+            setMenuOpen(false);
+            menuToggle?.focus();
+        }
     });
 
     document.querySelectorAll('.search-toggle').forEach((btn) => {
@@ -112,14 +124,20 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 		margin: 0 auto;
 		height: 4.5rem;
 	}
-	h2 {
+	/* Was an <h2>; a plain element so each page's own h1 is its first heading.
+	   Keeps the look the global h2 rule used to give it (serif, orange underline). */
+	.site-title {
 		margin: 0;
 		font-size: 1.3em;
-		font-family: var(--font-sans);
-        font-weight: 700;
-        letter-spacing: -0.02em;
+		font-family: var(--font-serif);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		border-bottom: 2px solid var(--color-accent);
+		padding-bottom: 0.5rem;
+		display: inline-block;
 	}
-	h2 a {
+	.site-title a {
 		text-decoration: none;
 		color: var(--color-text-main);
         border: none;
@@ -141,6 +159,13 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 	.internal-links :global(a:hover) {
         color: var(--color-accent) !important;
     }
+	/* Easter egg: invisible until hovered, or focused by keyboard. */
+	.internal-links :global(a.secret-link) {
+		color: var(--color-bg);
+	}
+	.internal-links :global(a.secret-link:focus-visible) {
+		color: var(--color-accent);
+	}
 	.internal-links :global(a.active) {
 		text-decoration: none;
 		border-bottom-color: var(--color-accent);

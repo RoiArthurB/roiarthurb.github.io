@@ -5,10 +5,10 @@ import "@pagefind/default-ui/css/ui.css";
 <div id="search-overlay" class="search-overlay hidden">
   <div id="search-backdrop" class="search-backdrop"></div>
   <div class="search-panel-wrapper">
-    <div id="search-panel" class="search-panel">
+    <div id="search-panel" class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
       <div class="search-panel-header">
         <span class="search-title">Search</span>
-        <button id="search-close-btn" class="search-close-btn">Esc</button>
+        <button id="search-close-btn" class="search-close-btn" aria-label="Close search">Esc</button>
       </div>
       <div class="search-panel-content">
         {
@@ -42,24 +42,45 @@ import "@pagefind/default-ui/css/ui.css";
     
     if (!overlay) return;
 
+    // Element focused before the overlay opened, so focus can go back to it.
+    let returnFocusTo = null;
+
     function openSearch() {
+      if (!overlay.classList.contains("hidden")) return;
+      returnFocusTo = document.activeElement;
       overlay.classList.remove("hidden");
       document.body.style.overflow = "hidden";
 
       const searchContainer = document.getElementById("pagefind__search");
-      const needsInit = searchContainer && searchContainer.children.length === 0;
+      const needsInit =
+        searchContainer && (searchContainer.children.length === 0 || searchContainer.dataset.failed === "true");
+      if (searchContainer) delete searchContainer.dataset.failed;
 
       if (needsInit && !import.meta.env.DEV) {
         const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
         onIdle(async () => {
-          const { PagefindUI } = await import("@pagefind/default-ui");
-          new PagefindUI({
-            baseUrl: import.meta.env.BASE_URL,
-            bundlePath: import.meta.env.BASE_URL.replace(/\/$/, "") + "/pagefind/",
-            element: "#pagefind__search",
-            showImages: false,
-            showSubResults: true,
-          });
+          try {
+            const { PagefindUI } = await import("@pagefind/default-ui");
+            searchContainer.replaceChildren();
+            new PagefindUI({
+              baseUrl: import.meta.env.BASE_URL,
+              bundlePath: import.meta.env.BASE_URL.replace(/\/$/, "") + "/pagefind/",
+              element: "#pagefind__search",
+              showImages: false,
+              showSubResults: true,
+            });
+          } catch {
+            // Offline or a dropped connection: say so instead of leaving a blank panel.
+            // data-failed makes the next open retry the load.
+            const msg = document.createElement("p");
+            msg.className = "search-error";
+            msg.setAttribute("role", "alert");
+            msg.textContent = "Search couldn't load. Check your connection, then close this and try again.";
+            searchContainer.replaceChildren(msg);
+            searchContainer.dataset.failed = "true";
+            closeBtn?.focus();
+            return;
+          }
           const searchInput = overlay.querySelector(".pagefind-ui__search-input");
           if (searchInput) {
             searchInput.focus();
@@ -78,6 +99,8 @@ import "@pagefind/default-ui/css/ui.css";
     function closeSearch() {
       overlay.classList.add("hidden");
       document.body.style.overflow = "";
+      if (returnFocusTo instanceof HTMLElement) returnFocusTo.focus();
+      returnFocusTo = null;
     }
 
     document.addEventListener("open-search", openSearch, { signal });
@@ -88,6 +111,26 @@ import "@pagefind/default-ui/css/ui.css";
     window.addEventListener(
       "keydown",
       (e) => {
+        // Keep Tab inside the open panel (it is announced as a modal dialog).
+        if (e.key === "Tab" && !overlay.classList.contains("hidden")) {
+          const panel = document.getElementById("search-panel");
+          const focusables = panel
+            ? [...panel.querySelectorAll("button, [href], input, [tabindex]:not([tabindex='-1'])")].filter(
+                (el) => el instanceof HTMLElement && el.offsetParent !== null
+              )
+            : [];
+          if (focusables.length) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+              last.focus();
+              e.preventDefault();
+            } else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+              first.focus();
+              e.preventDefault();
+            }
+          }
+        }
         if (e.key === "Escape" && !overlay.classList.contains("hidden")) {
           closeSearch();
           e.preventDefault();
@@ -120,6 +163,10 @@ import "@pagefind/default-ui/css/ui.css";
   }
   .search-overlay.hidden {
     display: none;
+  }
+  :global(.search-error) {
+    margin: 1rem 0;
+    color: var(--color-text-main);
   }
   .search-backdrop {
     position: absolute;

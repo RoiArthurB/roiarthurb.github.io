@@ -83,10 +83,15 @@ const withFallback = (member: AuthorRecord) => ({
 				border: 4px solid var(--color-accent-light);
 				flex-shrink: 0;
 			}
-			.pi-info h3 {
+			.pi-info h2 {
 				font-size: 1.8rem;
 				margin: 0 0 0.25rem 0;
 				color: var(--color-text-main);
+				/* reset the global h2 treatment (display face, orange underline) */
+				font-family: var(--font-serif);
+				border-bottom: 0;
+				padding-bottom: 0;
+				display: block;
 			}
 			.pi-info .pi-title {
 				color: var(--color-accent);
@@ -166,10 +171,10 @@ const withFallback = (member: AuthorRecord) => ({
 			{piMembers.map((member) => {
 				const profile = withFallback(member);
 				return (
-					<div class="pi-card author-modal-trigger" data-member={JSON.stringify(member)}>
+					<div class="pi-card author-modal-trigger" data-member={JSON.stringify(member)} role="button" tabindex="0" aria-haspopup="dialog" aria-label={profile.name}>
 						<img src={`${import.meta.env.BASE_URL}avatars/${profile.id}.webp`} alt={profile.name} width="160" height="160" onerror={`this.onerror=null;this.src='${profile.fallbackAvatar}'`} />
 						<div class="pi-info">
-							<h3>{profile.name}</h3>
+							<h2>{profile.name}</h2>
 							<span class="pi-title">{profile.title}</span>
 							<p>{profile.bio}</p>
 						</div>
@@ -182,7 +187,7 @@ const withFallback = (member: AuthorRecord) => ({
 				{currentMembers.length > 0 ? currentMembers.map((member) => {
 					const profile = withFallback(member);
 					return (
-						<div class="team-card interactive-card author-modal-trigger" data-member={JSON.stringify(member)}>
+						<div class="team-card interactive-card author-modal-trigger" data-member={JSON.stringify(member)} role="button" tabindex="0" aria-haspopup="dialog" aria-label={profile.name}>
 							<img
 								src={`${import.meta.env.BASE_URL}avatars/${profile.id}.webp`}
 								alt={profile.name}
@@ -206,7 +211,7 @@ const withFallback = (member: AuthorRecord) => ({
 						{dissertationStudents.map((member) => {
 							const profile = withFallback(member);
 							return (
-								<div class="team-card interactive-card author-modal-trigger" data-member={JSON.stringify(member)}>
+								<div class="team-card interactive-card author-modal-trigger" data-member={JSON.stringify(member)} role="button" tabindex="0" aria-haspopup="dialog" aria-label={profile.name}>
 									<img
 										src={`${import.meta.env.BASE_URL}avatars/${profile.id}.webp`}
 										alt={profile.name}
@@ -232,7 +237,7 @@ const withFallback = (member: AuthorRecord) => ({
 						{alumni.map((member) => {
 							const profile = withFallback(member);
 							return (
-								<div class="team-card interactive-card author-modal-trigger" data-member={JSON.stringify(member)}>
+								<div class="team-card interactive-card author-modal-trigger" data-member={JSON.stringify(member)} role="button" tabindex="0" aria-haspopup="dialog" aria-label={profile.name}>
 									<img
 										src={`${import.meta.env.BASE_URL}avatars/${profile.id}.webp`}
 										alt={profile.name}
@@ -258,7 +263,7 @@ const withFallback = (member: AuthorRecord) => ({
 						{collaborators.map((member) => {
 							const profile = withFallback(member);
 							return (
-								<div class="collab-card author-modal-trigger" data-member={JSON.stringify(member)}>
+								<div class="collab-card author-modal-trigger" data-member={JSON.stringify(member)} role="button" tabindex="0" aria-haspopup="dialog" aria-label={profile.name}>
 									<img src={`${import.meta.env.BASE_URL}avatars/${profile.id}.webp`} alt={profile.name} width="48" height="48" onerror={`this.onerror=null;this.src='${profile.fallbackAvatar}'`} />
 									<div class="collab-info">
 										<span class="collab-name">{profile.name}</span>

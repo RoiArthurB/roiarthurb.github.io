@@ -25,9 +25,7 @@ if (!author && target) {
 ---
 
 {author ? (
-    <span class="author-link author-modal-trigger" data-member={JSON.stringify(author)} style="cursor: pointer;">
-        {author.name}
-    </span>
+    <button type="button" class="author-link author-modal-trigger" aria-haspopup="dialog" data-member={JSON.stringify(author)}>{author.name}</button>
 ) : (
     <span>{nameOrSlug.replace(/[{}]/g, '')}</span>
 )}
