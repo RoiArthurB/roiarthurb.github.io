@@ -3,7 +3,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
 import PostCard from '../../components/PostCard.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_TITLE } from '../../consts';
 import { url } from '../../utils/paths';
 import { getPublishedPosts } from '../../utils/posts';
 
@@ -36,7 +36,10 @@ const { posts, currentPage, totalPages, nextPage, prevPage } = Astro.props;
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title={currentPage > 1 ? `The Notebook, page ${currentPage} | ${SITE_TITLE}` : `The Notebook | ${SITE_TITLE}`}
+			description="A working log of testing, tinkering, occasional detours and everything I broke trying."
+		/>
         <style>
             .blog-list {
                 display: flex;

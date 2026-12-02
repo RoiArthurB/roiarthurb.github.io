@@ -70,7 +70,8 @@ export async function generateOgImage(title: string, subtitle: string, options: 
         </div>
     ` : '';
 
-    const effectiveTagline = options.tagline || (options.author ? 'Academic Portfolio' : '');
+    // No default label under the author name: only an explicit tagline is shown.
+    const effectiveTagline = options.tagline || '';
 
     const footerHtml = (options.author || effectiveTagline || options.icon) ? `
         <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">

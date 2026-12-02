@@ -73,7 +73,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 						IT Geek
 					</h2>
 					<p style="font-size: 1.1rem; line-height: 1.7; margin-bottom: 2rem;">
-						Welcome to my academic portfolio. I work on <strong>Agent-based modeling</strong> and <strong>simulation</strong> to understand complex systems.<br/>My current work bridges scientific simulation and immersive technologies.
+						I work on <strong>Agent-based modeling</strong> and <strong>simulation</strong> to understand complex systems.<br/>My current work bridges scientific simulation and immersive technologies.
 					</p>
 					<div class="hero-buttons">
 						<a href={url('/publications')} class="btn">View Publications</a>
@@ -81,7 +81,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 					</div>
 				</div>
 				<div class="hero-image">
-					<Image src={url('/brugiere.webp')} width={280} height={280} alt="Professor Portrait" loading="eager" fetchpriority="high" decoding="async" />
+					<Image src={url('/brugiere.webp')} width={280} height={280} alt={`Portrait of ${SITE_TITLE}`} loading="eager" fetchpriority="high" decoding="async" />
 				</div>
 			</section>
 
