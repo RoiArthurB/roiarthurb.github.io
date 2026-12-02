@@ -379,6 +379,10 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.prose :global(tbody tr:nth-child(even)) {
 				background: var(--color-table-stripe);
 			}
+			/* #a15e00 is 4.48:1 on the stripe: table links use the deeper orange on every row. */
+			.prose :global(td a) {
+				color: var(--color-accent-deep);
+			}
 			.prose :global(img) {
 				max-width: 100%;
 				height: auto;
@@ -467,6 +471,10 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			}
 			.prose :global(.callout strong) {
 				color: var(--color-text-main);
+			}
+			/* Links sit on the callout's colour tint: use the deeper orange to keep 4.5:1. */
+			.prose :global(.callout a) {
+				color: var(--color-accent-deep);
 			}
 			.prose :global(.callout[data-callout='note']) {
 				--callout-accent: #7c3aed;

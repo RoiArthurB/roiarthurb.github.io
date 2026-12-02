@@ -15,6 +15,9 @@
 	--color-text-main: #1a1a1a;
 	--color-text-muted: #555555;
 	--color-accent: #a15e00;    /* darkened to reach 4.5:1 on paper and white */
+	/* Deeper orange for text sitting on a coloured tint (callout links, 404 chip),
+	   where #a15e00 drops to 4.0–4.4:1. #925500 keeps 4.7:1 there. */
+	--color-accent-deep: #925500;
 	/* Custom amber */
 	--color-accent-light: #fff3cc;
 	--color-border: #eaeaea;
@@ -43,6 +46,7 @@
     --color-text-main: #ddd4c0;       /* was #e2e8f0 — warmer white, less clinical */
     --color-text-muted: #999185;      /* 5.3:1 on bg, 4.8:1 on cards */
     --color-accent: #ffab00;          /* was #60a5fa — your amber */
+    --color-accent-deep: var(--color-accent); /* tints are dark here: amber already passes (6.5:1+) */
     --color-accent-light: #261a00;    /* was #1e3a8a — dark amber tint for hover states */
     --color-border: #242424;          /* was #334155 — subtler borders */
     --color-header-border: rgba(255, 171, 0, 0.08); /* faint amber glow on header */
