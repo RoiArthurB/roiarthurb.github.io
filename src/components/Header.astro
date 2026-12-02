@@ -320,6 +320,14 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         from { opacity: 0; transform: translateY(-8px) scale(0.96); }
         to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    /* Reduce motion: the menu fades in place instead of dropping in. */
+    @keyframes menuFadeOnly {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .mobile-menu { animation-name: menuFadeOnly; }
+    }
     .mobile-menu a {
         padding: 0.5rem 0.875rem;
         text-decoration: none;

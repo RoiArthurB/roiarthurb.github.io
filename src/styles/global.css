@@ -62,6 +62,27 @@ html {
 	scroll-behavior: smooth;
 }
 
+/* Reduce motion (OS setting): no scrolling animation and no hover lift or zoom.
+   Colour, shadow and opacity changes stay, so hover and press still give feedback.
+   !important because the hover rules live in scoped component styles. */
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	.project-card:hover,
+	.project-card:hover .project-image img,
+	.blog-post-card:hover .blog-thumb img,
+	.software-card:hover,
+	.tag-card:hover,
+	.collab-card:hover,
+	.slash-index li:hover,
+	.suggest a:hover,
+	.social-links a:hover,
+	.social-icon-btn:hover {
+		transform: none !important;
+	}
+}
+
 /* Minimal Scrollbar for Browser and Modals */
 ::-webkit-scrollbar {
 	width: 8px;
