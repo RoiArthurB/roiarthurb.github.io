@@ -118,6 +118,12 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				text-align: justify;
 				hyphens: auto;
 			}
+			/* Narrow screens: justified lines leave big gaps between words. */
+			@media (max-width: 720px) {
+				.prose :global(p) {
+					text-align: left;
+				}
+			}
 			.prose :global(ul),
 			.prose :global(ol) {
 				margin: 0 0 1.5rem;
@@ -227,15 +233,14 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				margin: 0;
 			}
 			.prose :global(pre.astro-code) {
-				border: 1px solid rgba(148, 163, 184, 0.22);
+				border: 1px solid var(--color-table-border);
 				border-radius: 18px;
 				padding: 1.2rem 1.35rem !important;
-				box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
-				scrollbar-color: rgba(148, 163, 184, 0.75) transparent;
+				box-shadow: 0 20px 45px rgba(0, 0, 0, 0.14);
+				scrollbar-color: var(--color-text-muted) transparent;
 			}
 			html[data-theme='dark'] .prose :global(pre.astro-code) {
-				border-color: rgba(148, 163, 184, 0.24);
-				box-shadow: 0 20px 45px rgba(2, 6, 23, 0.4);
+				box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
 			}
 			html[data-theme='dark'] .prose :global(pre.astro-code),
 			html[data-theme='dark'] .prose :global(pre.astro-code span) {
@@ -273,7 +278,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				background: rgba(239, 68, 68, 0.15);
 			}
 			.prose :global(pre.astro-code .line.highlighted) {
-				background: rgba(96, 165, 250, 0.18);
+				background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 			}
 			.prose :global(.code-block-label),
 			.prose :global(.copy-code-button) {
@@ -307,7 +312,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				height: 0.5rem;
 				border-radius: 999px;
 				background: var(--color-accent);
-				box-shadow: 0 0 0 0.2rem rgba(96, 165, 250, 0.16);
+				box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 16%, transparent);
 			}
 			.prose :global(.copy-code-button) {
 				right: 1rem;
@@ -340,7 +345,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.prose :global(.copy-code-button[data-copied='true']) {
 				color: var(--color-accent);
 				background: var(--color-accent-light);
-				border-color: rgba(96, 165, 250, 0.35);
+				border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 			}
 			.prose :global(.copy-code-button[data-copied='true'] .copy-code-button__default) {
 				display: none;
@@ -421,7 +426,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			}
 			.prose :global(.callout) {
 				--callout-accent: var(--color-accent);
-				--callout-surface: rgba(0, 51, 102, 0.08);
+				--callout-surface: color-mix(in srgb, var(--color-accent) 8%, transparent);
 				position: relative;
 				margin: 2rem 0;
 				padding: 1rem 1.2rem 1rem 1.25rem;

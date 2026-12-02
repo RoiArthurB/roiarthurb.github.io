@@ -66,7 +66,6 @@ const groupedProjects = statusOrder.map(status => ({
 				background-color: var(--color-bg-offset);
 				border: 1px solid var(--color-border);
 				border-radius: 16px;
-				overflow: hidden;
 				transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 				box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 			}
@@ -80,6 +79,8 @@ const groupedProjects = statusOrder.map(status => ({
 				width: 100%;
 				aspect-ratio: 16 / 9;
 				overflow: hidden;
+				/* card radius minus its 1px border; the card itself no longer clips (see global.css hover bridge) */
+				border-radius: 15px 15px 0 0;
 			}
 			.project-image img {
 				width: 100%;

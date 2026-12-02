@@ -62,6 +62,33 @@ html {
 	scroll-behavior: smooth;
 }
 
+/* Hover bridge: cards lift on hover, which pulls their bottom edge away from a
+   pointer resting there, so hover drops, the card falls back and it flickers.
+   While hovered, an invisible strip fills the gap the lift opened below the card. */
+@media (prefers-reduced-motion: no-preference) {
+	.project-card,
+	.software-card,
+	.tag-card,
+	.collab-card,
+	.slash-index li,
+	.suggest a {
+		position: relative;
+	}
+	.project-card:hover::after,
+	.software-card:hover::after,
+	.tag-card:hover::after,
+	.collab-card:hover::after,
+	.slash-index li:hover::after,
+	.suggest a:hover::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 100%;
+		height: 8px;
+	}
+}
+
 /* Reduce motion (OS setting): no scrolling animation and no hover lift or zoom.
    Colour, shadow and opacity changes stay, so hover and press still give feedback.
    !important because the hover rules live in scoped component styles. */
@@ -135,6 +162,15 @@ kbd,
 samp,
 pre {
 	font-family: var(--font-mono);
+}
+
+/* Long unbroken strings (URLs as link text, paths, regexes in inline code) wrap
+   instead of widening the page on phones. Code blocks keep scrolling sideways. */
+main {
+	overflow-wrap: break-word;
+}
+:not(pre) > code {
+	overflow-wrap: anywhere;
 }
 
 h1,
@@ -249,63 +285,6 @@ button.author-link {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 3px;
 	border-radius: 4px;
-}
-
-.author-link:hover .author-tooltip {
-	opacity: 1;
-	visibility: visible;
-	transform: translateX(-50%) translateY(-10px);
-}
-
-.author-tooltip {
-	position: absolute;
-	bottom: 100%;
-	left: 50%;
-	transform: translateX(-50%) translateY(0);
-	background-color: var(--color-bg);
-	color: var(--color-text-main);
-	border: 1px solid var(--color-border);
-	box-shadow: var(--shadow-lg);
-	padding: 1rem;
-	width: max-content;
-	max-width: 320px;
-	border-radius: 8px;
-	opacity: 0;
-	visibility: hidden;
-	transition: all 0.2s ease-in-out;
-	z-index: 1000;
-	text-align: left;
-	pointer-events: none;
-}
-
-.author-tooltip img {
-	width: 50px;
-	height: 50px;
-	border-radius: 50%;
-	float: left;
-	margin-right: 1rem;
-	object-fit: cover;
-}
-
-.author-tooltip h4 {
-	margin: 0;
-	font-size: 1rem;
-	font-family: var(--font-sans);
-	color: var(--color-text-main);
-}
-
-.author-tooltip p {
-	margin: 0;
-	font-size: 0.85rem;
-	line-height: 1.4;
-	color: var(--color-text-muted);
-}
-
-.author-tooltip .role {
-	font-size: 0.8rem;
-	color: var(--color-accent);
-	display: block;
-	margin-bottom: 0.25rem;
 }
 
 /* Minimal Scrollbar for BibTeX panel */

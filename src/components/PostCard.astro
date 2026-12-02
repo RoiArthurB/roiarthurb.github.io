@@ -36,7 +36,7 @@ const link = postLink(post);
             {tags && tags.length > 0 && (
                 <>
                     <span class="meta-divider">&bull;</span>
-                    <span class="blog-tags" style="display: inline-flex; gap: 0.25rem;">
+                    <span class="blog-tags" style="display: inline-flex; flex-wrap: wrap; gap: 0.25rem;">
                         {tags.map((tag) => (
                             <a href={url(`/tags/${tag}`)} style="text-decoration: none; color: var(--color-accent); font-weight: 600;">#{tag}</a>
                         ))}
@@ -158,7 +158,7 @@ const link = postLink(post);
         margin-top: -0.5rem;
     }
     .meta-divider {
-        color: #ddd;
+        color: var(--color-table-border);
     }
     .blog-desc {
         margin: 0 0 1.5rem 0;
