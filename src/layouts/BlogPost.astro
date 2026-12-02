@@ -441,7 +441,9 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				padding: 0.32rem 0.62rem;
 				border-radius: 999px;
 				background: color-mix(in srgb, var(--callout-accent) 14%, transparent);
-				color: var(--callout-accent);
+				/* Label text has its own colour so it can reach 4.5:1 on the pill
+				   while the border and tint keep the softer accent. */
+				color: var(--callout-label, var(--callout-accent));
 				font-size: 0.72rem;
 				font-weight: 800;
 				letter-spacing: 0.08em;
@@ -463,36 +465,53 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			}
 			.prose :global(.callout[data-callout='note']) {
 				--callout-accent: #7c3aed;
+				--callout-label: #6f26dd;
 				--callout-surface: rgba(124, 58, 237, 0.12);
 			}
 			.prose :global(.callout[data-callout='info']) {
 				--callout-accent: #2563eb;
+				--callout-label: #104dd4;
 				--callout-surface: rgba(37, 99, 235, 0.12);
 			}
 			.prose :global(.callout[data-callout='tip']) {
 				--callout-accent: #0f766e;
+				--callout-label: #00675f;
 				--callout-surface: rgba(15, 118, 110, 0.12);
 			}
 			.prose :global(.callout[data-callout='success']) {
 				--callout-accent: #15803d;
+				--callout-label: #006a28;
 				--callout-surface: rgba(21, 128, 61, 0.12);
 			}
 			.prose :global(.callout[data-callout='warning']) {
 				--callout-accent: #d97706;
+				--callout-label: #9b3e00;
 				--callout-surface: rgba(217, 119, 6, 0.14);
 			}
 			.prose :global(.callout[data-callout='danger']) {
 				--callout-accent: #dc2626;
+				--callout-label: #ae0000;
 				--callout-surface: rgba(220, 38, 38, 0.12);
 			}
 			.prose :global(.callout[data-callout='important']) {
 				--callout-accent: #2563eb;
+				--callout-label: #104dd4;
 				--callout-surface: rgba(37, 99, 235, 0.12);
 			}
 			.prose :global(.callout[data-callout='caution']) {
 				--callout-accent: #dc2626;
+				--callout-label: #ae0000;
 				--callout-surface: rgba(220, 38, 38, 0.12);
 			}
+			/* Dark theme: lighter, low-saturation labels; borders and tints unchanged. */
+			html[data-theme='dark'] .prose :global(.callout[data-callout='note']) { --callout-label: #a195d2; }
+			html[data-theme='dark'] .prose :global(.callout[data-callout='info']) { --callout-label: #82a0d8; }
+			html[data-theme='dark'] .prose :global(.callout[data-callout='tip']) { --callout-label: #51aea5; }
+			html[data-theme='dark'] .prose :global(.callout[data-callout='success']) { --callout-label: #75af81; }
+			html[data-theme='dark'] .prose :global(.callout[data-callout='warning']) { --callout-label: #d9a074; }
+			html[data-theme='dark'] .prose :global(.callout[data-callout='danger']) { --callout-label: #d38b82; }
+			html[data-theme='dark'] .prose :global(.callout[data-callout='important']) { --callout-label: #82a0d8; }
+			html[data-theme='dark'] .prose :global(.callout[data-callout='caution']) { --callout-label: #d38b82; }
 
 			.title {
 				margin-bottom: 1em;

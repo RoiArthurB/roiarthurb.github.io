@@ -7,11 +7,11 @@ colors:
   bg: "#1f1f1e"
   surface: "#272726"
   ink: "#ddd4c0"
-  muted: "#6b6358"
+  muted: "#999185"
   border: "#242424"
   table-border: "#3d3b37"
   table-stripe: "#272625"
-  orange-light: "#c47f00"
+  orange-light: "#a15e00"
   orange-tint-light: "#fff3cc"
   bg-light: "#faf8f4"
   surface-light: "#ffffff"
@@ -145,15 +145,19 @@ A warm neutral page with one orange accent. Every value is a CSS custom property
 ### Semantic (callouts only)
 GitHub-style alerts each get their own colour, as a 4px left border, a tinted background and a small uppercase pill: note (`callout-note`, purple), info and important (`callout-info`, blue), tip (`callout-tip`, teal), success (`callout-success`, green), warning (`callout-warning`, amber), danger and caution (`callout-danger`, red). These colours appear nowhere else.
 
+The pill label has its own colour (`--callout-label` in `BlogPost.astro`), because the border colours are too light or too dark to read as small text on their pill. Border and tint stay on the values above in both themes. Labels, light / dark: note `#6f26dd` / `#a195d2`, info `#104dd4` / `#82a0d8`, tip `#00675f` / `#51aea5`, success `#006a28` / `#75af81`, warning `#9b3e00` / `#d9a074`, danger `#ae0000` / `#d38b82`. The dark labels are deliberately low-saturation so callouts stay sober on the dark page.
+
 ### Named Rules
 **The One Accent Rule.** Orange is the only brand colour. The callout colours carry meaning, not decoration, and never leave callouts.
 
 **The Theme Pair Rule.** Every colour exists in both themes. A new colour token gets a dark value and a light value, and dark is checked first.
 
-### Known contrast gaps (as of 2026-12-02)
-- Dark `muted` on `bg` measures 2.79:1, below the AA minimum PRODUCT.md requires (4.5:1 for body text). It affects the home intro, meta lines and the table of contents.
-- Light `orange-light` on `bg-light` measures 3.10:1. That passes for large text only, so normal-size links and tags in light mode fall short of AA.
-- Ink on background passes comfortably: 11.2:1 in dark, 16.4:1 in light.
+### Contrast (measured 2026-12-02)
+All text colours reach WCAG AA (4.5:1) in both themes:
+- Ink on background: 11.2:1 in dark, 16.4:1 in light.
+- Dark `muted`: 5.3:1 on `bg`, 4.8:1 on `surface`.
+- Light `orange-light`: 4.8:1 on `bg-light`, 5.1:1 on white. Paper text on an orange button also reads 4.8:1.
+- Callout labels on their pill: 4.6:1 or more in both themes.
 
 ## Typography
 
@@ -253,7 +257,7 @@ A surface panel with a 4px orange left border, an 18px radius, and large faint o
 - **Do** keep article text in ink, justified and hyphenated, in one readable column.
 - **Do** use the existing radius steps (4, 8, 12, 16, 18px, pill) and shadow steps (sm, md, lg).
 - **Do** keep pages static and light: no new client-side JavaScript or webfonts without a reason, and images as WebP.
-- **Do** fix the contrast gaps listed under Colors when you touch those styles. `muted` in dark and `orange-light` text in light both need to reach 4.5:1.
+- **Do** check any new text colour against 4.5:1 in both themes before shipping. Small labels on tinted pills count as normal text.
 
 ### Don't:
 - **Don't** add a second brand colour, or use callout colours outside callouts.
