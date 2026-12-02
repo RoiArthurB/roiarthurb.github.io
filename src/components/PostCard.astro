@@ -83,7 +83,7 @@ const link = postLink(post);
         {heroImage ? (
             <Image width={560} height={315} src={heroImage} alt={title} />
         ) : (
-            <img src={url(`/blog/${post.id}.webp`)} alt={title} />
+            <img src={url(`/blog/${post.id}.webp`)} alt={title} width="1200" height="630" loading="lazy" decoding="async" />
         )}
     </a>
 </article>

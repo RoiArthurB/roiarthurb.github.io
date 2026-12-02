@@ -2,7 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, PROJECT_THUMB_WIDTH } from '../consts';
 import AuthorLink from '../components/AuthorLink.astro';
 import projectsData from '../data/projects.json';
 import { url } from '../utils/paths';
@@ -184,16 +184,20 @@ const groupedProjects = statusOrder.map(status => ({
 				<p>Research projects I am currently working on or have contributed to.</p>
 			</div>
 			
-{groupedProjects.length > 0 ? groupedProjects.map((group) => (
+{groupedProjects.length > 0 ? groupedProjects.map((group, groupIndex) => (
     <section class="project-group">
         <h2 class="project-group-title">{group.status}</h2>
         <div class="projects-grid">
-            {group.projects.map((project) => (
+            {group.projects.map((project, projectIndex) => (
                 <article class="project-card">
                     <div class="project-image">
                         <img
-                            src={url(`/projects/${project.id}.webp`)}
+                            src={url(`/projects/${project.id}-${PROJECT_THUMB_WIDTH}.webp`)}
                             alt={project.title}
+                            width={PROJECT_THUMB_WIDTH}
+                            height={Math.round(PROJECT_THUMB_WIDTH * 630 / 1200)}
+                            loading={groupIndex === 0 && projectIndex === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
                         />
                         <span class="project-badge">{project.status}</span>
                     </div>

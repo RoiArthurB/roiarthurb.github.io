@@ -53,10 +53,10 @@ const jsonLdPerson: Record<string, unknown> = {
         }
     ]
 };
-const atkinsonRegular = url('/fonts/atkinson-regular.woff');
-const atkinsonBold = url('/fonts/atkinson-bold.woff');
-const aginaRegular = url('/fonts/agina.otf');
-const epicalRegular = url('/fonts/Epical Comeback.otf');
+const atkinsonRegular = url('/fonts/atkinson-regular.woff2');
+const atkinsonBold = url('/fonts/atkinson-bold.woff2');
+const aginaRegular = url('/fonts/agina.woff2');
+const epicalRegular = url('/fonts/epical-comeback.woff2');
 
 const resolveImage = (img: string) => {
     if (img.startsWith('http')) return img;
@@ -185,17 +185,17 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 <!-- Print stylesheet: black-on-white, no navigation chrome -->
 <link rel="stylesheet" href={url('/print.css')} media="print" />
 
-<link rel="preload" href={atkinsonRegular} as="font" type="font/woff" crossorigin />
-<link rel="preload" href={atkinsonBold} as="font" type="font/woff" crossorigin />
-<link rel="preload" href={aginaRegular} as="font" type="font/otf" crossorigin />
-<link rel="preload" href={epicalRegular} as="font" type="font/otf" crossorigin />
+<link rel="preload" href={atkinsonRegular} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={atkinsonBold} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={aginaRegular} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={epicalRegular} as="font" type="font/woff2" crossorigin />
 
 <style
 	is:inline
 	set:html={`
 		@font-face {
 			font-family: "Atkinson";
-			src: url("${atkinsonRegular}") format("woff");
+			src: url("${atkinsonRegular}") format("woff2");
 			font-weight: 400;
 			font-style: normal;
 			font-display: swap;
@@ -203,7 +203,7 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 
 		@font-face {
 			font-family: "Atkinson";
-			src: url("${atkinsonBold}") format("woff");
+			src: url("${atkinsonBold}") format("woff2");
 			font-weight: 700;
 			font-style: normal;
 			font-display: swap;
@@ -211,7 +211,7 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 
 		@font-face {
 			font-family: "Agina";
-			src: url("${aginaRegular}") format("opentype");
+			src: url("${aginaRegular}") format("woff2");
 			font-weight: 400;
 			font-style: normal;
 			font-display: swap;
@@ -219,7 +219,7 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 
 		@font-face {
 			font-family: "Epical";
-			src: url("${epicalRegular}") format("opentype");
+			src: url("${epicalRegular}") format("woff2");
 			font-weight: 400;
 			font-style: normal;
 			font-display: swap;

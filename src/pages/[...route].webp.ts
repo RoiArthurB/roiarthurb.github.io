@@ -1,9 +1,10 @@
 import type { APIRoute } from "astro";
 import { resolve } from "node:path";
 import { getCollection } from "astro:content";
+import sharp from "sharp";
 import { generateOgImage, type OgOptions } from "../utils/generateOgImage";
 import { fetchExternalThumbnail } from "../utils/externalThumbnail";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+import { SITE_TITLE, SITE_DESCRIPTION, PROJECT_THUMB_WIDTH } from "../consts";
 import projectsData from "../data/projects.json";
 
 function resolveProjectImage(imagePath: string): string {
@@ -46,17 +47,22 @@ export async function getStaticPaths() {
         },
     }));
 
-    const projectPages = (projectsData as any[]).map((project) => ({
-        params: { route: `projects/${project.id}` },
-        props: {
+    const projectPages = (projectsData as any[]).flatMap((project) => {
+        const props = {
             title: project.ogLabel ?? project.title,
             subtitle: 'Research Project',
             author: SITE_TITLE,
             icon: 'flask',
             bgImage: project.heroImage ? resolveProjectImage(project.heroImage) : undefined,
             seed: project.id,
-        },
-    }));
+        };
+        return [
+            // 1200px: social preview (og:image)
+            { params: { route: `projects/${project.id}` }, props },
+            // 640px copy for the /projects cards, about half the bytes
+            { params: { route: `projects/${project.id}-${PROJECT_THUMB_WIDTH}` }, props: { ...props, thumbWidth: PROJECT_THUMB_WIDTH } },
+        ];
+    });
 
     return [...staticPages, ...blogPages, ...projectPages];
 }
@@ -68,14 +74,15 @@ export const GET: APIRoute = async ({ props }) => {
     }
 
     const safeTitle = (props.title as string).replace(/&/g, 'and');
-    return new Response(
-        await generateOgImage(safeTitle, props.subtitle as string, {
-            tagline: props.tagline as string | undefined,
-            author: props.author as string | undefined,
-            icon: props.icon as OgOptions['icon'],
-            bgImage: props.bgImage as string | undefined,
-            seed: props.seed as string | undefined,
-        }),
-        { headers: { "Content-Type": "image/webp" } }
-    );
+    let image = await generateOgImage(safeTitle, props.subtitle as string, {
+        tagline: props.tagline as string | undefined,
+        author: props.author as string | undefined,
+        icon: props.icon as OgOptions['icon'],
+        bgImage: props.bgImage as string | undefined,
+        seed: props.seed as string | undefined,
+    });
+    if (props.thumbWidth) {
+        image = await sharp(image).resize({ width: props.thumbWidth as number }).webp({ quality: 85 }).toBuffer();
+    }
+    return new Response(new Uint8Array(image), { headers: { "Content-Type": "image/webp" } });
 };
