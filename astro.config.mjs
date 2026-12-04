@@ -37,6 +37,68 @@ function rehypeTargetBlank() {
 	};
 }
 
+/**
+ * Post images live in public/, which Astro's image pipeline never sees.
+ * Give each local one its real size, so the browser reserves its space before
+ * it arrives, and let it load only when the reader gets near it.
+ * Sizes already written in the post are kept; SVGs keep their own sizing.
+ *
+ * Most posts write images as raw HTML <img> tags. Astro only parses raw HTML
+ * after every plugin has run, so those tags are edited as text here.
+ */
+function rehypeLocalImages() {
+	const sizes = new Map();
+	const isLocal = (src) => typeof src === 'string' && src.startsWith('/') && !src.startsWith('//');
+	const readSize = (src) => {
+		const path = src.split(/[?#]/)[0];
+		if (path.endsWith('.svg')) return Promise.resolve(null);
+		if (!sizes.has(path)) {
+			sizes.set(path, sharp(resolve(process.cwd(), 'public', path.slice(1))).metadata()
+				.then(({ width, height }) => (width && height ? { width, height } : null))
+				.catch(() => null));
+		}
+		return sizes.get(path);
+	};
+
+	const IMG_TAG = /<img\b[^>]*>/gi;
+	const SRC_ATTR = /\ssrc\s*=\s*(["'])(.*?)\1/i;
+	const hasAttr = (tag, name) => new RegExp(`\\s${name}\\s*=`, 'i').test(tag);
+	const editTag = async (tag) => {
+		const src = tag.match(SRC_ATTR)?.[2];
+		if (!isLocal(src)) return tag;
+		const add = [];
+		if (!hasAttr(tag, 'width') && !hasAttr(tag, 'height')) {
+			const size = await readSize(src);
+			if (size) add.push(`width="${size.width}"`, `height="${size.height}"`);
+		}
+		if (!hasAttr(tag, 'loading')) add.push('loading="lazy"');
+		if (!hasAttr(tag, 'decoding')) add.push('decoding="async"');
+		return add.length ? tag.replace(/^<img\b/i, `<img ${add.join(' ')}`) : tag;
+	};
+
+	return async (tree) => {
+		const jobs = [];
+		visit(tree, (node) => {
+			if (node.type === 'element' && node.tagName === 'img' && isLocal(node.properties?.src)) {
+				const props = node.properties;
+				props.loading ??= 'lazy';
+				props.decoding ??= 'async';
+				if (props.width == null && props.height == null) {
+					jobs.push(readSize(props.src).then((size) => size && Object.assign(props, size)));
+				}
+			} else if (node.type === 'raw' && IMG_TAG.test(node.value)) {
+				IMG_TAG.lastIndex = 0;
+				const tags = node.value.match(IMG_TAG);
+				jobs.push(Promise.all(tags.map(editTag)).then((edited) => {
+					let i = 0;
+					node.value = node.value.replace(IMG_TAG, () => edited[i++]);
+				}));
+			}
+		});
+		await Promise.all(jobs);
+	};
+}
+
 function fetchAvatarsIntegration() {
     return {
         name: 'fetch-avatars',
@@ -93,6 +155,7 @@ export default defineConfig({
 		rehypePlugins: [
 			[rehypeGithubAlerts, { build: calloutBuild }],
 			rehypeTargetBlank,
+			rehypeLocalImages,
 		],
 	},
 	build: {
