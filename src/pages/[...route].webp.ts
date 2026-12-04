@@ -47,9 +47,9 @@ export async function getStaticPaths() {
         },
     }));
 
-    // Projects have no page of their own, so only the /projects card thumbnail is built.
+    // Projects have no page of their own: this image is only the /projects card thumbnail.
     const projectPages = (projectsData as any[]).map((project) => ({
-        params: { route: `projects/${project.id}-${PROJECT_THUMB_WIDTH}` },
+        params: { route: `projects/${project.id}` },
         props: {
             title: project.ogLabel ?? project.title,
             subtitle: 'Research Project',
