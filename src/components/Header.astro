@@ -6,6 +6,7 @@ import { url } from '../utils/paths';
 const cvHref = CV_URL ? url(CV_URL) : null;
 ---
 
+<a class="skip-link" href="#content">Skip to content</a>
 <header>
 	<nav>
 		<div class="site-title"><a href={url('/')}>{SITE_TITLE}</a></div>
@@ -60,6 +61,8 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         {cvHref && <a href={cvHref} target="_blank">CV</a>}
     </div>
 </header>
+<!-- Every page puts its <main> right after the header: the skip link lands here. -->
+<div id="content" class="skip-target" tabindex="-1"></div>
 
 <script>
     document.getElementById('theme-toggle')?.addEventListener('click', () => {
@@ -381,4 +384,29 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         #menu-toggle { display: flex; }
         #search-toggle-desktop { display: none !important; }
 	}
+
+	/* Hidden until reached with the keyboard, then shown above the header. */
+	.skip-link {
+		position: fixed;
+		top: 0.75rem;
+		left: 0.75rem;
+		z-index: 300;
+		padding: 0.6rem 1.1rem;
+		border-radius: 999px;
+		background: var(--color-accent);
+		color: var(--color-bg);
+		font-weight: 700;
+		text-decoration: none;
+		box-shadow: var(--shadow-md);
+		transform: translateY(calc(-100% - 1rem));
+	}
+	.skip-link:focus-visible {
+		transform: none;
+		outline: 3px solid var(--color-text-main);
+		outline-offset: 2px;
+	}
+	.skip-target:focus {
+		outline: none;
+	}
+
 </style>
