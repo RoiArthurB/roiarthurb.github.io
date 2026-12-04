@@ -19,6 +19,7 @@
 	--text-headline: 2.2rem;   /* 35px  post title */
 	--text-headline-sm: 1.6rem;/* 26px  post title on phones */
 	--text-display: 2.5rem;    /* 40px  page titles */
+	--text-display-sm: 2.25rem;/* 36px  page titles on phones */
 	--text-hero: 3rem;         /* 48px  the name on the home page */
 	--text-code: 0.88rem;      /* code blocks */
 
@@ -207,6 +208,11 @@ h1 {
 	font-family: var(--font-serif-fancy);
 	font-size: var(--text-display);
 	margin-top: 0;
+}
+@media (max-width: 768px) {
+	h1 {
+		font-size: var(--text-display-sm);
+	}
 }
 
 h2 {
