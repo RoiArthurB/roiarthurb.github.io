@@ -135,7 +135,7 @@ const titleLang = partLang(lang);
     .blog-title {
         margin: -0.2rem 0 0.75rem 0;
         font-family: var(--font-serif);
-        font-size: 1.75rem;
+        font-size: var(--text-title-lg);
         line-height: 1.25;
         letter-spacing: -0.01em;
     }
@@ -148,7 +148,7 @@ const titleLang = partLang(lang);
         color: var(--color-accent);
     }
     .blog-meta {
-        font-size: 0.85rem;
+        font-size: var(--text-small);
         color: var(--color-text-muted);
         margin-bottom: 1rem;
         display: flex;
@@ -169,7 +169,7 @@ const titleLang = partLang(lang);
         margin: 0 0 1.5rem 0;
         color: var(--color-text-muted);
         line-height: 1.7;
-        font-size: 1.05rem;
+        font-size: var(--text-body);
     }
     .blog-actions {
         display: flex;
@@ -178,7 +178,7 @@ const titleLang = partLang(lang);
         gap: 1.25rem;
     }
     .read-more {
-        font-size: 0.9rem;
+        font-size: var(--text-ui);
         font-weight: 700;
         color: var(--color-accent);
         display: inline-flex;
@@ -191,7 +191,7 @@ const titleLang = partLang(lang);
         border-bottom-color: var(--color-accent);
     }
     .secondary-link {
-        font-size: 0.85rem;
+        font-size: var(--text-small);
         color: var(--color-text-muted);
         text-decoration: underline dotted;
         text-underline-offset: 3px;
@@ -222,7 +222,7 @@ const titleLang = partLang(lang);
     .lang-pill {
         background: transparent;
         border: 1px solid var(--color-accent);
-        font-size: 0.75rem;
+        font-size: var(--text-label);
     }
 
     @media (max-width: 720px) {
@@ -241,7 +241,7 @@ const titleLang = partLang(lang);
             padding-right: 0;
         }
         .blog-title {
-            font-size: 1.5rem;
+            font-size: var(--text-title);
         }
     }
 </style>

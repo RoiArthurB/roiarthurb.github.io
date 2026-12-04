@@ -39,12 +39,12 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 				margin: 0.75rem auto 0;
 				max-width: 46ch;
 				color: var(--color-text-muted);
-				font-size: 1.05rem;
+				font-size: var(--text-body);
 			}
 			.slash-updated {
 				margin-top: 0.85rem;
 				font-family: var(--font-mono);
-				font-size: 0.8rem;
+				font-size: var(--text-small);
 				letter-spacing: 0.02em;
 				text-transform: uppercase;
 				color: var(--color-text-muted);
@@ -58,11 +58,11 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 			.slash-prose :global(h2) {
 				font-family: var(--font-serif);
 				margin: 2.5rem 0 0.75rem;
-				font-size: 1.5rem;
+				font-size: var(--text-title);
 			}
 			.slash-prose :global(h3) {
 				margin: 1.75rem 0 0.5rem;
-				font-size: 1.2rem;
+				font-size: var(--text-lead);
 			}
 			.slash-prose :global(p) {
 				line-height: 1.7;
@@ -105,7 +105,7 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 			.slash-back {
 				display: inline-block;
 				margin-top: 3rem;
-				font-size: 0.9rem;
+				font-size: var(--text-ui);
 				color: var(--color-text-muted);
 			}
 			.slash-back:hover {

@@ -29,7 +29,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort();
                 text-decoration: none;
                 color: var(--color-text-main);
                 font-weight: 600;
-                font-size: 1.1rem;
+                font-size: var(--text-body);
                 transition: all 0.2s ease;
             }
             .tag-card:hover {

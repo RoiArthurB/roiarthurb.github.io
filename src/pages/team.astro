@@ -55,7 +55,7 @@ const withFallback = (member: AuthorRecord) => ({
 				letter-spacing: -0.02em;
 			}
 			.team-hero p {
-				font-size: 1.15rem;
+				font-size: var(--text-body);
 				color: var(--color-text-muted);
 				max-width: 700px;
 				margin: 0 auto;
@@ -84,7 +84,7 @@ const withFallback = (member: AuthorRecord) => ({
 				flex-shrink: 0;
 			}
 			.pi-info h2 {
-				font-size: 1.8rem;
+				font-size: var(--text-title-lg);
 				margin: 0 0 0.25rem 0;
 				color: var(--color-text-main);
 				/* reset the global h2 treatment (display face, orange underline) */
@@ -96,7 +96,7 @@ const withFallback = (member: AuthorRecord) => ({
 			.pi-info .pi-title {
 				color: var(--color-accent);
 				font-weight: 600;
-				font-size: 1.05rem;
+				font-size: var(--text-body);
 				display: block;
 				margin-bottom: 0.75rem;
 			}
@@ -136,12 +136,12 @@ const withFallback = (member: AuthorRecord) => ({
 			}
 			.collab-info .collab-name {
 				font-weight: 700;
-				font-size: 0.95rem;
+				font-size: var(--text-ui);
 				color: var(--color-text-main);
 				display: block;
 			}
 			.collab-info .collab-affil {
-				font-size: 0.8rem;
+				font-size: var(--text-small);
 				color: var(--color-text-muted);
 			}
 			@media (max-width: 768px) {
@@ -198,7 +198,7 @@ const withFallback = (member: AuthorRecord) => ({
 							/>
 							<span class="team-name">{profile.name}</span>
 							<span class="team-role">{profile.title}</span>
-							<span style="font-size: 0.85rem; color: var(--color-text-muted); display: block; margin-top: 4px;">{profile.role}</span>
+							<span style="font-size: var(--text-small); color: var(--color-text-muted); display: block; margin-top: 4px;">{profile.role}</span>
 						</div>
 					);
 				}) : <p>No current members found.</p>}
@@ -222,7 +222,7 @@ const withFallback = (member: AuthorRecord) => ({
 									/>
 									<span class="team-name">{profile.name}</span>
 									<span class="team-role">{profile.title}</span>
-									<span style="font-size: 0.85rem; color: var(--color-text-muted); display: block; margin-top: 4px;">{profile.role}</span>
+									<span style="font-size: var(--text-small); color: var(--color-text-muted); display: block; margin-top: 4px;">{profile.role}</span>
 								</div>
 							);
 						})}
@@ -248,7 +248,7 @@ const withFallback = (member: AuthorRecord) => ({
 									/>
 									<span class="team-name">{profile.name}</span>
 									<span class="team-role">{profile.title}</span>
-									<span style="font-size: 0.85rem; color: var(--color-text-muted); display: block; margin-top: 4px;">{profile.role}</span>
+									<span style="font-size: var(--text-small); color: var(--color-text-muted); display: block; margin-top: 4px;">{profile.role}</span>
 								</div>
 							);
 						})}

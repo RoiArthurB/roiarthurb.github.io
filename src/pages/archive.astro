@@ -32,7 +32,7 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
             .archive-year {
                 margin-top: 3rem;
                 margin-bottom: 1.5rem;
-                font-size: 2rem;
+                font-size: var(--text-section);
                 color: var(--color-text-main);
                 border-bottom: 2px solid var(--color-border);
                 padding-bottom: 0.5rem;
@@ -40,7 +40,7 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
             .archive-month {
                 margin-top: 2rem;
                 margin-bottom: 1rem;
-                font-size: 1.5rem;
+                font-size: var(--text-title);
                 color: var(--color-text-muted);
             }
             .archive-list {
@@ -57,13 +57,13 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
             .archive-date {
                 color: var(--color-text-muted);
                 font-family: var(--font-mono);
-                font-size: 0.9rem;
+                font-size: var(--text-small);
                 min-width: 6rem;
             }
             .archive-link {
                 color: var(--color-text-main);
                 text-decoration: none;
-                font-size: 1.1rem;
+                font-size: var(--text-body);
                 font-weight: 500;
                 transition: color 0.2s;
             }
@@ -76,7 +76,7 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
             }
             .archive-publisher {
                 color: var(--color-text-muted);
-                font-size: 0.9rem;
+                font-size: var(--text-small);
                 font-style: italic;
                 white-space: nowrap;
             }
@@ -88,7 +88,7 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
                     margin-bottom: 1.25rem;
                 }
                 .archive-date {
-                    font-size: 0.85rem;
+                    font-size: var(--text-small);
                 }
             }
         </style>

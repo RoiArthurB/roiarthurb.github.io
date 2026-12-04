@@ -64,19 +64,19 @@ const pages = (await getCollection('slashes')).sort((a, b) =>
 		}
 		.slash-index-title {
 			font-family: var(--font-serif);
-			font-size: 1.15rem;
+			font-size: var(--text-body);
 		}
 		.slash-index li:hover .slash-index-title {
 			color: var(--color-accent);
 		}
 		.slash-index-lede {
 			color: var(--color-text-muted);
-			font-size: 0.92rem;
+			font-size: var(--text-ui);
 		}
 		.slash-index-date {
 			flex-shrink: 0;
 			font-family: var(--font-mono);
-			font-size: 0.72rem;
+			font-size: var(--text-label);
 			text-transform: uppercase;
 			letter-spacing: 0.02em;
 			color: var(--color-text-muted);

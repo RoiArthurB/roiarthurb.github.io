@@ -48,8 +48,8 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
                 border-bottom: 1px solid var(--color-border);
             }
             .pub-mini-item:last-child { border-bottom: none; margin-bottom: 0; }
-            .pub-title { font-weight: 700; color: var(--color-text-main); display: block; margin-bottom: 0.25rem; font-family: var(--font-serif); font-size: 1.1rem; }
-            .pub-meta { font-size: 0.9rem; color: var(--color-text-muted); }
+            .pub-title { font-weight: 700; color: var(--color-text-main); display: block; margin-bottom: 0.25rem; font-family: var(--font-serif); font-size: var(--text-body); }
+            .pub-meta { font-size: var(--text-small); color: var(--color-text-muted); }
 
 			.hero-buttons {
 				display: flex;
@@ -69,11 +69,11 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 			<section class="hero">
 				<div class="hero-content">
 					<h1 style="margin-bottom: 0.5rem; font-size: 3rem;">{SITE_TITLE}</h1>
-					<h2 style="font-weight: 400; color: var(--color-text-muted); margin-bottom: 1.5rem; font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1rem; border-bottom: none; padding-bottom: 0; display: block; margin-top: 0;">
+					<h2 style="font-weight: 400; color: var(--color-text-muted); margin-bottom: 1.5rem; font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 0.05em; font-size: var(--text-ui); border-bottom: none; padding-bottom: 0; display: block; margin-top: 0;">
 						Computer Science Ph.D.<br/>
 						IT Geek
 					</h2>
-					<p style="font-size: 1.1rem; line-height: 1.7; margin-bottom: 2rem;">
+					<p style="font-size: var(--text-body); line-height: 1.7; margin-bottom: 2rem;">
 						I work on <strong>Agent-based modeling</strong> and <strong>simulation</strong> to understand complex systems.<br/>My current work bridges scientific simulation and immersive technologies.
 					</p>
 					<div class="hero-buttons">
@@ -116,11 +116,11 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
                     <ul style="list-style: none; padding: 0;">
                         {posts.map((post) => (
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
-                                <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} style="display: block; font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">
+                                <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} style="display: block; font-family: var(--font-serif); font-size: var(--text-body); font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">
                                     <span lang={partLang(post.data.lang)}>{post.data.title}</span>
                                     {post.data.url && <><span style="color: var(--color-accent);" aria-hidden="true"> &nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
                                 </a>
-                                <small style="color: var(--color-text-muted); text-transform: uppercase; font-size: 0.8rem;">
+                                <small style="color: var(--color-text-muted); text-transform: uppercase; font-size: var(--text-small);">
                                     {post.data.pubDate.toLocaleDateString('en-us', {
                                         year: 'numeric',
                                         month: 'short',

@@ -7,6 +7,21 @@
 	--font-serif: "Agina", "Georgia", "Times New Roman", Times, serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
 
+	/* Type scale: one size per role. Pick by job, not by look. */
+	--text-label: 0.75rem;     /* 12px  uppercase badges, pills, code-block labels */
+	--text-small: 0.85rem;     /* 13.6px dates, meta lines, captions, small caps headings */
+	--text-ui: 0.95rem;        /* 15.2px nav, buttons, card descriptions, tables */
+	--text-body: 1.125rem;     /* 18px  reading text */
+	--text-lead: 1.25rem;      /* 20px  small subheads, standalone notes */
+	--text-title: 1.5rem;      /* 24px  Agina card titles and h3 */
+	--text-title-lg: 1.75rem;  /* 28px  post-list titles */
+	--text-section: 2rem;      /* 32px  Epical section titles */
+	--text-headline: 2.2rem;   /* 35px  post title */
+	--text-headline-sm: 1.6rem;/* 26px  post title on phones */
+	--text-display: 2.5rem;    /* 40px  page titles */
+	--text-hero: 3rem;         /* 48px  the name on the home page */
+	--text-code: 0.88rem;      /* code blocks */
+
 	/* --- LIGHT THEME (Default) --- */
 	--color-bg: #faf8f4;        /* warm paper instead of stark white */
 	--color-bg-offset: #ffffff;
@@ -146,7 +161,7 @@ body {
 	color: var(--color-text-main);
 	line-height: 1.6;
 	margin: 0;
-	font-size: 18px;
+	font-size: var(--text-body);
 	transition: background-color 0.3s ease, color 0.3s ease;
 	min-height: 100vh;
 	display: flex;
@@ -190,12 +205,12 @@ h5 {
 
 h1 {
 	font-family: var(--font-serif-fancy);
-	font-size: 2.5rem;
+	font-size: var(--text-display);
 	margin-top: 0;
 }
 
 h2 {
-	font-size: 2rem;
+	font-size: var(--text-section);
 	margin-top: 2rem;
 	border-bottom: 2px solid var(--color-accent);
 	padding-bottom: 0.5rem;
@@ -204,7 +219,7 @@ h2 {
 }
 
 h3 {
-	font-size: 1.5rem;
+	font-size: var(--text-title);
 	color: var(--color-accent);
 	margin-top: 1.5rem;
 }
@@ -351,20 +366,20 @@ button.author-link {
 
 .blog-title {
 	margin: 0 0 0.5rem 0;
-	font-size: 1.4rem;
+	font-size: var(--text-title);
 	font-family: var(--font-serif);
 	color: var(--color-text-main);
 }
 
 .blog-meta {
-	font-size: 0.9rem;
+	font-size: var(--text-small);
 	color: var(--color-text-muted);
 	margin-bottom: 0.5rem;
 }
 
 .blog-desc {
 	margin: 0;
-	font-size: 1rem;
+	font-size: var(--text-body);
 	color: var(--color-text-muted);
 }
 
@@ -374,7 +389,7 @@ button.author-link {
 	align-items: center;
 	gap: 1rem;
 	font-family: var(--font-serif-fancy);
-	font-size: 1.5rem;
+	font-size: var(--text-title);
 	color: var(--color-text-muted);
 	border-bottom: none;
 	padding-bottom: 0;
@@ -403,7 +418,7 @@ button.author-link {
 
 .pub-title {
 	font-weight: 700;
-	font-size: 1.1rem;
+	font-size: 1.1rem; /* publications page: left as is on purpose */
 	color: var(--color-text-main);
 	display: block;
 	font-family: var(--font-serif);
@@ -435,13 +450,13 @@ button.author-link {
 
 .team-name {
 	font-weight: 700;
-	font-size: 1.1rem;
+	font-size: var(--text-body);
 	display: block;
 	color: var(--color-text-main);
 }
 
 .team-role {
-	font-size: 0.9rem;
+	font-size: var(--text-small);
 	color: var(--color-accent);
 	display: block;
 	margin-bottom: 0.5rem;
