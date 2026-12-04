@@ -1,0 +1,266 @@
+---
+/**
+ * Opens post images in PhotoSwipe, where they can be zoomed on their own
+ * instead of zooming the whole page. Only images shown smaller than their
+ * real size open: there is nothing more to see in the others.
+ *
+ * PhotoSwipe and its stylesheet load the first time an image is opened
+ * (or hovered, focused or touched just before), never with the page.
+ *
+ * Phone: pinch to zoom, drag to move, double-tap for 2.5×, swipe down to close.
+ * Desktop: wheel to zoom at the cursor, drag to move, click for 2.5×.
+ * Arrows move between a post's images; Escape closes.
+ */
+---
+
+<script>
+	import type PhotoSwipe from 'photoswipe';
+	import type { SlideData } from 'photoswipe';
+	// The URL only: a plain CSS import would be hoisted into every post's <head>.
+	import photoswipeCssUrl from 'photoswipe/style.css?url';
+
+	const prose = document.querySelector<HTMLElement>('.prose');
+
+	type Item = SlideData & { caption: string; background: string };
+
+	const isTransparent = (color: string) => color === 'transparent' || /rgba\(.*,\s*0\)$/.test(color);
+
+	// Transparent images (charts, logos) were drawn for the page behind them.
+	// Keep that ground in the viewer, or dark labels vanish on its dark backdrop.
+	const backgroundOf = (img: HTMLImageElement) => {
+		const own = getComputedStyle(img).backgroundColor;
+		if (!isTransparent(own)) return own;
+		let el: HTMLElement | null = img.parentElement;
+		while (el) {
+			const bg = getComputedStyle(el).backgroundColor;
+			if (!isTransparent(bg)) return bg;
+			el = el.parentElement;
+		}
+		return getComputedStyle(document.body).backgroundColor;
+	};
+
+	if (prose) {
+		const images = [...prose.querySelectorAll<HTMLImageElement>('img')].filter(
+			(img) => !img.closest('a, button') && !/\.svg($|[?#])/i.test(img.getAttribute('src') ?? ''),
+		);
+
+		const intrinsicSize = (img: HTMLImageElement) => ({
+			width: img.naturalWidth || Number(img.getAttribute('width')) || 0,
+			height: img.naturalHeight || Number(img.getAttribute('height')) || 0,
+		});
+
+		// Worth opening only when it is shown noticeably smaller than it really is.
+		const isZoomable = (img: HTMLImageElement) => img.classList.contains('is-zoomable');
+		const refresh = (img: HTMLImageElement) => {
+			const shown = img.getBoundingClientRect().width;
+			const { width, height } = intrinsicSize(img);
+			const zoomable = shown > 0 && height > 0 && width > shown * 1.15;
+			img.classList.toggle('is-zoomable', zoomable);
+			if (zoomable) {
+				img.setAttribute('role', 'button');
+				img.tabIndex = 0;
+				img.setAttribute('aria-label', `Enlarge image: ${img.alt || 'image'}`);
+			} else {
+				img.removeAttribute('role');
+				img.removeAttribute('tabindex');
+				img.removeAttribute('aria-label');
+			}
+		};
+
+		// ---- Loading PhotoSwipe on demand ----------------------------------------
+
+		const loadStylesheet = () =>
+			new Promise<void>((resolve, reject) => {
+				const link = document.createElement('link');
+				link.rel = 'stylesheet';
+				link.href = photoswipeCssUrl;
+				link.onload = () => resolve();
+				link.onerror = () => {
+					link.remove();
+					reject(new Error('PhotoSwipe stylesheet failed to load'));
+				};
+				// Before the site's stylesheets, so the overrides below still win.
+				document.head.prepend(link);
+			});
+
+		let loading: Promise<typeof PhotoSwipe> | null = null;
+		const loadPhotoSwipe = () =>
+			(loading ??= Promise.all([import('photoswipe'), loadStylesheet()])
+				.then(([module]) => module.default)
+				.catch((error) => {
+					loading = null; // let the next attempt try again
+					throw error;
+				}));
+
+		const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+		const open = async (img: HTMLImageElement) => {
+			const gallery = images.filter(isZoomable);
+			const items: Item[] = gallery.map((el) => ({
+				...intrinsicSize(el),
+				src: el.currentSrc || el.src,
+				msrc: el.currentSrc || el.src,
+				alt: el.alt,
+				element: el,
+				caption: el.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ?? '',
+				background: backgroundOf(el),
+			}));
+
+			let PhotoSwipeClass: typeof PhotoSwipe;
+			try {
+				PhotoSwipeClass = await loadPhotoSwipe();
+			} catch {
+				// Offline or blocked: the image file itself is the next best thing.
+				window.open(img.currentSrc || img.src, '_blank', 'noopener');
+				return;
+			}
+
+			const pswp = new PhotoSwipeClass({
+				dataSource: items,
+				index: Math.max(0, gallery.indexOf(img)),
+				bgOpacity: 0.9,
+				showHideAnimationType: reduceMotion.matches ? 'none' : 'zoom',
+				showAnimationDuration: 250,
+				hideAnimationDuration: 250,
+				wheelToZoom: true,
+				// Double-tap or click: 2.5× of the fitted size. Pinch and wheel: up
+				// to 5×, or further if that is still short of the real pixels.
+				secondaryZoomLevel: (zoom) => zoom.fit * 2.5,
+				maxZoomLevel: (zoom) => Math.max(zoom.fit * 5, 1),
+				paddingFn: (_viewport, item) => {
+					const side = 16;
+					return { top: 64, left: side, right: side, bottom: (item as Item).caption ? 88 : side };
+				},
+				closeTitle: 'Close (Esc)',
+				zoomTitle: 'Zoom',
+				arrowPrevTitle: 'Previous image',
+				arrowNextTitle: 'Next image',
+				errorMsg: 'This image could not be loaded.',
+			});
+
+			pswp.on('contentAppend', ({ content }) => {
+				if (content.element) content.element.style.backgroundColor = (content.data as Item).background;
+			});
+
+			pswp.on('uiRegister', () => {
+				pswp.ui?.registerElement({
+					name: 'caption',
+					className: 'pswp__caption',
+					appendTo: 'root',
+					order: 9,
+					isButton: false,
+					onInit: (el) => {
+						el.setAttribute('aria-live', 'polite');
+						const update = () => {
+							const text = (pswp.currSlide?.data as Item | undefined)?.caption ?? '';
+							el.textContent = text;
+							el.hidden = !text;
+						};
+						pswp.on('change', update);
+						update();
+					},
+				});
+			});
+
+			pswp.init();
+		};
+
+		// ---- Wiring ----------------------------------------------------------------
+
+		images.forEach((img) => {
+			refresh(img);
+			img.addEventListener('load', () => refresh(img));
+			img.addEventListener('click', () => isZoomable(img) && open(img));
+			img.addEventListener('keydown', (e) => {
+				if (isZoomable(img) && (e.key === 'Enter' || e.key === ' ')) {
+					e.preventDefault();
+					open(img);
+				}
+			});
+			// Start fetching PhotoSwipe as soon as an open looks likely.
+			const warm = () => isZoomable(img) && loadPhotoSwipe().catch(() => {});
+			img.addEventListener('pointerenter', warm);
+			img.addEventListener('touchstart', warm, { passive: true });
+			img.addEventListener('focus', warm);
+		});
+
+		let resizeTimer = 0;
+		addEventListener('resize', () => {
+			clearTimeout(resizeTimer);
+			resizeTimer = window.setTimeout(() => images.forEach(refresh), 150);
+		});
+	}
+</script>
+
+<style is:global>
+	/* Post images that open in the viewer. */
+	.prose img.is-zoomable {
+		cursor: zoom-in;
+	}
+	.prose img.is-zoomable:focus-visible {
+		outline: 3px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+
+	/* PhotoSwipe, in the site's dark palette whatever the theme, so images are
+	   judged on a neutral ground. Its stylesheet is inserted first in <head>, so these win. */
+	.pswp {
+		--pswp-bg: #141413;
+		--pswp-placeholder-bg: #272726;
+		--pswp-icon-color: #ddd4c0;
+		--pswp-icon-color-secondary: #1f1f1e;
+		--pswp-icon-stroke-color: #1f1f1e;
+		--pswp-preloader-color: rgba(221, 212, 192, 0.2);
+		--pswp-preloader-color-secondary: #ffab00;
+		--pswp-error-text-color: #ddd4c0;
+		font-family: var(--font-sans);
+	}
+	.pswp__button {
+		transition: color 0.2s ease;
+	}
+	.pswp__button:hover {
+		--pswp-icon-color: #ffab00;
+	}
+	.pswp__button:focus-visible {
+		outline: 3px solid #ffab00;
+		outline-offset: -6px;
+		border-radius: 12px;
+	}
+	.pswp__counter {
+		font-size: 0.95rem;
+		color: #b5ad9f;
+		opacity: 1;
+	}
+	.pswp__caption {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		/* Keeps long captions to a readable line length on wide screens. */
+		padding: 0.75rem max(1.25rem, calc((100% - 60ch) / 2)) max(1rem, env(safe-area-inset-bottom));
+		color: #ddd4c0;
+		font-size: 0.95rem;
+		line-height: 1.45;
+		text-align: center;
+		text-wrap: pretty;
+		pointer-events: none;
+	}
+	.pswp__caption[hidden] {
+		display: none;
+	}
+	.pswp__caption::before {
+		content: '';
+		position: absolute;
+		inset: -1.5rem 0 0;
+		z-index: -1;
+		background: linear-gradient(to top, rgba(20, 20, 19, 0.85), rgba(20, 20, 19, 0));
+	}
+	/* Caption fades with the rest of the controls when PhotoSwipe hides them. */
+	.pswp--ui-visible .pswp__caption {
+		opacity: 1;
+		transition: opacity 0.2s ease;
+	}
+	.pswp:not(.pswp--ui-visible) .pswp__caption {
+		opacity: 0;
+	}
+</style>

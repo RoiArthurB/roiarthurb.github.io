@@ -8,6 +8,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import Giscus from '../components/Giscus.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
 import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
 import { getPostAuthors } from '../utils/authors';
 import { url } from '../utils/paths';
@@ -695,6 +696,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				</div>
 			</article>
 		</main>
+		<ImageLightbox />
 		<Footer />
 		<script is:inline data-astro-rerun>
 			function getCodeBlockLabel(pre) {

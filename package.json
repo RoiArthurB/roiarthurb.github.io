@@ -17,6 +17,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.2.1",
     "markdown-it": "^15.0.0",
+    "photoswipe": "^5.4.4",
     "rehype-github-alerts": "^4.2.0",
     "satori": "^0.29.0",
     "satori-html": "^0.3.2",
