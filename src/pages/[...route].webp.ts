@@ -47,22 +47,19 @@ export async function getStaticPaths() {
         },
     }));
 
-    const projectPages = (projectsData as any[]).flatMap((project) => {
-        const props = {
+    // Projects have no page of their own, so only the /projects card thumbnail is built.
+    const projectPages = (projectsData as any[]).map((project) => ({
+        params: { route: `projects/${project.id}-${PROJECT_THUMB_WIDTH}` },
+        props: {
             title: project.ogLabel ?? project.title,
             subtitle: 'Research Project',
             author: SITE_TITLE,
             icon: 'flask',
             bgImage: project.heroImage ? resolveProjectImage(project.heroImage) : undefined,
             seed: project.id,
-        };
-        return [
-            // 1200px: social preview (og:image)
-            { params: { route: `projects/${project.id}` }, props },
-            // 640px copy for the /projects cards, about half the bytes
-            { params: { route: `projects/${project.id}-${PROJECT_THUMB_WIDTH}` }, props: { ...props, thumbWidth: PROJECT_THUMB_WIDTH } },
-        ];
-    });
+            thumbWidth: PROJECT_THUMB_WIDTH,
+        },
+    }));
 
     return [...staticPages, ...blogPages, ...projectPages];
 }
