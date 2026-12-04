@@ -5,6 +5,7 @@ import AuthorLink from './AuthorLink.astro';
 import FormattedDate from './FormattedDate.astro';
 import { url } from '../utils/paths';
 import { postLink } from '../utils/posts';
+import { languageName, partLang } from '../utils/lang';
 
 interface Props {
 	post: CollectionEntry<'blog'>;
@@ -13,13 +14,14 @@ interface Props {
 const { post } = Astro.props;
 const { title, description, pubDate, heroImage, authors, tags, publisher, lang, doi, archived } = post.data;
 const link = postLink(post);
+const titleLang = partLang(lang);
 ---
 
 <article class:list={['blog-post-card', { 'is-external': link.external }]}>
     <div class="blog-content">
         <h2 class="blog-title">
             <a href={link.href} target={link.target} rel={link.rel}>
-                {title}
+                <span lang={titleLang}>{title}</span>
                 {link.external && <span class="external-arrow" aria-label="(external, opens in a new tab)">&nearr;</span>}
             </a>
         </h2>
@@ -47,7 +49,10 @@ const link = postLink(post);
             {lang && (
                 <>
                     <span class="meta-divider">&bull;</span>
-                    <span class="lang-pill" title={`Written in ${lang}`}>{lang}</span>
+                    <span class="lang-pill" title={`Written in ${languageName(lang)}`}>
+                        <span aria-hidden="true">{lang}</span>
+                        <span class="sr-only">Written in {languageName(lang)}</span>
+                    </span>
                 </>
             )}
         </div>

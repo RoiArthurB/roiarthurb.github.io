@@ -8,6 +8,7 @@ import bibFileRaw from '../data/publications.bib?raw';
 import { type Author, formatAuthor, parsePublications } from '../utils/bibtex';
 import { url } from '../utils/paths';
 import { getPublishedPosts, postLink } from '../utils/posts';
+import { partLang } from '../utils/lang';
 
 const posts = (await getPublishedPosts()).slice(0, 3);
 
@@ -116,7 +117,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
                         {posts.map((post) => (
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
                                 <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} style="display: block; font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">
-                                    {post.data.title}
+                                    <span lang={partLang(post.data.lang)}>{post.data.title}</span>
                                     {post.data.url && <span style="color: var(--color-accent);" aria-label="(external, opens in a new tab)"> &nearr;</span>}
                                 </a>
                                 <small style="color: var(--color-text-muted); text-transform: uppercase; font-size: 0.8rem;">
