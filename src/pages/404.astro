@@ -79,13 +79,20 @@ import { url } from '../utils/paths';
         color: var(--color-text-main);
       }
 
+      /* A full sentence: Agina, like a post title. Epical is kept for one-line titles. */
       .title {
         margin-top: 0.8rem;
         margin-bottom: 0.75rem;
-        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-family: var(--font-serif);
+        font-size: var(--text-headline);
         border: 0;
         display: block;
         padding: 0;
+      }
+      @media (max-width: 768px) {
+        .title {
+          font-size: var(--text-headline-sm);
+        }
       }
 
       .desc {
