@@ -409,4 +409,30 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 		outline: none;
 	}
 
+	/* Without JavaScript the search, theme and menu buttons can do nothing:
+	   hide them, and on phones show the links themselves under the name. */
+	@media (scripting: none) {
+		#search-toggle-desktop,
+		#theme-toggle,
+		#menu-toggle {
+			display: none !important;
+		}
+	}
+	@media (scripting: none) and (max-width: 720px) {
+		header {
+			position: static;
+		}
+		nav {
+			flex-wrap: wrap;
+			height: auto;
+			padding: 0.75rem 0 0.5rem;
+			row-gap: 0.25rem;
+		}
+		.internal-links {
+			display: flex;
+			flex-wrap: wrap;
+			width: 100%;
+			margin-left: -0.75em;
+		}
+	}
 </style>
