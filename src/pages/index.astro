@@ -118,7 +118,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
                                 <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} style="display: block; font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">
                                     <span lang={partLang(post.data.lang)}>{post.data.title}</span>
-                                    {post.data.url && <span style="color: var(--color-accent);" aria-label="(external, opens in a new tab)"> &nearr;</span>}
+                                    {post.data.url && <><span style="color: var(--color-accent);" aria-hidden="true"> &nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
                                 </a>
                                 <small style="color: var(--color-text-muted); text-transform: uppercase; font-size: 0.8rem;">
                                     {post.data.pubDate.toLocaleDateString('en-us', {

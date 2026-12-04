@@ -22,7 +22,7 @@ const titleLang = partLang(lang);
         <h2 class="blog-title">
             <a href={link.href} target={link.target} rel={link.rel}>
                 <span lang={titleLang}>{title}</span>
-                {link.external && <span class="external-arrow" aria-label="(external, opens in a new tab)">&nearr;</span>}
+                {link.external && <><span class="external-arrow" aria-hidden="true">&nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
             </a>
         </h2>
 
@@ -31,13 +31,13 @@ const titleLang = partLang(lang);
 
             {link.external && (
                 <>
-                    <span class="meta-divider">&bull;</span>
-                    <span class="external-badge">&nearr; on {publisher}</span>
+                    <span class="meta-divider" aria-hidden="true">&bull;</span>
+                    <span class="external-badge"><span aria-hidden="true">&nearr; </span>on {publisher}</span>
                 </>
             )}
             {tags && tags.length > 0 && (
                 <>
-                    <span class="meta-divider">&bull;</span>
+                    <span class="meta-divider" aria-hidden="true">&bull;</span>
                     <span class="blog-tags" style="display: inline-flex; flex-wrap: wrap; gap: 0.25rem;">
                         {tags.map((tag) => (
                             <a href={url(`/tags/${tag}`)} style="text-decoration: none; color: var(--color-accent); font-weight: 600;">#{tag}</a>
@@ -48,7 +48,7 @@ const titleLang = partLang(lang);
 
             {lang && (
                 <>
-                    <span class="meta-divider">&bull;</span>
+                    <span class="meta-divider" aria-hidden="true">&bull;</span>
                     <span class="lang-pill" title={`Written in ${languageName(lang)}`}>
                         <span aria-hidden="true">{lang}</span>
                         <span class="sr-only">Written in {languageName(lang)}</span>
@@ -75,7 +75,7 @@ const titleLang = partLang(lang);
 
         <div class="blog-actions">
             {link.external ? (
-                <a href={link.href} target={link.target} rel={link.rel} class="read-more">Read on {publisher} &nearr;</a>
+                <a href={link.href} target={link.target} rel={link.rel} class="read-more">Read on {publisher}<span aria-hidden="true"> &nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
             ) : (
                 <a href={link.href} class="read-more">Read Article &rarr;</a>
             )}

@@ -117,7 +117,7 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
                                             </span>
                                             <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} class="archive-link">
                                                 <span lang={partLang(post.data.lang)}>{post.data.title}</span>
-                                                {post.data.url && <span class="archive-external" aria-label="(external, opens in a new tab)">&nearr;</span>}
+                                                {post.data.url && <><span class="archive-external" aria-hidden="true">&nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
                                             </a>
                                             {post.data.publisher && <span class="archive-publisher">on {post.data.publisher}</span>}
                                         </li>
