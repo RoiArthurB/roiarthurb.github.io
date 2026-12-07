@@ -78,34 +78,35 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
             .prose :global(h2) {
                 font-family: var(--font-serif) !important;
             }
-			/* Section links: a "#" after each h2/h3, shown on hover or keyboard focus. It has no
-			   width, so it never widens the h2's orange underline. Touch screens use the contents list. */
-			.prose :global(.heading-anchor) {
+			/* Section links: each h2/h3's title links to its own section. It keeps the heading's
+			   colour and underline; a muted "#" after it shows on hover or keyboard focus. The "#"
+			   has no width, so it never widens the h2's orange underline. */
+			.prose :global(.heading-link) {
+				color: inherit;
+				text-decoration: none;
+			}
+			.prose :global(.heading-link:hover) {
+				opacity: 1;
+				text-decoration: none;
+			}
+			.prose :global(.heading-link::after) {
+				content: '#';
+				content: '#' / '';
 				display: inline-block;
 				width: 0;
 				text-indent: 0.3em;
 				white-space: nowrap;
 				color: var(--color-text-muted);
-				text-decoration: none;
 				opacity: 0;
 				transition:
 					opacity 0.2s ease,
 					color 0.2s ease;
 			}
-			.prose :global(:is(h2, h3):hover > .heading-anchor) {
+			.prose :global(.heading-link:is(:hover, :focus-visible)::after) {
 				opacity: 1;
 			}
-			.prose :global(.heading-anchor:hover) {
+			.prose :global(.heading-link:hover::after) {
 				color: var(--color-accent);
-				text-decoration: none;
-				opacity: 1;
-			}
-			/* Focused, it takes real width so the focus ring has something to draw around. */
-			.prose :global(.heading-anchor:focus-visible) {
-				width: auto;
-				margin-left: 0.3em;
-				text-indent: 0;
-				opacity: 1;
 			}
 			/* A "#" heading written inside a post: Agina at post-list size, not the Epical page title. */
 			.prose > :global(h1) {
@@ -938,16 +939,15 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 
 			enhanceCodeBlocks();
 
-			// Added here rather than at build time, so feeds and search results don't carry the "#".
+			// Added here rather than at build time, so feeds and search results don't carry the links.
 			function addHeadingAnchors() {
 				for (const heading of document.querySelectorAll('.prose > :is(h2, h3)[id]')) {
-					if (heading.querySelector('.heading-anchor')) continue;
-					const anchor = document.createElement('a');
-					anchor.className = 'heading-anchor';
-					anchor.href = `#${heading.id}`;
-					anchor.textContent = '#';
-					anchor.setAttribute('aria-label', 'Link to this section');
-					heading.append(anchor);
+					if (heading.querySelector('.heading-link')) continue;
+					const link = document.createElement('a');
+					link.className = 'heading-link';
+					link.href = `#${heading.id}`;
+					link.append(...heading.childNodes);
+					heading.append(link);
 				}
 			}
 
