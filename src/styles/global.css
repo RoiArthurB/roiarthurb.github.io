@@ -51,6 +51,8 @@
 	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
 	--shadow-md: 0 4px 6px rgba(0, 0, 0, 0.08);
 	--shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+	/* Dims the page behind the search panel and the author dialog, in both themes. */
+	--color-scrim: rgba(0, 0, 0, 0.6);
 }
 
 /* --- DARK THEME (main one for me) --- */

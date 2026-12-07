@@ -215,7 +215,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				font-size: 0.92em;
 				background: var(--color-accent-light);
 				padding: 0.15rem 0.35rem;
-				border-radius: 0.35rem;
+				border-radius: 4px;
 				/* Paragraphs hyphenate; a command must not gain a "-" when it wraps. */
 				hyphens: none;
 			}
@@ -281,11 +281,11 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				border: 1px solid var(--color-table-border);
 				border-radius: 18px;
 				padding: 1.2rem 1.35rem !important;
-				box-shadow: 0 20px 45px rgba(0, 0, 0, 0.14);
+				box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
 				scrollbar-color: var(--color-text-muted) transparent;
 			}
 			html[data-theme='dark'] .prose :global(pre.astro-code) {
-				box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+				box-shadow: 0 20px 45px rgba(2, 6, 23, 0.4);
 			}
 			html[data-theme='dark'] .prose :global(pre.astro-code),
 			html[data-theme='dark'] .prose :global(pre.astro-code span) {
