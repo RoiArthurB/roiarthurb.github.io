@@ -10,8 +10,8 @@ import { url } from '../utils/paths';
 const formatYear = (year) =>
   Array.isArray(year) ? `${year[0]}–${year[1]}` : (year > 0 ? year : 'Classical');
 
-// "the French National Research Agency (ANR)": the funder's name is shown in bold,
-// the part in brackets after it stays grey.
+// "ANR (French National Research Agency)": the funder's acronym is shown in bold,
+// its full name in brackets after it stays grey.
 const splitFunding = (funding) => {
   const i = funding.indexOf(' (');
   return i < 0 ? [funding, ''] : [funding.slice(0, i), funding.slice(i + 1)];
