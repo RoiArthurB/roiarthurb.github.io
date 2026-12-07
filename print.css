@@ -145,7 +145,8 @@
 		background-color: transparent !important;
 	}
 	span.code-block-label,
-	button.copy-code-button {
+	button.copy-code-button,
+	button[data-cite-copy] {
 		display: none !important;
 	}
 
