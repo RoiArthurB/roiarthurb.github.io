@@ -356,19 +356,13 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.prose :global(.copy-code-button:active) {
 				transform: translateY(-50%) scale(0.97);
 			}
-			.prose :global(.copy-code-button__success) {
-				display: none;
-			}
-			.prose :global(.copy-code-button[data-copied='true']) {
+			.prose :global(.copy-code-button[data-state='copied']) {
 				color: var(--color-accent);
 				background: var(--color-accent-light);
 				border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 			}
-			.prose :global(.copy-code-button[data-copied='true'] .copy-code-button__default) {
-				display: none;
-			}
-			.prose :global(.copy-code-button[data-copied='true'] .copy-code-button__success) {
-				display: inline;
+			.prose :global(.copy-code-button[data-state='failed']) {
+				color: var(--color-text-main);
 			}
 			/* `display: block` keeps wide tables scrollable on narrow screens, but it
 			   also makes the table shrink-wrap and sit left. `fit-content` + auto
@@ -756,11 +750,27 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				textarea.style.left = '-9999px';
 				document.body.appendChild(textarea);
 				textarea.select();
-				document.execCommand('copy');
+				const copied = document.execCommand('copy');
 				document.body.removeChild(textarea);
+				// execCommand reports failure by returning false, not by throwing.
+				if (!copied) throw new Error('execCommand copy was refused');
+			}
+
+			// One polite status line for every code block's Copy button.
+			function getCopyStatus() {
+				let status = document.getElementById('code-copy-status');
+				if (!status) {
+					status = document.createElement('p');
+					status.id = 'code-copy-status';
+					status.className = 'sr-only';
+					status.setAttribute('role', 'status');
+					document.body.appendChild(status);
+				}
+				return status;
 			}
 
 			function enhanceCodeBlocks() {
+				getCopyStatus();
 				const codeBlocks = Array.from(document.querySelectorAll('.prose pre'));
 
 				for (const pre of codeBlocks) {
@@ -782,23 +792,38 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 					label.className = 'code-block-label';
 					label.textContent = getCodeBlockLabel(pre);
 
+					// The visible text is the accessible name ("Copy" + hidden " YAML code"), so
+					// screen readers hear the change to "Copied"; the status line says the rest.
 					const copyButton = document.createElement('button');
 					copyButton.type = 'button';
 					copyButton.className = 'copy-code-button';
-					copyButton.innerHTML =
-						'<span class="copy-code-button__default">Copy</span><span class="copy-code-button__success">Copied</span>';
-					copyButton.setAttribute('aria-label', `Copy ${label.textContent} code`);
+					const copyLabel = document.createElement('span');
+					copyLabel.textContent = 'Copy';
+					const copyHint = document.createElement('span');
+					copyHint.className = 'sr-only';
+					copyHint.textContent = ` ${label.textContent} code`;
+					copyButton.append(copyLabel, copyHint);
 
+					let resetTimer;
 					copyButton.addEventListener('click', async () => {
+						window.clearTimeout(resetTimer);
+						const status = getCopyStatus();
 						try {
 							await writeToClipboard(code.innerText || '');
-							copyButton.dataset.copied = 'true';
-							window.setTimeout(() => {
-								copyButton.dataset.copied = 'false';
-							}, 1200);
+							copyButton.dataset.state = 'copied';
+							copyLabel.textContent = 'Copied';
+							status.textContent = 'Code copied.';
 						} catch (error) {
+							copyButton.dataset.state = 'failed';
+							copyLabel.textContent = 'Copy failed';
+							status.textContent = 'Copy failed. Select the code and copy it by hand.';
 							console.error('Failed to copy code block', error);
 						}
+						resetTimer = window.setTimeout(() => {
+							delete copyButton.dataset.state;
+							copyLabel.textContent = 'Copy';
+							status.textContent = '';
+						}, 1600);
 					});
 
 					wrapper.appendChild(label);
