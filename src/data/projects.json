@@ -8,8 +8,7 @@
     "funding": "PEPR (France 2030 priority research programme)",
     "year": [2026, 2028],
     "status": "Current",
-    "link": "https://www.ird.fr/index.php/transform-une-nouvelle-ambition-scientifique-pour-penser-lhabitabilite-de-la-terre",
-    "authors": []
+    "link": "https://www.ird.fr/index.php/transform-une-nouvelle-ambition-scientifique-pour-penser-lhabitabilite-de-la-terre"
   },
   {
     "id": "project-tango",
@@ -20,7 +19,6 @@
     "funding": "UMMISCO (2026 internal call)",
     "year": [2026, 2027],
     "status": "Current",
-    "authors": [],
     "link": "https://project-tango.fr/",
     "heroImage": "/src/assets/projects/tango.png"
   },
@@ -32,7 +30,6 @@
     "funding": "EU (European Union, Global Gateway)",
     "year": [2023, 2027],
     "status": "Current",
-    "authors": [],
     "ogLabel": "SIMPLE",
     "link": "https://project-simple.eu",
     "heroImage": "/src/assets/projects/simple.jpg"
@@ -45,7 +42,6 @@
     "funding": "EU (European Union, Global Gateway)",
     "year": [2025, 2026],
     "status": "Completed",
-    "authors": [],
     "ogLabel": "STAR-FARM",
     "link": "https://capacity4dev.europa.eu/projects/desira/info/star-farm_en",
     "heroImage": "/src/assets/projects/star-farm.jpg"
@@ -58,7 +54,6 @@
     "funding": "FEFR (French Embassy and Institut français)",
     "year": [2025, 2026],
     "status": "Completed",
-    "authors": [],
     "ogLabel": "EVEIL",
     "link": "https://project-simple.eu/projects/eveil/",
     "heroImage": "/src/assets/projects/simple-eveil.jpg"
@@ -69,7 +64,6 @@
     "description": "Designing a unified multi-level agent-based modeling framework in GAMA to address the methodological challenges of coupling multi-scales simulations.",
     "year": [2020,2025],
     "status": "Completed",
-    "authors": [],
     "ogLabel": "Ph.D.",
     "link": "https://theses.fr/2025SORUS566"
   },
@@ -81,7 +75,6 @@
     "funding": "ANRS (French agency for emerging infectious diseases)",
     "year": [2020,2023],
     "status": "Completed",
-    "authors": [],
     "ogLabel": "COMOKIT",
     "link": "https://comokit.org",
     "heroImage": "/src/assets/projects/COMOKIT.jpg"
@@ -94,7 +87,6 @@
     "funding": "ANR (French National Research Agency)",
     "year": [2019,2020],
     "status": "Completed",
-    "authors": [],
     "ogLabel": "ESCAPE",
     "link": "https://anr.fr/Projet-ANR-16-CE39-0011",
     "heroImage": "/src/assets/projects/escape.png"
@@ -105,7 +97,6 @@
     "description": "Simulating traffic and air pollution in Hanoi's Hoan Kiem district using an agent-based model on the GAMA platform, helping authorities and the public evaluate the impact of pedestrianization on air quality.",
     "year": [2019,2020],
     "status": "Completed",
-    "authors": [],
     "link": "https://hal.science/hal-02968254/file/HoanKiemAir_simulatingimpactsofurbanmanagementpracticesontrafficandairpollution.pdf",
     "heroImage": "/src/assets/projects/HKA.jpg"
   }

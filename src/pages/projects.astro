@@ -3,7 +3,6 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE, PROJECT_THUMB_WIDTH } from '../consts';
-import AuthorLink from '../components/AuthorLink.astro';
 import projectsData from '../data/projects.json';
 import { url } from '../utils/paths';
 
@@ -19,9 +18,9 @@ const splitFunding = (funding) => {
 
 const sortYear = (year) => Array.isArray(year) ? Math.max(...year) : year;
 
-const projects = projectsData.sort((a, b) => sortYear(b.year) - sortYear(a.year));
-
 const statusOrder = ['Current', 'Coming Soon', 'Completed'];
+
+const projects = projectsData.sort((a, b) => sortYear(b.year) - sortYear(a.year));
 
 const groupedProjects = statusOrder.map(status => ({
   status,
@@ -156,24 +155,6 @@ const groupedProjects = statusOrder.map(status => ({
 				margin-bottom: 1.5rem;
 				flex: 1;
 			}
-			.project-meta {
-				display: flex;
-				align-items: center;
-				gap: 0.5rem;
-				font-size: var(--text-small);
-				margin-bottom: 1.25rem;
-				flex-wrap: wrap;
-				padding-top: 1rem;
-				border-top: 1px solid var(--color-border);
-			}
-			.meta-label {
-				font-weight: 600;
-				color: var(--color-text-muted);
-			}
-			.author-names {
-				color: var(--color-text-main);
-				font-weight: 500;
-			}
 			.read-more {
 				display: inline-flex;
 				align-items: center;
@@ -237,20 +218,6 @@ const groupedProjects = statusOrder.map(status => ({
                         })()}
 
                         <p class="project-description">{project.description}</p>
-
-                        {project.authors && project.authors.length > 0 && (
-                            <div class="project-meta">
-                                <span class="meta-label">By:</span>
-                                <span class="author-names">
-                                    {project.authors.map((authorId, i) => (
-                                        <span>
-                                            <AuthorLink nameOrSlug={authorId} />
-                                            {i < project.authors!.length - 1 ? ', ' : ''}
-                                        </span>
-                                    ))}
-                                </span>
-                            </div>
-                        )}
 
                         {project.link && (
                             <a href={project.link} target="_blank" class="read-more">
