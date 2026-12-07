@@ -88,6 +88,9 @@ export async function generateOgImage(title: string, subtitle: string, options: 
         </div>
     ` : '';
 
+    // Satori 0.64 follows CSS: padding adds to width/height unless the box is border-box,
+    // and absolutely positioned layers paint over in-flow content. `position: relative`
+    // on the text layer keeps it above the blobs and photo overlay drawn before it.
     const markup = html(`
         <div style="background-color: ${palette.base}; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Atkinson';">
 
@@ -101,7 +104,7 @@ export async function generateOgImage(title: string, subtitle: string, options: 
                 ).join('')
             }
 
-            <div style="display: flex; flex-direction: column; justify-content: space-between; padding: 80px; width: 100%; height: 100%;">
+            <div style="display: flex; flex-direction: column; justify-content: space-between; padding: 80px; width: 100%; height: 100%; box-sizing: border-box; position: relative;">
                 ${badgeHtml}
 
                 <div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: 20px; align-items: center;">
