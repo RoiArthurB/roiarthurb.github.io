@@ -1,6 +1,7 @@
 // @ts-check
 
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { rehypeGithubAlerts } from 'rehype-github-alerts';
@@ -152,11 +153,15 @@ export default defineConfig({
 				dark: 'gruvbox-dark-medium',
 			},
 		},
-		rehypePlugins: [
-			[rehypeGithubAlerts, { build: calloutBuild }],
-			rehypeTargetBlank,
-			rehypeLocalImages,
-		],
+		// Astro 7.4 made Sätteri the default Markdown processor; it can't run rehype plugins,
+		// so posts keep going through the remark/rehype one.
+		processor: unified({
+			rehypePlugins: [
+				[rehypeGithubAlerts, { build: calloutBuild }],
+				rehypeTargetBlank,
+				rehypeLocalImages,
+			],
+		}),
 	},
 	build: {
 		// 'auto' inlines only small stylesheets and emits the rest as a shared,

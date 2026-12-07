@@ -11,21 +11,22 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/mdx": "^7.0.5",
-    "@astrojs/rss": "^4.0.18",
-    "@astrojs/sitemap": "^3.7.2",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.2.1",
-    "markdown-it": "^15.0.0",
+    "astro": "^7.4.14",
+    "markdown-it": "^15.0.3",
     "photoswipe": "^5.4.4",
     "rehype-github-alerts": "^4.2.0",
     "satori": "^0.29.0",
     "satori-html": "^0.3.2",
-    "sharp": "^0.35.3",
-    "unist-util-visit": "^5.1.0"
+    "sharp": "^0.35.6",
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@pagefind/default-ui": "^1.5.0",
-    "pagefind": "^1.4.0"
+    "@pagefind/default-ui": "^1.6.0",
+    "pagefind": "^1.6.0"
   }
 }
