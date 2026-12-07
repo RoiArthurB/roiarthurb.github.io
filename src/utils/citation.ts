@@ -75,8 +75,7 @@ export const bibtexCitation = ({ authors, title, pubDate, siteName, link, doi }:
 			const { family, given } = splitName(name);
 			return given ? `${family}, ${given}` : family;
 		}).join(' and ')}}`],
-		// Double braces keep the title's capitals (product names) as written.
-		['title', `{{${escapeBibtex(title)}}}`],
+		['title', `{${escapeBibtex(title)}}`],
 		['howpublished', `{\\url{${link}}}`],
 		['year', `{${year}}`],
 		['month', BIBTEX_MONTHS[pubDate.getUTCMonth()]],
