@@ -141,8 +141,11 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			}
 			/* Narrow screens: justified lines leave big gaps between words. */
 			@media (max-width: 720px) {
+				/* Left-aligned lines don't need hyphens to even out, and on a phone's short
+				   lines they split every other word. Soft hyphens (&shy;) still apply. */
 				.prose :global(p) {
 					text-align: left;
+					hyphens: manual;
 				}
 			}
 			.prose :global(ul),
