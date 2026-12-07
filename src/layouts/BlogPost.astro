@@ -249,6 +249,34 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.prose :global(.code-block-frame pre) {
 				margin: 0;
 			}
+			.prose :global(.code-block-fade) {
+				--code-bg: var(--code-bg-light);
+				position: absolute;
+				top: 1px;
+				bottom: var(--code-scrollbar, 1px);
+				z-index: 1;
+				width: 2.5rem;
+				pointer-events: none;
+				opacity: 0;
+				transition: opacity 0.2s ease;
+			}
+			html[data-theme='dark'] .prose :global(.code-block-fade) {
+				--code-bg: var(--code-bg-dark);
+			}
+			.prose :global(.code-block-fade--start) {
+				left: 1px;
+				border-radius: 17px 0 0 17px;
+				background: linear-gradient(to left, transparent, var(--code-bg) 85%);
+			}
+			.prose :global(.code-block-fade--end) {
+				right: 1px;
+				border-radius: 0 17px 17px 0;
+				background: linear-gradient(to right, transparent, var(--code-bg) 85%);
+			}
+			.prose :global(.code-block-frame[data-scroll-start='true'] .code-block-fade--start),
+			.prose :global(.code-block-frame[data-scroll-end='true'] .code-block-fade--end) {
+				opacity: 1;
+			}
 			.prose :global(pre.astro-code) {
 				border: 1px solid var(--color-table-border);
 				border-radius: 18px;
@@ -607,6 +635,15 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 					border-radius: 14px;
 					padding: 1rem 1rem 1.1rem !important;
 				}
+				.prose :global(.code-block-fade) {
+					width: 2rem;
+				}
+				.prose :global(.code-block-fade--start) {
+					border-radius: 13px 0 0 13px;
+				}
+				.prose :global(.code-block-fade--end) {
+					border-radius: 0 13px 13px 0;
+				}
 				.prose :global(.code-block-label) {
 					left: 0.75rem;
 					padding: 0.4rem 0.7rem;
@@ -769,6 +806,31 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				return status;
 			}
 
+			// A long line is cut at the block's edge: fade that edge while there is more
+			// to scroll to, so the cut reads as "scroll for more", not as the end of the line.
+			function addScrollFades(frame, pre) {
+				// The fades sit outside <pre>, so give them its Shiki backgrounds.
+				frame.style.setProperty('--code-bg-light', pre.style.backgroundColor || 'transparent');
+				frame.style.setProperty('--code-bg-dark', pre.style.getPropertyValue('--shiki-dark-bg') || 'transparent');
+				for (const side of ['start', 'end']) {
+					const fade = document.createElement('span');
+					fade.className = `code-block-fade code-block-fade--${side}`;
+					fade.setAttribute('aria-hidden', 'true');
+					frame.appendChild(fade);
+				}
+
+				const update = () => {
+					const max = pre.scrollWidth - pre.clientWidth;
+					frame.dataset.scrollStart = String(pre.scrollLeft > 1);
+					frame.dataset.scrollEnd = String(max > 1 && pre.scrollLeft < max - 1);
+					// Keep the fades off the horizontal scrollbar.
+					frame.style.setProperty('--code-scrollbar', `${pre.offsetHeight - pre.clientHeight}px`);
+				};
+				pre.addEventListener('scroll', update, { passive: true });
+				new ResizeObserver(update).observe(pre);
+				update();
+			}
+
 			function enhanceCodeBlocks() {
 				getCopyStatus();
 				const codeBlocks = Array.from(document.querySelectorAll('.prose pre'));
@@ -828,6 +890,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 
 					wrapper.appendChild(label);
 					wrapper.appendChild(copyButton);
+					addScrollFades(wrapper, pre);
 				}
 			}
 
