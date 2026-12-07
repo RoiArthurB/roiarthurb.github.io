@@ -3,24 +3,30 @@ import { GISCUS } from '../consts';
 ---
 
 <div class="giscus-wrapper">
-	<script
-		is:inline
-		src="https://giscus.app/client.js"
-		data-repo={GISCUS.repo}
-		data-repo-id={GISCUS.repoId}
-		data-category={GISCUS.category}
-		data-category-id={GISCUS.categoryId}
-		data-mapping={GISCUS.mapping}
-		data-strict={GISCUS.strict}
-		data-reactions-enabled={GISCUS.reactionsEnabled}
-		data-emit-metadata={GISCUS.emitMetadata}
-		data-input-position={GISCUS.inputPosition}
-		data-theme="preferred_color_scheme"
-		data-lang={GISCUS.lang}
-		data-loading="lazy"
-		crossorigin="anonymous"
-		async
-	></script>
+	{/* The giscus script is built here so it starts in the site's theme (set in <head>),
+	    not the OS one: a dark site on a light OS used to show a white comment box. */}
+	<script is:inline define:vars={{ giscus: GISCUS }}>
+		const attrs = {
+			repo: giscus.repo,
+			'repo-id': giscus.repoId,
+			category: giscus.category,
+			'category-id': giscus.categoryId,
+			mapping: giscus.mapping,
+			strict: giscus.strict,
+			'reactions-enabled': giscus.reactionsEnabled,
+			'emit-metadata': giscus.emitMetadata,
+			'input-position': giscus.inputPosition,
+			theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+			lang: giscus.lang,
+			loading: 'lazy',
+		};
+		const script = document.createElement('script');
+		script.src = 'https://giscus.app/client.js';
+		script.crossOrigin = 'anonymous';
+		script.async = true;
+		for (const [key, value] of Object.entries(attrs)) script.setAttribute(`data-${key}`, value);
+		document.currentScript.after(script);
+	</script>
 </div>
 
 <script is:inline data-astro-rerun>
