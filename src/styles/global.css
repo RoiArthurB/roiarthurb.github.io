@@ -447,6 +447,11 @@ button.author-link {
 	color: var(--color-text-muted);
 }
 
+/* Same size as the BibTeX toggle beside it. */
+.pub-link {
+	font-size: 0.8rem;
+}
+
 /* Team Card */
 .team-card {
 	text-align: center;
