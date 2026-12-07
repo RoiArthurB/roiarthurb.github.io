@@ -9,6 +9,7 @@ import Header from '../components/Header.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import Giscus from '../components/Giscus.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
+import CitePost from '../components/CitePost.astro';
 import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
 import { getPostAuthors } from '../utils/authors';
 import { url } from '../utils/paths';
@@ -584,17 +585,6 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				color: var(--color-accent);
 				overflow-wrap: anywhere;
 			}
-			.post-license {
-				margin-top: 2.5rem;
-				padding-top: 1rem;
-				border-top: 1px solid var(--color-border);
-				font-size: var(--text-small);
-			}
-			/* Outranks `.prose p` */
-			.prose p.post-license {
-				color: var(--color-text-muted);
-				text-align: left;
-			}
 			@media (max-width: 768px) {
 				.title h1 {
 					font-size: var(--text-headline-sm);
@@ -698,10 +688,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 								<TableOfContents headings={headings} mobile={true} />
 							)}
 							<slot />
-							<p class="post-license">
-								This post is licensed under <a href={CONTENT_LICENSE.url} rel="license noopener" target="_blank">{CONTENT_LICENSE.name}</a>.
-								{doiUrl && <>{' '}Cite it as <a href={doiUrl} target="_blank" rel="noopener">{doiUrl}</a>.</>}
-							</p>
+							<CitePost authors={postAuthors} title={title} pubDate={pubDate} link={doiUrl ?? canonicalUrl} doi={doi} />
 							{comments !== false && <Giscus />}
 						</div>
 					</div>

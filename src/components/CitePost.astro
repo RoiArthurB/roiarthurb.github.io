@@ -1,0 +1,197 @@
+---
+import { Code } from 'astro:components';
+import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
+import type { Author } from '../utils/authors';
+import { apaCitation, bibtexCitation } from '../utils/citation';
+
+interface Props {
+	authors: Author[];
+	title: string;
+	pubDate: Date;
+	/** The DOI link when the post has one, otherwise the post's own address. */
+	link: string;
+	doi?: string;
+}
+
+const { authors, title, pubDate, link, doi } = Astro.props;
+const citation = { authors, title, pubDate, link, doi, siteName: SITE_TITLE };
+const apa = apaCitation(citation);
+const bibtex = bibtexCitation(citation);
+---
+
+<section class="cite" aria-labelledby="cite-title" data-cite>
+	<h2 id="cite-title" class="cite__title">Cite this post</h2>
+	<div class="cite__row">
+		<p class="cite__text" data-cite-text={apa.text}>
+			{apa.lead} <i>{apa.siteName}</i>. <a href={apa.link}>{apa.link}</a>
+		</p>
+		{/* Shown by the script below: without JavaScript there is nothing to copy with. */}
+		<button type="button" class="cite__copy" data-cite-copy hidden>
+			<span data-cite-label>Copy</span><span class="sr-only"> citation</span>
+		</button>
+	</div>
+	<details class="cite__bibtex">
+		<summary>BibTeX</summary>
+		{/* Same Shiki themes as the Markdown code blocks (astro.config), so it gets their frame and Copy button. */}
+		<Code code={bibtex} lang="bibtex" themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
+	</details>
+	<p class="cite__license">
+		This post is licensed under <a href={CONTENT_LICENSE.url} rel="license noopener" target="_blank">{CONTENT_LICENSE.name}</a>.
+	</p>
+	<p class="sr-only" role="status" data-cite-status></p>
+</section>
+
+<script>
+	const RESET_AFTER_MS = 1600;
+
+	async function copyCitation(text: string, html: string) {
+		if (navigator.clipboard && 'ClipboardItem' in window) {
+			// Rich text keeps the italic blog name when pasted into a word processor.
+			await navigator.clipboard.write([
+				new ClipboardItem({
+					'text/plain': new Blob([text], { type: 'text/plain' }),
+					'text/html': new Blob([html], { type: 'text/html' }),
+				}),
+			]);
+			return;
+		}
+		await navigator.clipboard.writeText(text);
+	}
+
+	function setUpCiteBlocks() {
+		for (const block of document.querySelectorAll<HTMLElement>('[data-cite]')) {
+			const button = block.querySelector<HTMLButtonElement>('[data-cite-copy]');
+			const label = block.querySelector<HTMLElement>('[data-cite-label]');
+			const status = block.querySelector<HTMLElement>('[data-cite-status]');
+			const textEl = block.querySelector<HTMLElement>('[data-cite-text]');
+			if (!button || !label || !status || !textEl || button.dataset.ready) continue;
+
+			button.dataset.ready = 'true';
+			button.hidden = false;
+			let timer: number | undefined;
+
+			button.addEventListener('click', async () => {
+				window.clearTimeout(timer);
+				try {
+					await copyCitation(textEl.dataset.citeText ?? textEl.innerText, textEl.innerHTML);
+					button.dataset.state = 'copied';
+					label.textContent = 'Copied';
+					status.textContent = 'Citation copied.';
+				} catch {
+					button.dataset.state = 'failed';
+					label.textContent = 'Copy failed';
+					status.textContent = 'Copy failed. Select the citation and copy it by hand.';
+				}
+				timer = window.setTimeout(() => {
+					delete button.dataset.state;
+					label.textContent = 'Copy';
+					status.textContent = '';
+				}, RESET_AFTER_MS);
+			});
+		}
+	}
+
+	setUpCiteBlocks();
+	document.addEventListener('astro:after-swap', setUpCiteBlocks);
+</script>
+
+<style>
+	.cite {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--color-border);
+	}
+	/* Post-matter, not another article section: Agina at title size, no orange underline. */
+	.cite__title {
+		display: block;
+		margin: 0 0 1rem;
+		padding: 0;
+		border: 0;
+		font-size: var(--text-title);
+		font-weight: 400;
+		color: var(--color-text-main);
+	}
+	.cite__row {
+		display: flex;
+		align-items: flex-start;
+		gap: 1.25rem;
+	}
+	/* A reference-list hanging indent, as in a bibliography. `.cite` outranks the
+	   article's justified, hyphenated paragraphs (`.prose p`). */
+	.cite .cite__text {
+		flex: 1;
+		margin: 0;
+		padding-left: 2em;
+		text-indent: -2em;
+		text-align: left;
+		hyphens: none;
+		color: var(--color-text-main);
+	}
+	.cite__text a {
+		overflow-wrap: anywhere;
+	}
+	.cite__copy {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		padding: 0.45rem 0.85rem;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		background: var(--color-bg);
+		font: inherit;
+		font-size: var(--text-label);
+		font-weight: 700;
+		line-height: 1;
+		color: var(--color-text-muted);
+		cursor: pointer;
+		transition:
+			color 0.2s ease,
+			background-color 0.2s ease,
+			border-color 0.2s ease;
+	}
+	.cite__copy[hidden] {
+		display: none;
+	}
+	.cite__copy:hover {
+		color: var(--color-accent);
+	}
+	.cite__copy:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+	.cite__copy[data-state='copied'] {
+		color: var(--color-accent);
+		background: var(--color-accent-light);
+		border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+	}
+	.cite__copy[data-state='failed'] {
+		color: var(--color-text-main);
+	}
+	/* A plain toggle, not the article's boxed <details>: the code block is the only frame. */
+	.cite .cite__bibtex {
+		margin: 1rem 0 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+	}
+	.cite__bibtex summary {
+		width: fit-content;
+		font-size: var(--text-ui);
+	}
+	.cite__bibtex :global(pre) {
+		margin-bottom: 0.5rem;
+	}
+	.cite .cite__license {
+		margin: 1.25rem 0 0;
+		font-size: var(--text-small);
+		color: var(--color-text-muted);
+		text-align: left;
+	}
+	@media (max-width: 560px) {
+		.cite__row {
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+	}
+</style>
