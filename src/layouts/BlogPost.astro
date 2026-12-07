@@ -119,6 +119,19 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				text-align: justify;
 				hyphens: auto;
 			}
+			/* Links in running text are underlined: in dark mode orange vs ink is only 1.3:1,
+			   so colour alone does not mark them (WCAG 1.4.1). The contents list, author names,
+			   footnote markers and image links keep their own look. */
+			.prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(nav a, .author-link, [data-footnote-ref], [data-footnote-backref], :has(img))) {
+				text-decoration-line: underline;
+				text-decoration-thickness: 1px;
+				text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+				text-underline-offset: 0.2em;
+			}
+			.prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(nav a, .author-link, [data-footnote-ref], [data-footnote-backref], :has(img)):is(:hover, :focus-visible)) {
+				text-decoration-thickness: 2px;
+				text-decoration-color: currentColor;
+			}
 			/* Narrow screens: justified lines leave big gaps between words. */
 			@media (max-width: 720px) {
 				.prose :global(p) {
