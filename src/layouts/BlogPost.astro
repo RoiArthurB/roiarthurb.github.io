@@ -215,6 +215,8 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				background: var(--color-accent-light);
 				padding: 0.15rem 0.35rem;
 				border-radius: 0.35rem;
+				/* Paragraphs hyphenate; a command must not gain a "-" when it wraps. */
+				hyphens: none;
 			}
 			.prose :global(pre) {
 				margin: 1.75rem 0;
