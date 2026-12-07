@@ -322,10 +322,15 @@ button.author-link {
 	display: inline;
 }
 
-.author-link:focus-visible,
-.author-modal-trigger:focus-visible {
+/* One keyboard focus ring for every link and control, instead of each browser's own.
+   Components that need a different ring (skip link, code Copy buttons) set their own. */
+:focus-visible {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 3px;
+}
+
+.author-link:focus-visible,
+.author-modal-trigger:focus-visible {
 	border-radius: 4px;
 }
 
