@@ -10,8 +10,12 @@ import { url } from '../utils/paths';
 const formatYear = (year) =>
   Array.isArray(year) ? `${year[0]}–${year[1]}` : (year > 0 ? year : 'Classical');
 
-// "ANR project" reads as "ANR" here: every card on this page is a project.
-const formatType = (type) => type?.replace(/\s+project$/i, '');
+// "the French National Research Agency (ANR)": the funder's name is shown in bold,
+// the part in brackets after it stays grey.
+const splitFunding = (funding) => {
+  const i = funding.indexOf(' (');
+  return i < 0 ? [funding, ''] : [funding.slice(0, i), funding.slice(i + 1)];
+};
 
 const sortYear = (year) => Array.isArray(year) ? Math.max(...year) : year;
 
@@ -123,9 +127,16 @@ const groupedProjects = statusOrder.map(status => ({
 				letter-spacing: 0.1em;
 				margin-bottom: 0.5rem;
 			}
-			/* The project's type follows the years in the same label, in grey so the years lead. */
-			.project-type {
+			/* "Funded by …" sits just under the title, pulled into the title's bottom margin. */
+			.project-funding {
+				margin: -0.25rem 0 1rem;
+				font-size: var(--text-small);
+				line-height: 1.5;
 				color: var(--color-text-muted);
+			}
+			.project-funding strong {
+				font-weight: 600;
+				color: var(--color-text-main);
 			}
 			.project-card h3 {
 				font-family: var(--font-serif);
@@ -210,10 +221,7 @@ const groupedProjects = statusOrder.map(status => ({
 
                     <div class="project-content-wrapper">
                         <div class="project-header">
-                            <span class="project-year">
-                                {formatYear(project.year)}
-                                {project.projectType && <span class="project-type"> · {formatType(project.projectType)}</span>}
-                            </span>
+                            <span class="project-year">{formatYear(project.year)}</span>
                             <h3>
                                 {project.link ? (
                                     <a href={project.link} target="_blank">{project.title}</a>
@@ -222,6 +230,11 @@ const groupedProjects = statusOrder.map(status => ({
                                 )}
                             </h3>
                         </div>
+
+                        {project.funding && (() => {
+                            const [funder, detail] = splitFunding(project.funding);
+                            return <p class="project-funding">Funded by <strong>{funder}</strong>{detail && ` ${detail}`}</p>;
+                        })()}
 
                         <p class="project-description">{project.description}</p>
 
