@@ -29,7 +29,7 @@ import "@pagefind/default-ui/css/ui.css";
 </div>
 
 <script>
-  let searchAbort;
+  let searchAbort: AbortController | undefined;
 
   function setupSearch() {
     if (searchAbort) searchAbort.abort();
@@ -43,9 +43,10 @@ import "@pagefind/default-ui/css/ui.css";
     if (!overlay) return;
 
     // Element focused before the overlay opened, so focus can go back to it.
-    let returnFocusTo = null;
+    let returnFocusTo: Element | null = null;
 
-    function openSearch() {
+    // Arrow functions, so TypeScript keeps knowing that `overlay` isn't null inside them.
+    const openSearch = () => {
       if (!overlay.classList.contains("hidden")) return;
       returnFocusTo = document.activeElement;
       overlay.classList.remove("hidden");
@@ -81,27 +82,27 @@ import "@pagefind/default-ui/css/ui.css";
             closeBtn?.focus();
             return;
           }
-          const searchInput = overlay.querySelector(".pagefind-ui__search-input");
+          const searchInput = overlay.querySelector<HTMLElement>(".pagefind-ui__search-input");
           if (searchInput) {
             searchInput.focus();
           }
         });
       } else {
         requestAnimationFrame(() => {
-          const searchInput = overlay.querySelector(".pagefind-ui__search-input");
+          const searchInput = overlay.querySelector<HTMLElement>(".pagefind-ui__search-input");
           if (searchInput) {
             searchInput.focus();
           }
         });
       }
-    }
+    };
 
-    function closeSearch() {
+    const closeSearch = () => {
       overlay.classList.add("hidden");
       document.body.style.overflow = "";
       if (returnFocusTo instanceof HTMLElement) returnFocusTo.focus();
       returnFocusTo = null;
-    }
+    };
 
     document.addEventListener("open-search", openSearch, { signal });
 
@@ -116,10 +117,10 @@ import "@pagefind/default-ui/css/ui.css";
           const panel = document.getElementById("search-panel");
           const focusables = panel
             ? [...panel.querySelectorAll("button, [href], input, [tabindex]:not([tabindex='-1'])")].filter(
-                (el) => el instanceof HTMLElement && el.offsetParent !== null
+                (el): el is HTMLElement => el instanceof HTMLElement && el.offsetParent !== null
               )
             : [];
-          if (focusables.length) {
+          if (panel && focusables.length) {
             const first = focusables[0];
             const last = focusables[focusables.length - 1];
             if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {

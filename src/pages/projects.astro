@@ -6,21 +6,19 @@ import { SITE_TITLE, PROJECT_THUMB_WIDTH } from '../consts';
 import projectsData from '../data/projects.json';
 import { url } from '../utils/paths';
 
-const formatYear = (year) =>
+const formatYear = (year: number | number[]) =>
   Array.isArray(year) ? `${year[0]}–${year[1]}` : (year > 0 ? year : 'Classical');
 
 // "ANR (French National Research Agency)": the funder's acronym is shown in bold,
 // its full name in brackets after it stays grey.
-const splitFunding = (funding) => {
+const splitFunding = (funding: string) => {
   const i = funding.indexOf(' (');
   return i < 0 ? [funding, ''] : [funding.slice(0, i), funding.slice(i + 1)];
 };
 
-const sortYear = (year) => Array.isArray(year) ? Math.max(...year) : year;
+const sortYear = (year: number | number[]) => Array.isArray(year) ? Math.max(...year) : year;
 
 const statusOrder = ['Current', 'Coming Soon', 'Completed'];
-
-const projects = projectsData.sort((a, b) => sortYear(b.year) - sortYear(a.year));
 
 const groupedProjects = statusOrder.map(status => ({
   status,

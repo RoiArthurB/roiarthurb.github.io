@@ -7,6 +7,7 @@
     "build": "astro build",
     "postbuild": "pagefind --site dist",
     "preview": "astro preview --host",
+    "typecheck": "astro check",
     "doi": "node scripts/fetch-dois.mjs",
     "astro": "astro"
   },
@@ -26,7 +27,9 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@pagefind/default-ui": "^1.6.0",
-    "pagefind": "^1.6.0"
+    "pagefind": "^1.6.0",
+    "typescript": "^6.0.3"
   }
 }

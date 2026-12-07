@@ -172,7 +172,7 @@ const withFallback = (member: AuthorRecord) => ({
 						<div class="pi-info">
 							<h2>{profile.name}</h2>
 							<span class="pi-title">{profile.title}</span>
-							<p>{profile.bio}</p>
+							{'bio' in profile && profile.bio && <p>{profile.bio}</p>}
 						</div>
 					</div>
 				);

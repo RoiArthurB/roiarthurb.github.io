@@ -25,13 +25,14 @@ const calloutBuild = (alertOptions, originalChildren) => {
 };
 
 function rehypeTargetBlank() {
+	/** @param {import('hast').Root} tree */
 	return (tree) => {
 		visit(tree, 'element', (node) => {
 			if (node.tagName === 'a') {
 				const href = node.properties?.href;
 				if (typeof href === 'string' && !href.startsWith('#') && !node.properties?.target) {
 					node.properties.target = '_blank';
-					node.properties.rel = 'noopener noreferrer';
+					node.properties.rel = ['noopener', 'noreferrer'];
 				}
 			}
 		});
@@ -48,22 +49,30 @@ function rehypeTargetBlank() {
  * after every plugin has run, so those tags are edited as text here.
  */
 function rehypeLocalImages() {
+	/** @typedef {{ width: number, height: number } | null} Size */
+	/** @type {Map<string, Promise<Size>>} */
 	const sizes = new Map();
+	/** @type {(src: unknown) => src is string} */
 	const isLocal = (src) => typeof src === 'string' && src.startsWith('/') && !src.startsWith('//');
+	/** @param {string} src @returns {Promise<Size>} */
 	const readSize = (src) => {
 		const path = src.split(/[?#]/)[0];
 		if (path.endsWith('.svg')) return Promise.resolve(null);
-		if (!sizes.has(path)) {
-			sizes.set(path, sharp(resolve(process.cwd(), 'public', path.slice(1))).metadata()
+		let size = sizes.get(path);
+		if (!size) {
+			size = sharp(resolve(process.cwd(), 'public', path.slice(1))).metadata()
 				.then(({ width, height }) => (width && height ? { width, height } : null))
-				.catch(() => null));
+				.catch(() => null);
+			sizes.set(path, size);
 		}
-		return sizes.get(path);
+		return size;
 	};
 
 	const IMG_TAG = /<img\b[^>]*>/gi;
 	const SRC_ATTR = /\ssrc\s*=\s*(["'])(.*?)\1/i;
+	/** @param {string} tag @param {string} name */
 	const hasAttr = (tag, name) => new RegExp(`\\s${name}\\s*=`, 'i').test(tag);
+	/** @param {string} tag */
 	const editTag = async (tag) => {
 		const src = tag.match(SRC_ATTR)?.[2];
 		if (!isLocal(src)) return tag;
@@ -77,7 +86,9 @@ function rehypeLocalImages() {
 		return add.length ? tag.replace(/^<img\b/i, `<img ${add.join(' ')}`) : tag;
 	};
 
+	/** @param {any} tree hast tree, including the `raw` HTML nodes left by Markdown */
 	return async (tree) => {
+		/** @type {Promise<unknown>[]} */
 		const jobs = [];
 		visit(tree, (node) => {
 			if (node.type === 'element' && node.tagName === 'img' && isLocal(node.properties?.src)) {
@@ -85,12 +96,12 @@ function rehypeLocalImages() {
 				props.loading ??= 'lazy';
 				props.decoding ??= 'async';
 				if (props.width == null && props.height == null) {
-					jobs.push(readSize(props.src).then((size) => size && Object.assign(props, size)));
+					jobs.push(readSize(props.src).then((/** @type {Size} */ size) => size && Object.assign(props, size)));
 				}
 			} else if (node.type === 'raw' && IMG_TAG.test(node.value)) {
 				IMG_TAG.lastIndex = 0;
-				const tags = node.value.match(IMG_TAG);
-				jobs.push(Promise.all(tags.map(editTag)).then((edited) => {
+				const tags = node.value.match(IMG_TAG) ?? [];
+				jobs.push(Promise.all(tags.map(editTag)).then((/** @type {string[]} */ edited) => {
 					let i = 0;
 					node.value = node.value.replace(IMG_TAG, () => edited[i++]);
 				}));
@@ -100,6 +111,7 @@ function rehypeLocalImages() {
 	};
 }
 
+/** @returns {import('astro').AstroIntegration} */
 function fetchAvatarsIntegration() {
     return {
         name: 'fetch-avatars',
@@ -108,6 +120,7 @@ function fetchAvatarsIntegration() {
                 const avatarsDir = resolve(process.cwd(), 'public/avatars');
                 await mkdir(avatarsDir, { recursive: true });
 
+                /** @param {string} id @param {string | undefined} url */
                 const downloadImage = async (id, url) => {
                     if (!url?.startsWith('http')) return;
                     const dest = resolve(avatarsDir, `${id}.webp`);
@@ -119,7 +132,7 @@ function fetchAvatarsIntegration() {
                         await writeFile(dest, await sharp(buf).webp({ quality: 85 }).toBuffer());
                         logger.info(`Cached image for ${id}`);
                     } catch (e) {
-                        logger.warn(`Failed to fetch image for ${id}: ${e.message}`);
+                        logger.warn(`Failed to fetch image for ${id}: ${e instanceof Error ? e.message : e}`);
                     }
                 };
 
@@ -130,8 +143,8 @@ function fetchAvatarsIntegration() {
                 ]);
 
                 await Promise.all([
-                    ...authors.map(a => downloadImage(a.id, a.avatar)),
-                    ...software.map(s => downloadImage(s.id, s.logo)),
+                    ...authors.map((/** @type {{ id: string, avatar?: string }} */ a) => downloadImage(a.id, a.avatar)),
+                    ...software.map((/** @type {{ id: string, logo?: string }} */ s) => downloadImage(s.id, s.logo)),
                 ]);
             }
         }
