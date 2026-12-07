@@ -1,14 +1,16 @@
 ---
 interface Props {
 	date: Date;
+	/** The page's language (a post's `lang`), so a French post shows "30 nov. 2026". */
+	lang?: string;
 }
 
-const { date } = Astro.props;
+const { date, lang = 'en-us' } = Astro.props;
 ---
 
 <time datetime={date.toISOString()}>
 	{
-		date.toLocaleDateString('en-us', {
+		date.toLocaleDateString(lang, {
 			year: 'numeric',
 			month: 'short',
 			day: 'numeric',

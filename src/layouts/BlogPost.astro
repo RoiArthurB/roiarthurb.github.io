@@ -688,12 +688,12 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 						<div class="prose">
 							<div class="title">
 								<div class="date">
-									<FormattedDate date={pubDate} />
+									<FormattedDate date={pubDate} lang={lang} />
 									{readingTime && <span class="reading-time"> · {readingTime} min read</span>}
 									{
 										updatedDate && (
 											<div class="last-updated-on">
-												Last updated on <FormattedDate date={updatedDate} />
+												Last updated on <FormattedDate date={updatedDate} lang={lang} />
 											</div>
 										)
 									}
