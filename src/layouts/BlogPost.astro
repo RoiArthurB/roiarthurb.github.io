@@ -78,6 +78,12 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
             .prose :global(h2) {
                 font-family: var(--font-serif) !important;
             }
+			/* A "#" heading written inside a post: Agina at post-list size, not the Epical page title. */
+			.prose > :global(h1) {
+				font-family: var(--font-serif);
+				font-size: var(--text-title-lg);
+				margin-top: 2.5rem;
+			}
 			main {
 				width: 100%;
 				max-width: 100%;
@@ -414,6 +420,10 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				background: var(--color-accent-light);
 				color: var(--color-text-main);
 				border-bottom: 2px solid var(--color-accent);
+			}
+			/* A Markdown table needs a header row; when it is left blank, don't draw an empty orange bar. */
+			.prose :global(thead:not(:has(th:not(:empty)))) {
+				display: none;
 			}
 			.prose :global(tbody tr:nth-child(even)) {
 				background: var(--color-table-stripe);
