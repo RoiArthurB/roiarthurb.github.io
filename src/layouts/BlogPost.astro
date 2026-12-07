@@ -81,6 +81,10 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			/* Section links: each h2/h3's title links to its own section. It keeps the heading's
 			   colour and underline; a muted "#" after it shows on hover or keyboard focus. The "#"
 			   has no width, so it never widens the h2's orange underline. */
+			/* Section titles read as titles, not links: ink for h3 too (the site-wide h3 is orange). */
+			.prose > :global(h3) {
+				color: var(--color-text-main);
+			}
 			.prose :global(.heading-link) {
 				color: inherit;
 				text-decoration: none;
@@ -104,9 +108,6 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			}
 			.prose :global(.heading-link:is(:hover, :focus-visible)::after) {
 				opacity: 1;
-			}
-			.prose :global(.heading-link:hover::after) {
-				color: var(--color-accent);
 			}
 			/* A "#" heading written inside a post: Agina at post-list size, not the Epical page title. */
 			.prose > :global(h1) {
