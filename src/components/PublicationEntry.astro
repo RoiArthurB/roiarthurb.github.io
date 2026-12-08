@@ -36,6 +36,8 @@ const venue = venueOf(entry);
 const type = typeLabel(entry, extra.type);
 const arxiv = arxivId(entry);
 const doi = entry.fields.doi || post?.data.doi;
+// Named after the archive it points to, as "arXiv" is; any other address stays "URL".
+const urlLabel = /^https?:\/\/([\w-]+\.)*(hal\.science|archives-ouvertes\.fr)\//.test(entry.fields.url ?? '') ? 'HAL' : 'URL';
 // The home page has no year headings, so it prints the year, unless the venue already says it ("GAMA Days 2026").
 const showYear = compact && !!entry.fields.year && !venue?.includes(entry.fields.year);
 
@@ -57,7 +59,7 @@ const notFocusable = {
 			: entry.authors.map((author, i) => (
 					// Name and comma together, so a line never starts with ", ".
 					<>
-						<span class="pub-author"><AuthorLink nameOrSlug={formatAuthor(author)} />{i < entry.authors.length - 1 ? ',' : ''}</span>{' '}
+						<span class="pub-author"><AuthorLink nameOrSlug={formatAuthor(author)} />{i < entry.authors.length - 1 ? ',' : ''}</span>{i < entry.authors.length - 1 && ' '}
 					</>
 				))}
 		{entry.etAl && <span class="pub-etal">et al.</span>}
@@ -76,7 +78,7 @@ const notFocusable = {
 			{entry.fields.pdf ? (
 				<a href={entry.fields.pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF</a>
 			) : entry.fields.url ? (
-				<a href={entry.fields.url} target="_blank" rel="noopener noreferrer" class="pub-link">URL</a>
+				<a href={entry.fields.url} target="_blank" rel="noopener noreferrer" class="pub-link">{urlLabel}</a>
 			) : null}
 			{postHref && (
 				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link">

@@ -116,7 +116,9 @@ export function venueOf(entry: BibEntry): string | undefined {
 /** A short label for what kind of publication this is. `override` comes from publication-links.json. */
 export function typeLabel(entry: BibEntry, override?: string): string | undefined {
 	if (override) return override;
-	if (arxivId(entry)) return 'Preprint';
+	// A preprint when arXiv is where it appeared; a published paper can keep its arXiv `eprint`.
+	const venue = venueOf(entry);
+	if (arxivId(entry) && (!venue || /arxiv/i.test(venue))) return 'Preprint';
 	return (
 		{
 			article: 'Journal',
