@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import PublicationEntry from '../components/PublicationEntry.astro';
 import { SITE_TITLE } from '../consts';
 import bibFileRaw from '../data/publications.bib?raw';
-import { parsePublications } from '../utils/bibtex';
+import { parsePublications, workYear } from '../utils/bibtex';
 import { url } from '../utils/paths';
 
 const publications = parsePublications(bibFileRaw);
@@ -13,7 +13,7 @@ const publications = parsePublications(bibFileRaw);
 // Already sorted newest first; entries without a numeric year sort last.
 const yearGroups: { year: string; entries: typeof publications }[] = [];
 for (const entry of publications) {
-	const year = entry.fields.year?.trim() || 'Undated';
+	const year = workYear(entry) || 'Undated';
 	const current = yearGroups.at(-1);
 	if (current?.year === year) current.entries.push(entry);
 	else yearGroups.push({ year, entries: [entry] });

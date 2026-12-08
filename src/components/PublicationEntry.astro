@@ -3,7 +3,7 @@ import { Code } from 'astro:components';
 import { getEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
 import publicationLinks from '../data/publication-links.json';
-import { type BibEntry, arxivId, decodeLatex, formatAuthor, langOf, linkOf, typeLabel, venueOf } from '../utils/bibtex';
+import { type BibEntry, arxivId, decodeLatex, formatAuthor, langOf, linkOf, typeLabel, venueOf, workYear } from '../utils/bibtex';
 import { partLang } from '../utils/lang';
 import { postLink } from '../utils/posts';
 
@@ -40,8 +40,11 @@ const doi = entry.fields.doi || post?.data.doi;
 const pdf = linkOf(entry.fields.pdf);
 const link = linkOf(entry.fields.url);
 const urlLabel = /^https?:\/\/([\w-]+\.)*(hal\.science|archives-ouvertes\.fr)\//.test(link ?? '') ? 'HAL' : 'URL';
-// The home page has no year headings, so it prints the year, unless the venue already says it ("GAMA Days 2026").
-const showYear = compact && !!entry.fields.year && !venue?.includes(entry.fields.year);
+// The home page has no year headings, so it prints the year. On the publications page the
+// heading gives the year the work was done; the entry prints its own year only when that
+// differs (an `origdate` entry). Never when the venue already says it ("GAMA Days 2026").
+const year = entry.fields.year;
+const showYear = !!year && (compact || year !== workYear(entry)) && !venue?.includes(year);
 
 // Shiki makes code blocks focusable so they can be scrolled by keyboard.
 // These wrap and never scroll, so that would only add a tab stop per entry.
@@ -71,7 +74,7 @@ const notFocusable = {
 		<p class="pub-venue">
 			{type && <span class="pub-type">{type}</span>}
 			{venue && <span class="pub-venue__name" lang={lang}>{venue}</span>}
-			{showYear && <span>, {entry.fields.year}</span>}
+			{showYear && <span>, {year}</span>}
 		</p>
 	)}
 
@@ -84,7 +87,7 @@ const notFocusable = {
 			) : null}
 			{postHref && (
 				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link">
-					{postHref.external ? (post?.data.publisher ?? 'Read online') : 'Blog post'}
+					{postHref.external ? 'URL' : 'Blog post'}
 				</a>
 			)}
 			{arxiv && (

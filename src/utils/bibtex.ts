@@ -75,10 +75,18 @@ export function parseBibTeX(input: string): BibEntry[] {
 	return entries;
 }
 
-/** Parses a .bib file and returns its entries most-recent first. */
+/**
+ * The year the work was done: biblatex's `origdate` when the entry has one
+ * (work from 2020 posted on arXiv in 2026), otherwise `year`.
+ */
+export function workYear(entry: BibEntry): string | undefined {
+	return (entry.fields.origdate ?? entry.fields.year)?.match(/\d{4}/)?.[0];
+}
+
+/** Parses a .bib file and returns its entries most-recent first, by the year the work was done. */
 export function parsePublications(input: string): BibEntry[] {
 	return parseBibTeX(input).sort(
-		(a, b) => (parseInt(b.fields.year) || 0) - (parseInt(a.fields.year) || 0),
+		(a, b) => (parseInt(workYear(b) ?? '') || 0) - (parseInt(workYear(a) ?? '') || 0),
 	);
 }
 
