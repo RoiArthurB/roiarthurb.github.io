@@ -154,3 +154,41 @@ export const linkOf = (value: string | undefined) => value?.replace(/\\([#%&_~$]
 
 export const formatAuthor = (auth: Author) =>
 	auth.first ? `${auth.first} ${auth.last}` : auth.last;
+
+/**
+ * The entry as a COinS ContextObject (OpenURL 1.0, KEV format), for the `title` of a
+ * `<span class="Z3988">`. Reference managers (Zotero, Mendeley) read these spans to
+ * import a page's papers. Spaces are encoded as %20, not "+", which every reader accepts.
+ */
+export function coinsOf(entry: BibEntry): string {
+	const f = entry.fields;
+	const text = (value: string | undefined) => (value ? decodeLatex(value).replace(/ /g, ' ') : undefined);
+	const title = text(f.title);
+	const kind = entry.type.toLowerCase();
+
+	const pairs: [string, string | undefined][] = [['ctx_ver', 'Z39.88-2004']];
+	if (kind === 'article' && f.journal) {
+		pairs.push(['rft_val_fmt', 'info:ofi/fmt:kev:mtx:journal'], ['rft.genre', 'article'], ['rft.atitle', title], ['rft.jtitle', text(f.journal)]);
+	} else if (kind === 'phdthesis' || kind === 'mastersthesis') {
+		pairs.push(['rft_val_fmt', 'info:ofi/fmt:kev:mtx:dissertation'], ['rft.title', title], ['rft.inst', text(f.school)]);
+	} else if ((kind === 'inproceedings' || kind === 'conference') && f.booktitle) {
+		pairs.push(['rft_val_fmt', 'info:ofi/fmt:kev:mtx:book'], ['rft.genre', 'proceeding'], ['rft.atitle', title], ['rft.btitle', text(f.booktitle)]);
+	} else {
+		pairs.push(['rft_val_fmt', 'info:ofi/fmt:kev:mtx:book'], ['rft.genre', 'document'], ['rft.btitle', title]);
+	}
+	for (const author of entry.authors) pairs.push(['rft.au', text(formatAuthor(author))]);
+	pairs.push(
+		['rft.date', f.year],
+		['rft.volume', f.volume],
+		['rft.issue', f.number],
+		// Page numbers only: some exports hold words here ("en--ligne").
+		['rft.pages', /^\d/.test(f.pages ?? '') ? f.pages.replace(/-+/g, '-') : undefined],
+		['rft.pub', text(f.publisher)],
+		['rft_id', f.doi ? `info:doi/${f.doi}` : undefined],
+		['rft_id', linkOf(f.url) ?? (arxivId(entry) ? `https://arxiv.org/abs/${arxivId(entry)}` : undefined)],
+	);
+	return pairs
+		.filter((pair): pair is [string, string] => !!pair[1])
+		.map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+		.join('&');
+}
