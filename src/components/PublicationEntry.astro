@@ -67,12 +67,14 @@ const notFocusable = {
 						<span class="pub-author"><AuthorLink nameOrSlug={formatAuthor(author)} />{i < entry.authors.length - 1 ? ',' : ''}</span>{i < entry.authors.length - 1 && ' '}
 					</>
 				))}
-		{entry.etAl && <span class="pub-etal">et al.</span>}
+		{/* A real space, not a margin: screen readers, copying and search read the text. */}
+		{entry.etAl && <>{' '}<span class="pub-etal">et al.</span></>}
 	</p>
 
 	{(type || venue) && (
 		<p class="pub-venue">
 			{type && <span class="pub-type">{type}</span>}
+			{type && venue && ' '}
 			{venue && <span class="pub-venue__name" lang={lang}>{venue}</span>}
 			{showYear && <span>, {year}</span>}
 		</p>
