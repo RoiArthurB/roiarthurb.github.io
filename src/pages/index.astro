@@ -5,7 +5,8 @@ import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { Image } from 'astro:assets';
 import bibFileRaw from '../data/publications.bib?raw';
-import { type Author, formatAuthor, parsePublications } from '../utils/bibtex';
+import { parsePublications } from '../utils/bibtex';
+import PublicationEntry from '../components/PublicationEntry.astro';
 import { url } from '../utils/paths';
 import { getPublishedPosts, postLink } from '../utils/posts';
 import { partLang } from '../utils/lang';
@@ -42,14 +43,6 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 				box-shadow: 0 0 0 1px var(--color-border), var(--shadow-lg);
 			}
             
-            .pub-mini-item {
-                margin-bottom: 1.5rem;
-                padding-bottom: 1.5rem;
-                border-bottom: 1px solid var(--color-border);
-            }
-            .pub-mini-item:last-child { border-bottom: none; margin-bottom: 0; }
-            .pub-title { font-weight: 700; color: var(--color-text-main); display: block; margin-bottom: 0.25rem; font-family: var(--font-serif); font-size: var(--text-body); }
-            .pub-meta { font-size: var(--text-small); color: var(--color-text-muted); }
 
 			.hero-buttons {
 				display: flex;
@@ -91,21 +84,11 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 			<div class="grid-2" style="gap: 4rem; margin-top: 0;">
                 <section>
                     <h2 style="margin-top: 0;">Latest Publications</h2>
-                    <div class="publication-list">
-                        {publications.length > 0 ? publications.map((pub) => (
-                            <div class="pub-mini-item">
-                                <span class="pub-title">{pub.fields.title.replace(/[{}]/g, '')}</span>
-                                <div class="pub-meta">
-                                    {pub.authors.map(a => formatAuthor(a)).join(', ')}
-                                    <br/>
-                                    <span style="font-style: italic; color: var(--color-accent);">
-                                        {(pub.fields.journal || pub.fields.booktitle || pub.fields.publisher || "Preprint").replace(/[{}]/g, '')}
-                                    </span>
-                                    {pub.fields.year && <span>, {pub.fields.year}</span>}
-                                </div>
-                            </div>
-                        )) : <p>No publications found.</p>}
-                    </div>
+                    {publications.length > 0 ? (
+                        <ol class="pub-list pub-list--compact">
+                            {publications.map((pub) => <PublicationEntry entry={pub} compact />)}
+                        </ol>
+                    ) : <p>No publications found.</p>}
                     <div style="margin-top: 1.5rem;">
                         <a href={url('/publications')} style="font-weight: 600;">View Full List &rarr;</a>
                     </div>
