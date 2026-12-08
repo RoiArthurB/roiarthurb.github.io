@@ -469,10 +469,12 @@ button.author-link {
 	margin: 0;
 	color: var(--color-text-muted);
 }
+/* The venue is what a reader judges the work by, so it is in ink; the label is muted. */
 .pub-venue__name {
 	font-style: italic;
+	color: var(--color-text-main);
 }
-/* The label look (as project years): what kind of publication this is. */
+/* The label look: what kind of publication this is. */
 .pub-type {
 	/* Plus the real space after it: about 0.6rem in all. */
 	margin-right: 0.3rem;
@@ -480,7 +482,6 @@ button.author-link {
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--color-text-main);
 }
 
 /* Home page: the same entry, shorter, in a column. */
