@@ -334,19 +334,6 @@ button.author-link {
 	border-radius: 4px;
 }
 
-/* Minimal Scrollbar for BibTeX panel */
-.bibtex-panel::-webkit-scrollbar {
-	height: 6px;
-}
-
-.bibtex-panel::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-.bibtex-panel::-webkit-scrollbar-thumb {
-	background-color: var(--color-border);
-	border-radius: 10px;
-}
 
 /* Blog Row Listing */
 .blog-row {
@@ -458,6 +445,11 @@ button.author-link {
 .pub-link {
 	float: left;
 	margin-right: 1rem;
+}
+/* At least 24px tall, so they're easy to hit on touch. */
+.pub-link,
+.pub-bibtex summary {
+	padding-block: 0.15rem;
 }
 .pub-bibtex summary {
 	width: fit-content;

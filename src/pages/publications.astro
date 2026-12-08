@@ -10,6 +10,14 @@ import { arxivId, formatAuthor, parsePublications } from '../utils/bibtex';
 
 const publications = parsePublications(bibFileRaw);
 
+// Shiki makes code blocks focusable so they can be scrolled by keyboard.
+// These wrap and never scroll, so that would only add a tab stop per entry.
+const notFocusable = {
+	pre(node: import('hast').Element) {
+		delete node.properties.tabindex;
+	},
+};
+
 // Already sorted newest first; entries without a numeric year sort last.
 const yearGroups: { year: string; entries: typeof publications }[] = [];
 for (const entry of publications) {
@@ -80,11 +88,12 @@ for (const entry of publications) {
 								<summary>BibTeX</summary>
 								<div class="pub-bibtex__frame">
 									{/* Wrapped, not scrolled: the copied text is entry.raw, so line breaks here don't matter. */}
-									<Code code={entry.raw} lang="bibtex" wrap themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
-									{/* Shown by the script below: without JavaScript there is nothing to copy with. */}
+									{/* Before the code, so Tab reaches it in the order it's seen. Shown by the
+									    script below: without JavaScript there is nothing to copy with. */}
 									<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} hidden>
 										<span data-copy-label>Copy</span><span class="sr-only"> BibTeX</span>
 									</button>
+									<Code code={entry.raw} lang="bibtex" wrap transformers={[notFocusable]} themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
 								</div>
 							</details>
 						</div>
