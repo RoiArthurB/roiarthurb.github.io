@@ -447,9 +447,106 @@ button.author-link {
 	color: var(--color-text-muted);
 }
 
-/* Same size as the BibTeX toggle beside it. */
+/* Links float so the BibTeX toggle sits on their line, while its entry
+   opens below them at the column's full width. */
+.pub-links {
+	display: flow-root;
+	margin-top: 0.5rem;
+	font-size: var(--text-small);
+	line-height: 1.6;
+}
 .pub-link {
-	font-size: 0.8rem;
+	float: left;
+	margin-right: 1rem;
+}
+.pub-bibtex summary {
+	width: fit-content;
+	/* Its own layout context, so it sits beside the floated links instead of under them. */
+	overflow: hidden;
+	color: var(--color-accent);
+	cursor: pointer;
+}
+.pub-bibtex summary:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* The entry opens as a post code block (Shiki themes from astro.config), with
+   the Copy pill across its top edge, as in "Cite this post". */
+.pub-bibtex__frame {
+	position: relative;
+	clear: both;
+	margin: 1.25rem 0 0.75rem;
+}
+.pub-bibtex__frame pre.astro-code {
+	margin: 0;
+	padding: 1.1rem 1.25rem 1rem;
+	border: 1px solid var(--color-table-border);
+	border-radius: 14px;
+	box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+	font-size: var(--text-code);
+	line-height: 1.5;
+	hyphens: none;
+	overflow-wrap: anywhere;
+}
+/* A wrapped field line hangs under its own value, like a bibliography entry. */
+.pub-bibtex__frame pre.astro-code .line {
+	display: inline-block;
+	box-sizing: border-box;
+	width: 100%;
+	padding-left: 4ch;
+	text-indent: -4ch;
+}
+html[data-theme='dark'] .pub-bibtex__frame pre.astro-code {
+	box-shadow: 0 20px 45px rgba(2, 6, 23, 0.4);
+}
+html[data-theme='dark'] .pub-bibtex__frame pre.astro-code,
+html[data-theme='dark'] .pub-bibtex__frame pre.astro-code span {
+	color: var(--shiki-dark) !important;
+	background-color: var(--shiki-dark-bg) !important;
+	font-style: var(--shiki-dark-font-style) !important;
+	font-weight: var(--shiki-dark-font-weight) !important;
+}
+.pub-bibtex__copy {
+	position: absolute;
+	top: 0;
+	right: 0.75rem;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	padding: 0.45rem 0.85rem;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	background: var(--color-bg);
+	box-shadow: var(--shadow-md);
+	font: inherit;
+	font-size: var(--text-label);
+	font-weight: 700;
+	line-height: 1;
+	color: var(--color-text-muted);
+	cursor: pointer;
+	transition:
+		color 0.2s ease,
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+.pub-bibtex__copy[hidden] {
+	display: none;
+}
+.pub-bibtex__copy:hover {
+	color: var(--color-accent);
+}
+.pub-bibtex__copy:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+.pub-bibtex__copy[data-state='copied'] {
+	color: var(--color-accent);
+	background: var(--color-accent-light);
+	border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+.pub-bibtex__copy[data-state='failed'] {
+	color: var(--color-text-main);
 }
 
 /* Team Card */

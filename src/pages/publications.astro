@@ -1,4 +1,5 @@
 ---
+import { Code } from 'astro:components';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -60,88 +61,83 @@ for (const entry of publications) {
                             {entry.fields.year && <span> ({entry.fields.year})</span>}
                         </div>
 
-						<div class="pub-links" style="margin-top: 0.5rem; font-size: 0.9rem;">
+						<div class="pub-links">
 							{entry.fields.pdf ? (
-                                <a href={entry.fields.pdf} target="_blank" class="btn-outline" style="padding: 2px 6px; font-size: 0.8rem;">
-                                    PDF
-                                </a>
-                            ) : entry.fields.url ? (
-                                <a href={entry.fields.url} target="_blank" class="btn-outline" style="padding: 2px 6px; font-size: 0.8rem;">
-                                    URL
-                                </a>
-                            ) : null}
-                            
+								<a href={entry.fields.pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF</a>
+							) : entry.fields.url ? (
+								<a href={entry.fields.url} target="_blank" rel="noopener noreferrer" class="pub-link">URL</a>
+							) : null}
 							{(() => {
 								const arxiv = arxivId(entry);
 								return arxiv && (
 									<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link">arXiv</a>
 								);
 							})()}
-
-							{entry.fields.doi && <a href={`https://doi.org/${entry.fields.doi}`} target="_blank" style="margin-left: 0.5rem;">DOI</a>}
-                            
-                            <details name="bibtex" style="display: inline-block; margin-left: 0.5rem;">
-                                <summary style="font-size: 0.8rem; cursor: pointer; color: var(--color-accent);">BibTeX</summary>
-                                <div class="bibtex-panel" style="position: absolute; background-color: var(--color-bg-offset); border: 1px solid var(--color-border); color: var(--color-text-main); padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; z-index: 10; width: 300px; max-height: 250px; overflow-y: auto; overflow-x: auto; margin-top: 0.5rem;">
-                                    <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
-                                        <button class="copy-bibtex-btn" data-bibtex={entry.raw} style="background: none; border: none; cursor: pointer; color: var(--color-text-muted); font-size: 0.75rem; display: flex; align-items: center; gap: 4px; padding: 0;">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                                            <span class="copy-text">Copy</span>
-                                        </button>
-                                    </div>
-                                    <pre style="margin: 0; font-size: 0.7rem; white-space: pre-wrap; word-break: break-all;">{entry.raw}</pre>
-                                </div>
-                            </details>
+							{entry.fields.doi && (
+								<a href={`https://doi.org/${entry.fields.doi}`} target="_blank" rel="noopener noreferrer" class="pub-link">DOI</a>
+							)}
+							<details name="bibtex" class="pub-bibtex">
+								<summary>BibTeX</summary>
+								<div class="pub-bibtex__frame">
+									{/* Wrapped, not scrolled: the copied text is entry.raw, so line breaks here don't matter. */}
+									<Code code={entry.raw} lang="bibtex" wrap themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
+									{/* Shown by the script below: without JavaScript there is nothing to copy with. */}
+									<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} hidden>
+										<span data-copy-label>Copy</span><span class="sr-only"> BibTeX</span>
+									</button>
+								</div>
+							</details>
 						</div>
 					</article>
 				))}
 				</section>
 				))}
 
-                {publications.length === 0 && (
-                    <p>No publications found.</p>
-                )}
+				{publications.length === 0 && <p>No publications found.</p>}
 			</div>
+			<p class="sr-only" role="status" data-copy-status></p>
 		</main>
 		<Footer />
 
 		<script>
-            // Ensure only one BibTeX panel is open at a time (fallback for browsers without 'name' attr support)
-			const detailsElements = document.querySelectorAll('details[name="bibtex"]');
-			detailsElements.forEach(details => {
-				details.addEventListener('toggle', () => {
-					if (details.hasAttribute('open')) {
-						detailsElements.forEach(other => {
-							if (other !== details && other.hasAttribute('open')) {
-								other.removeAttribute('open');
-							}
-						});
-					}
-				});
-			});
+			const RESET_AFTER_MS = 1600;
 
-            // Copy to clipboard functionality
-			const copyBtns = document.querySelectorAll('.copy-bibtex-btn');
-			copyBtns.forEach(btn => {
-				btn.addEventListener('click', async (e) => {
-					e.preventDefault(); // prevent details from toggling if button triggers
-					const bibtex = btn.getAttribute('data-bibtex');
-					const textSpan = btn.querySelector('.copy-text');
-					if (bibtex && textSpan) {
-						try {
-							await navigator.clipboard.writeText(bibtex);
-							textSpan.textContent = 'Copied!';
-                            btn.setAttribute('style', 'background: none; border: none; cursor: pointer; color: var(--color-accent); font-size: 0.75rem; display: flex; align-items: center; gap: 4px; padding: 0;');
-							setTimeout(() => {
-								textSpan.textContent = 'Copy';
-                                btn.setAttribute('style', 'background: none; border: none; cursor: pointer; color: var(--color-text-muted); font-size: 0.75rem; display: flex; align-items: center; gap: 4px; padding: 0;');
-							}, 2000);
-						} catch (err) {
-							console.error('Failed to copy', err);
-						}
-					}
+			// One BibTeX entry open at a time. `name` on <details> does this natively;
+			// this covers browsers that don't support it yet.
+			const panels = document.querySelectorAll<HTMLDetailsElement>('details[name="bibtex"]');
+			for (const panel of panels) {
+				panel.addEventListener('toggle', () => {
+					if (!panel.open) return;
+					for (const other of panels) if (other !== panel) other.open = false;
 				});
-			});
+			}
+
+			const status = document.querySelector<HTMLElement>('[data-copy-status]');
+			for (const button of document.querySelectorAll<HTMLButtonElement>('.pub-bibtex__copy')) {
+				const label = button.querySelector<HTMLElement>('[data-copy-label]');
+				if (!label) continue;
+				button.hidden = false;
+				let timer: number | undefined;
+
+				button.addEventListener('click', async () => {
+					window.clearTimeout(timer);
+					try {
+						await navigator.clipboard.writeText(button.dataset.bibtex ?? '');
+						button.dataset.state = 'copied';
+						label.textContent = 'Copied';
+						if (status) status.textContent = 'BibTeX entry copied.';
+					} catch {
+						button.dataset.state = 'failed';
+						label.textContent = 'Copy failed';
+						if (status) status.textContent = 'Copy failed. Select the entry and copy it by hand.';
+					}
+					timer = window.setTimeout(() => {
+						delete button.dataset.state;
+						label.textContent = 'Copy';
+						if (status) status.textContent = '';
+					}, RESET_AFTER_MS);
+				});
+			}
 		</script>
 	</body>
 </html>
