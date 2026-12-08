@@ -141,5 +141,8 @@ export function langOf(entry: BibEntry): string | undefined {
 	return id ? (LANGIDS[id] ?? id) : undefined;
 }
 
+/** A `url` or `pdf` field as a working link: BibTeX escapes like `\#` and `\%` removed. */
+export const linkOf = (value: string | undefined) => value?.replace(/\\([#%&_~$])/g, '$1').trim() || undefined;
+
 export const formatAuthor = (auth: Author) =>
 	auth.first ? `${auth.first} ${auth.last}` : auth.last;

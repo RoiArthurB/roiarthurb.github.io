@@ -3,7 +3,7 @@ import { Code } from 'astro:components';
 import { getEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
 import publicationLinks from '../data/publication-links.json';
-import { type BibEntry, arxivId, decodeLatex, formatAuthor, langOf, typeLabel, venueOf } from '../utils/bibtex';
+import { type BibEntry, arxivId, decodeLatex, formatAuthor, langOf, linkOf, typeLabel, venueOf } from '../utils/bibtex';
 import { partLang } from '../utils/lang';
 import { postLink } from '../utils/posts';
 
@@ -37,7 +37,9 @@ const type = typeLabel(entry, extra.type);
 const arxiv = arxivId(entry);
 const doi = entry.fields.doi || post?.data.doi;
 // Named after the archive it points to, as "arXiv" is; any other address stays "URL".
-const urlLabel = /^https?:\/\/([\w-]+\.)*(hal\.science|archives-ouvertes\.fr)\//.test(entry.fields.url ?? '') ? 'HAL' : 'URL';
+const pdf = linkOf(entry.fields.pdf);
+const link = linkOf(entry.fields.url);
+const urlLabel = /^https?:\/\/([\w-]+\.)*(hal\.science|archives-ouvertes\.fr)\//.test(link ?? '') ? 'HAL' : 'URL';
 // The home page has no year headings, so it prints the year, unless the venue already says it ("GAMA Days 2026").
 const showYear = compact && !!entry.fields.year && !venue?.includes(entry.fields.year);
 
@@ -75,10 +77,10 @@ const notFocusable = {
 
 	{!compact && (
 		<div class="pub-links">
-			{entry.fields.pdf ? (
-				<a href={entry.fields.pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF</a>
-			) : entry.fields.url ? (
-				<a href={entry.fields.url} target="_blank" rel="noopener noreferrer" class="pub-link">{urlLabel}</a>
+			{pdf ? (
+				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF</a>
+			) : link ? (
+				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link">{urlLabel}</a>
 			) : null}
 			{postHref && (
 				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link">

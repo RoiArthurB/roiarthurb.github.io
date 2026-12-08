@@ -520,11 +520,31 @@ button.author-link {
 	padding-block: 0.15rem;
 }
 .pub-bibtex summary {
+	/* Block, not the default list-item: Firefox gives the native marker a taller
+	   line, which dropped "BibTeX" below the links beside it. */
+	display: block;
 	width: fit-content;
 	/* Its own layout context, so it sits beside the floated links instead of under them. */
 	overflow: hidden;
+	list-style: none;
 	color: var(--color-accent);
 	cursor: pointer;
+}
+.pub-bibtex summary::-webkit-details-marker {
+	display: none;
+}
+/* A drawn triangle in place of the marker: points right, turns down when open. */
+.pub-bibtex summary::before {
+	content: '';
+	display: inline-block;
+	margin-right: 0.4em;
+	border-block: 0.3em solid transparent;
+	border-left: 0.45em solid currentColor;
+	vertical-align: 0.02em;
+	transition: transform 0.15s ease;
+}
+.pub-bibtex[open] summary::before {
+	transform: rotate(90deg);
 }
 .pub-bibtex summary:hover {
 	text-decoration: underline;
