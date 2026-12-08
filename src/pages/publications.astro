@@ -1,22 +1,14 @@
 ---
-import { Code } from 'astro:components';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PublicationEntry from '../components/PublicationEntry.astro';
 import { SITE_TITLE } from '../consts';
-import AuthorLink from '../components/AuthorLink.astro';
 import bibFileRaw from '../data/publications.bib?raw';
-import { arxivId, formatAuthor, parsePublications } from '../utils/bibtex';
+import { parsePublications } from '../utils/bibtex';
+import { url } from '../utils/paths';
 
 const publications = parsePublications(bibFileRaw);
-
-// Shiki makes code blocks focusable so they can be scrolled by keyboard.
-// These wrap and never scroll, so that would only add a tab stop per entry.
-const notFocusable = {
-	pre(node: import('hast').Element) {
-		delete node.properties.tabindex;
-	},
-};
 
 // Already sorted newest first; entries without a numeric year sort last.
 const yearGroups: { year: string; entries: typeof publications }[] = [];
@@ -26,6 +18,10 @@ for (const entry of publications) {
 	if (current?.year === year) current.entries.push(entry);
 	else yearGroups.push({ year, entries: [entry] });
 }
+
+const years = yearGroups.map((group) => group.year).filter((year) => /^\d+$/.test(year));
+const span = years.length > 1 ? `${years.at(-1)}–${years[0]}` : years[0];
+const yearId = (year: string) => `year-${year.toLowerCase()}`;
 ---
 
 <!doctype html>
@@ -39,67 +35,26 @@ for (const entry of publications) {
 			<h1>Publications</h1>
 			<p>Papers, conference talks and articles.</p>
 			
+			{publications.length > 0 && (
+				<nav class="pub-index" aria-label="Publications by year">
+					<span>{publications.length} publications{span && `, ${span}`}.</span>
+					<ul class="pub-index__years">
+						{yearGroups.map(({ year }) => (
+							<li><a href={`#${yearId(year)}`}>{year}</a></li>
+						))}
+					</ul>
+					<a href={url('/publications.bib')} download="brugiere-publications.bib" class="pub-index__download">Download all (.bib)</a>
+				</nav>
+			)}
+
 			<div class="publication-list">
 				{yearGroups.map(({ year, entries }) => (
-				<section class="pub-year-group">
-				<h2 class="pub-year">{year}</h2>
-				{entries.map((entry) => (
-					<article class="publication-item">
-						<span class="pub-title">
-                            {entry.fields.title.replace(/[{}]/g, '')}
-                        </span>
-						
-						<div class="pub-authors">
-							{entry.authors && entry.authors.map((auth, i) => (
-								<>
-                                    <AuthorLink nameOrSlug={formatAuthor(auth)} />
-                                    {i < entry.authors.length - 1 ? ', ' : ''}
-                                </>
-							))}
-						</div>
-						
-						<div class="pub-venue">
-                            {
-                                (entry.fields.journal || 
-                                entry.fields.booktitle || 
-                                entry.fields.publisher || 
-                                entry.fields.school || 
-                                "Preprint").replace(/[{}]/g, '')
-                            }
-                            {entry.fields.year && <span> ({entry.fields.year})</span>}
-                        </div>
-
-						<div class="pub-links">
-							{entry.fields.pdf ? (
-								<a href={entry.fields.pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF</a>
-							) : entry.fields.url ? (
-								<a href={entry.fields.url} target="_blank" rel="noopener noreferrer" class="pub-link">URL</a>
-							) : null}
-							{(() => {
-								const arxiv = arxivId(entry);
-								return arxiv && (
-									<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link">arXiv</a>
-								);
-							})()}
-							{entry.fields.doi && (
-								<a href={`https://doi.org/${entry.fields.doi}`} target="_blank" rel="noopener noreferrer" class="pub-link">DOI</a>
-							)}
-							<details name="bibtex" class="pub-bibtex">
-								<summary>BibTeX</summary>
-								<div class="pub-bibtex__frame">
-									{/* Wrapped, not scrolled: the copied text is entry.raw, so line breaks here don't matter. */}
-									{/* Before the code, so Tab reaches it in the order it's seen. Shown by the
-									    script below: without JavaScript there is nothing to copy with. */}
-									<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} hidden>
-										<span data-copy-label>Copy</span><span class="sr-only"> BibTeX</span>
-									</button>
-									<Code code={entry.raw} lang="bibtex" wrap transformers={[notFocusable]} themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
-								</div>
-							</details>
-						</div>
-					</article>
-				))}
-				</section>
+					<section class="pub-year-group" aria-labelledby={yearId(year)}>
+						<h2 class="pub-year" id={yearId(year)}>{year}</h2>
+						<ol class="pub-list">
+							{entries.map((entry) => <PublicationEntry entry={entry} />)}
+						</ol>
+					</section>
 				))}
 
 				{publications.length === 0 && <p>No publications found.</p>}

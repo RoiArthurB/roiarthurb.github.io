@@ -8,6 +8,8 @@ export interface BibEntry {
 	key: string;
 	fields: Record<string, string>;
 	authors: Author[];
+	/** The author list ended with "and others": print "et al." after the names. */
+	etAl: boolean;
 	/** The entry exactly as written in the .bib file, for showing and copying. */
 	raw: string;
 }
@@ -48,6 +50,7 @@ export function parseBibTeX(input: string): BibEntry[] {
 		}
 
 		let authors: Author[] = [];
+		let etAl = false;
 		if (fields.author) {
 			authors = fields.author.split(/\s+and\s+/i).map((str) => {
 				const parts = str.split(',');
@@ -61,7 +64,12 @@ export function parseBibTeX(input: string): BibEntry[] {
 			});
 		}
 
-		entries.push({ type, key, fields, authors, raw });
+		if (authors.at(-1)?.last.toLowerCase() === 'others' && !authors.at(-1)?.first) {
+			authors.pop();
+			etAl = true;
+		}
+
+		entries.push({ type, key, fields, authors, etAl, raw });
 	}
 
 	return entries;
@@ -80,6 +88,55 @@ export function arxivId(entry: BibEntry): string | undefined {
 	if (eprint && (!archiveprefix || /arxiv/i.test(archiveprefix))) return eprint.trim();
 	const text = [journal, note, howpublished].filter(Boolean).join(' ');
 	return text.match(/arXiv:\s*((?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(?:v\d+)?)/i)?.[1];
+}
+
+/**
+ * BibTeX text as a reader should see it: braces dropped, escaped characters
+ * and dashes turned into the real ones. The copied BibTeX keeps the original.
+ */
+export function decodeLatex(text: string): string {
+	return text
+		.replace(/\\([&%#_$])/g, '$1')
+		.replace(/---/g, '—')
+		.replace(/--/g, '–')
+		.replace(/[{}]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim()
+		// After the whitespace collapse: `\s` matches a no-break space too.
+		.replace(/~/g, '\u00a0');
+}
+
+/** Where the entry appeared, decoded; undefined when the .bib names nowhere. */
+export function venueOf(entry: BibEntry): string | undefined {
+	const { journal, booktitle, publisher, school } = entry.fields;
+	const venue = journal || booktitle || publisher || school;
+	return venue ? decodeLatex(venue) : undefined;
+}
+
+/** A short label for what kind of publication this is. `override` comes from publication-links.json. */
+export function typeLabel(entry: BibEntry, override?: string): string | undefined {
+	if (override) return override;
+	if (arxivId(entry)) return 'Preprint';
+	return (
+		{
+			article: 'Journal',
+			inproceedings: 'Conference',
+			conference: 'Conference',
+			phdthesis: 'Ph.D. thesis',
+			mastersthesis: 'Thesis',
+			book: 'Book',
+			incollection: 'Book chapter',
+			techreport: 'Report',
+		} as Record<string, string>
+	)[entry.type.toLowerCase()];
+}
+
+const LANGIDS: Record<string, string> = { french: 'fr', english: 'en', german: 'de', spanish: 'es', vietnamese: 'vi' };
+
+/** The entry's language code from its `langid` or `language` field. */
+export function langOf(entry: BibEntry): string | undefined {
+	const id = (entry.fields.langid || entry.fields.language)?.toLowerCase();
+	return id ? (LANGIDS[id] ?? id) : undefined;
 }
 
 export const formatAuthor = (auth: Author) =>

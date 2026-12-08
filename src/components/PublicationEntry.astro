@@ -1,0 +1,105 @@
+---
+import { Code } from 'astro:components';
+import { getEntry } from 'astro:content';
+import AuthorLink from './AuthorLink.astro';
+import publicationLinks from '../data/publication-links.json';
+import { type BibEntry, arxivId, decodeLatex, formatAuthor, langOf, typeLabel, venueOf } from '../utils/bibtex';
+import { partLang } from '../utils/lang';
+import { postLink } from '../utils/posts';
+
+interface Props {
+	entry: BibEntry;
+	/** The home page's short version: plain author names, the year, no links or BibTeX. */
+	compact?: boolean;
+}
+
+/** Data the .bib doesn't hold, keyed by citation key (src/data/publication-links.json). */
+interface PublicationExtra {
+	/** Replaces the label guessed from the entry type. */
+	type?: string;
+	/** Id of the blog entry for this publication, e.g. "2026/09/slug". */
+	post?: string;
+}
+
+const { entry, compact = false } = Astro.props;
+const extra: PublicationExtra = (publicationLinks as Record<string, PublicationExtra>)[entry.key] ?? {};
+
+const post = extra.post ? await getEntry('blog', extra.post) : undefined;
+if (extra.post && !post) {
+	throw new Error(`publication-links.json: "${entry.key}" points to a blog post that doesn't exist: ${extra.post}`);
+}
+const postHref = post && postLink(post);
+
+const lang = partLang(langOf(entry));
+const title = decodeLatex(entry.fields.title);
+const venue = venueOf(entry);
+const type = typeLabel(entry, extra.type);
+const arxiv = arxivId(entry);
+const doi = entry.fields.doi || post?.data.doi;
+// The home page has no year headings, so it prints the year, unless the venue already says it ("GAMA Days 2026").
+const showYear = compact && !!entry.fields.year && !venue?.includes(entry.fields.year);
+
+// Shiki makes code blocks focusable so they can be scrolled by keyboard.
+// These wrap and never scroll, so that would only add a tab stop per entry.
+const notFocusable = {
+	pre(node: import('hast').Element) {
+		delete node.properties.tabindex;
+	},
+};
+---
+
+<li class:list={['publication-item', { 'publication-item--compact': compact }]}>
+	<h3 class="pub-title" lang={lang}>{title}</h3>
+
+	<p class="pub-authors">
+		{compact
+			? entry.authors.map(formatAuthor).join(', ')
+			: entry.authors.map((author, i) => (
+					// Name and comma together, so a line never starts with ", ".
+					<>
+						<span class="pub-author"><AuthorLink nameOrSlug={formatAuthor(author)} />{i < entry.authors.length - 1 ? ',' : ''}</span>{' '}
+					</>
+				))}
+		{entry.etAl && <span class="pub-etal">et al.</span>}
+	</p>
+
+	{(type || venue) && (
+		<p class="pub-venue">
+			{type && <span class="pub-type">{type}</span>}
+			{venue && <span class="pub-venue__name" lang={lang}>{venue}</span>}
+			{showYear && <span>, {entry.fields.year}</span>}
+		</p>
+	)}
+
+	{!compact && (
+		<div class="pub-links">
+			{entry.fields.pdf ? (
+				<a href={entry.fields.pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF</a>
+			) : entry.fields.url ? (
+				<a href={entry.fields.url} target="_blank" rel="noopener noreferrer" class="pub-link">URL</a>
+			) : null}
+			{postHref && (
+				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link">
+					{postHref.external ? (post?.data.publisher ?? 'Read online') : 'Blog post'}
+				</a>
+			)}
+			{arxiv && (
+				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link">arXiv</a>
+			)}
+			{doi && (
+				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link">DOI</a>
+			)}
+			<details name="bibtex" class="pub-bibtex">
+				<summary>BibTeX</summary>
+				<div class="pub-bibtex__frame">
+					{/* Before the code, so Tab reaches it in the order it's seen. Shown by the
+					    publications page's script: without JavaScript there is nothing to copy with. */}
+					<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} hidden>
+						<span data-copy-label>Copy</span><span class="sr-only"> BibTeX</span>
+					</button>
+					<Code code={entry.raw} lang="bibtex" wrap transformers={[notFocusable]} themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
+				</div>
+			</details>
+		</div>
+	)}
+</li>
