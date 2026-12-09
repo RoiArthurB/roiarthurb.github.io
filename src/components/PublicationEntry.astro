@@ -56,7 +56,8 @@ const notFocusable = {
 ---
 
 <li class:list={['publication-item', { 'publication-item--compact': compact }]}>
-	<h3 class="pub-title" lang={lang}>{title}</h3>
+	{/* The citation key as an anchor (/publications/#key), also where site search lands. */}
+	<h3 class="pub-title" id={compact ? undefined : entry.key} lang={lang}>{title}</h3>
 
 	<p class="pub-authors">
 		{compact
