@@ -93,14 +93,12 @@ const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear
 			.software-card > :not(.software-icon) {
 				grid-column: 2;
 			}
-			/* Card titles are not section titles: no global h2 underline. */
+			/* Keeps the global h2 orange underline, sized to the text (start, not stretched). */
 			.software-title {
+				justify-self: start;
 				font-family: var(--font-serif);
 				font-size: var(--text-title);
 				margin: 0 0 0.4rem;
-				padding: 0;
-				border: 0;
-				display: block;
 				line-height: 1.3;
 				color: var(--color-text-main);
 			}
