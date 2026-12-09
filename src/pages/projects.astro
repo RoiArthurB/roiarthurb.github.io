@@ -23,6 +23,14 @@ const splitTitle = (title: string) => {
   return m ? [m[2], m[1]] : [title, ''];
 };
 
+// The link's visible label says where it goes: a `linkLabel` from the data,
+// else a PDF or a theses.fr record by their address, else the project's site.
+const linkLabel = (project: { link: string; linkLabel?: string }) =>
+  project.linkLabel
+  ?? (/\.pdf($|[?#])/i.test(project.link) ? 'Paper (PDF)'
+  : new URL(project.link).hostname.endsWith('theses.fr') ? 'Thesis (theses.fr)'
+  : 'Project website');
+
 const sortYear = (year: number | number[]) => Array.isArray(year) ? Math.max(...year) : year;
 
 const statusOrder = ['Current', 'Coming Soon', 'Completed'];
@@ -143,20 +151,20 @@ const groupedProjects = statusOrder.map(status => ({
 				margin-bottom: 1.5rem;
 				flex: 1;
 			}
-			/* Only the words are a link, not the empty space beside them. */
+			/* Only the words are a link, not the empty space beside them. Bold orange
+			   text that gains a 2px underline on hover, without the global dimming. */
 			.read-more {
 				align-self: flex-start;
-				display: inline-flex;
-				align-items: center;
 				font-size: var(--text-ui);
 				color: var(--color-accent);
 				text-decoration: none;
 				font-weight: 600;
-				transition: gap 0.2s ease;
-				gap: 0.25rem;
+				padding-block: 0.15rem;
 			}
 			.read-more:hover {
-				gap: 0.5rem;
+				opacity: 1;
+				text-decoration: underline 2px;
+				text-underline-offset: 0.2em;
 			}
 			@media (max-width: 768px) {
 				.projects-grid { gap: 2rem; }
@@ -211,7 +219,7 @@ const groupedProjects = statusOrder.map(status => ({
 
                         {project.link && (
                             <a href={project.link} target="_blank" class="read-more">
-                                Read More &rarr;<span class="sr-only"> for {project.title} (external, opens in a new tab)</span>
+                                {linkLabel(project)}<span class="sr-only"> for <span lang={project.lang}>{project.title}</span> (external, opens in a new tab)</span>
                             </a>
                         )}
                     </div>

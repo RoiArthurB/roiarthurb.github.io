@@ -7,7 +7,8 @@
     "funding": "PEPR (France 2030 priority research programme)",
     "year": [2026, 2028],
     "status": "Current",
-    "link": "https://www.ird.fr/index.php/transform-une-nouvelle-ambition-scientifique-pour-penser-lhabitabilite-de-la-terre"
+    "link": "https://www.ird.fr/index.php/transform-une-nouvelle-ambition-scientifique-pour-penser-lhabitabilite-de-la-terre",
+    "linkLabel": "Announcement (IRD, in French)"
   },
   {
     "id": "project-tango",
@@ -40,6 +41,7 @@
     "status": "Completed",
     "ogLabel": "STAR-FARM",
     "link": "https://capacity4dev.europa.eu/projects/desira/info/star-farm_en",
+    "linkLabel": "Project page (EU)",
     "heroImage": "/src/assets/projects/star-farm.jpg"
   },
   {
@@ -84,6 +86,7 @@
     "status": "Completed",
     "ogLabel": "",
     "link": "https://anr.fr/Projet-ANR-16-CE39-0011",
+    "linkLabel": "Project record (ANR)",
     "heroImage": "/src/assets/projects/escape.png"
   },
   {
