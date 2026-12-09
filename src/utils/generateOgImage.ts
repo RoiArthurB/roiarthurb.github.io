@@ -106,7 +106,9 @@ export async function generateOgImage(title: string, subtitle: string, options: 
             ${bgDataUri ? `<img src="${bgDataUri}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;" />` : ''}
             ${bgDataUri 
             ? 
-                `<div style="display: flex; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: ${palette.overlay};"></div>`
+                // The dark layer keeps the white title readable on a photo. With no title
+                // (a project logo that carries its own name) it would only dim the logo.
+                (title ? `<div style="display: flex; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: ${palette.overlay};"></div>` : '')
             :
                 palette.blobs.map((blob) =>
                     `<div style="display: flex; position: absolute; ${blob.position} width: ${blob.size}px; height: ${blob.size}px; background-image: ${blob.gradient}; border-radius: 50%;"></div>`
