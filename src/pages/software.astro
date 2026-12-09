@@ -77,7 +77,8 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 				font-family: var(--font-serif);
 				font-size: 1.5rem;
 				font-weight: 700;
-				color: #fff;
+				/* Page colour on orange: 8.7:1 in dark, 4.8:1 in light (white was 1.9:1 in dark). */
+				color: var(--color-bg);
 				letter-spacing: -0.02em;
 			}
 			.software-icon--image {
@@ -147,7 +148,8 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 				gap: 0.35rem;
 				font-size: var(--text-ui);
 				color: var(--color-accent);
-				text-decoration: none;
+				/* At least 24px tall plus a margin, like the publication links. */
+				padding-block: 0.15rem;
 			}
 			.software-link svg {
 				flex-shrink: 0;
@@ -160,6 +162,15 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 				.software-card { grid-template-columns: 40px minmax(0, 1fr); column-gap: 0.85rem; }
 				.software-icon { grid-row: 1; width: 40px; height: 40px; font-size: 1.1rem; align-self: center; }
 				.software-title { margin-bottom: 0; align-self: center; }
+				/* A wrapped title's box is wider than its lines, so the border overshot the
+				   text: on phones the orange line is drawn under the text itself. */
+				.software-title {
+					border-bottom: 0;
+					padding-bottom: 0;
+					text-decoration: underline 2px var(--color-accent);
+					text-underline-offset: 0.3em;
+					text-decoration-skip-ink: none;
+				}
 				/* Tags start their own line rather than trailing a "·". */
 				.meta-dot--tags { display: none; }
 				.meta-tags { flex-basis: 100%; }
