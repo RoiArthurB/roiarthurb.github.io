@@ -88,16 +88,12 @@ html {
    pointer resting there, so hover drops, the card falls back and it flickers.
    While hovered, an invisible strip fills the gap the lift opened below the card. */
 @media (prefers-reduced-motion: no-preference) {
-	.project-card,
-	.software-card,
 	.tag-card,
 	.collab-card,
 	.slash-index li,
 	.suggest a {
 		position: relative;
 	}
-	.project-card:hover::after,
-	.software-card:hover::after,
 	.tag-card:hover::after,
 	.collab-card:hover::after,
 	.slash-index li:hover::after,
@@ -118,10 +114,7 @@ html {
 	html {
 		scroll-behavior: auto;
 	}
-	.project-card:hover,
-	.project-card:hover .project-image img,
 	.blog-post-card:hover .blog-thumb img,
-	.software-card:hover,
 	.tag-card:hover,
 	.collab-card:hover,
 	.slash-index li:hover,
