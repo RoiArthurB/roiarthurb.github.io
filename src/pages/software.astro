@@ -13,6 +13,9 @@ const formatSince = (since: number | number[]) =>
 
 const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear(a.since));
 
+// Pages on this domain (the Forgeline site) still open a new tab, but aren't called external.
+const sameSite = (href: string) => !!Astro.site && new URL(href, Astro.site).origin === Astro.site.origin;
+const newTabNote = (href: string) => sameSite(href) ? ' (opens in a new tab)' : ' (external, opens in a new tab)';
 // Remote logos are cached at build time as /avatars/<id>.webp (fetch-avatars); local ones are used as they are.
 const remote = (logo: string) => /^https?:/.test(logo);
 // The code link names its host, so a GitLab or Codeberg repository isn't called GitHub.
@@ -190,7 +193,7 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 			{software.length > 0 ? (
 				<div class="software-list">
 					{software.map((item) => (
-						<article class="software-card">
+						<article class="software-card" aria-labelledby={item.id}>
 							<div class:list={['software-icon', { 'software-icon--image': item.logo, 'software-icon--tile': item.logo && !remote(item.logo) }]} aria-hidden="true">
 								{!item.logo
 									? item.title.charAt(0)
@@ -216,17 +219,17 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 							<p class="software-description">{item.description}</p>
 
 							<div class="software-links">
-								{/* Each link is described by the software's name, so a list of links says whose it is. */}
+								{/* Each link's hidden text carries the software's name, so a list of links says whose it is. */}
 								{item.link && (
-									<a href={item.link} target="_blank" rel="noopener noreferrer" class="software-link" aria-describedby={item.id}>
+									<a href={item.link} target="_blank" rel="noopener noreferrer" class="software-link">
 										<LinkIcon name="external" />
-										Website<span class="sr-only"> (external, opens in a new tab)</span>
+										Website<span class="sr-only"> for {item.title}{newTabNote(item.link)}</span>
 									</a>
 								)}
 								{item.github && (
-									<a href={item.github} target="_blank" rel="noopener noreferrer" class="software-link" aria-describedby={item.id}>
+									<a href={item.github} target="_blank" rel="noopener noreferrer" class="software-link">
 										<LinkIcon name={codeLabel(item.github) === 'GitHub' ? 'github' : 'external'} />
-										{codeLabel(item.github)}<span class="sr-only"> (external, opens in a new tab)</span>
+										{codeLabel(item.github)}<span class="sr-only"> for {item.title}{newTabNote(item.github)}</span>
 									</a>
 								)}
 							</div>

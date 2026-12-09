@@ -89,25 +89,26 @@ const notFocusable = {
 
 	{!compact && (
 		<div class="pub-links">
-			{/* Each control is described by its title, so a list of links names the paper. */}
+			{/* Each link's name carries the paper title (hidden), so a list of links names the paper;
+			    the BibTeX toggle and Copy button are described by the title instead. */}
 			{pdf ? (
-				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}><LinkIcon name="pdf" />PDF<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name="pdf" />PDF<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
 			) : link ? (
-				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}><LinkIcon name={urlLabel === 'HAL' ? 'hal' : 'external'} />{urlLabel}<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name={urlLabel === 'HAL' ? 'hal' : 'external'} />{urlLabel}<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
 			) : null}
 			{postHref && (
-				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link" aria-describedby={entry.key}>
-					{postHref.external ? <><LinkIcon name="external" />URL<span class="sr-only"> (external, opens in a new tab)</span></> : <><LinkIcon name="post" />Blog post</>}
+				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link">
+					{postHref.external ? <><LinkIcon name="external" />URL<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></> : <><LinkIcon name="post" />Blog post<span class="sr-only"> for <span lang={lang}>{title}</span></span></>}
 				</a>
 			)}
 			{arxiv && arxivFirst && (
-				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}><LinkIcon name="arxiv" size={16} />arXiv<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name="arxiv" size={16} />arXiv<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
 			)}
 			{doi && (
-				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}><LinkIcon name="doi" />DOI<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name="doi" />DOI<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
 			)}
 			{arxiv && !arxivFirst && (
-				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}><LinkIcon name="arxiv" size={16} />arXiv<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name="arxiv" size={16} />arXiv<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
 			)}
 			<details name="bibtex" class="pub-bibtex">
 				<summary aria-describedby={entry.key}>BibTeX</summary>
