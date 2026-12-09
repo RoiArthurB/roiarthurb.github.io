@@ -45,6 +45,7 @@
   {
     "id": "project-simple-eveil",
     "title": "Environnements Virtuels pour l'Éducation Immersive au développement durable en Langue française (EVEIL)",
+    "lang": "fr",
     "description": "An extension of the SIMPLE project, led by IRD and funded by the SCAC (the French Embassy's Service for Cooperation and Cultural Action) and the Institut Français. Using immersive education a step further by using Virtual Reality tools for French language learning.",
     "funding": "FEFR (French Embassy and Institut français)",
     "year": [2025, 2026],
@@ -56,6 +57,7 @@
   {
     "id": "project-phd",
     "title": "Couplage dynamique et passage à l'échelle de modèles socio-environnementaux complexes",
+    "lang": "fr",
     "description": "Designing a unified multi-level agent-based modeling framework in GAMA to address the methodological challenges of coupling multi-scales simulations.",
     "year": [2020,2025],
     "status": "Completed",

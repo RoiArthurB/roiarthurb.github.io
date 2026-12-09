@@ -136,10 +136,6 @@ const groupedProjects = statusOrder.map(status => ({
 				line-height: 1.3;
 				color: var(--color-text-main);
 			}
-			.project-card h3 a {
-				color: inherit;
-				text-decoration: none;
-			}
 			.project-description {
 				color: var(--color-text-muted);
 				font-size: var(--text-ui);
@@ -147,7 +143,9 @@ const groupedProjects = statusOrder.map(status => ({
 				margin-bottom: 1.5rem;
 				flex: 1;
 			}
+			/* Only the words are a link, not the empty space beside them. */
 			.read-more {
+				align-self: flex-start;
 				display: inline-flex;
 				align-items: center;
 				font-size: var(--text-ui);
@@ -184,6 +182,7 @@ const groupedProjects = statusOrder.map(status => ({
                         <img
                             src={url(`/projects/${project.id}.webp`)}
                             alt={project.title}
+                            lang={project.lang}
                             width={PROJECT_THUMB_WIDTH}
                             height={Math.round(PROJECT_THUMB_WIDTH * 630 / 1200)}
                             loading={groupIndex === 0 && projectIndex === 0 ? 'eager' : 'lazy'}
@@ -195,13 +194,7 @@ const groupedProjects = statusOrder.map(status => ({
                     <div class="project-content-wrapper">
                         <div class="project-header">
                             <span class="project-year">{formatYear(project.year)}</span>
-                            <h3>
-                                {project.link ? (
-                                    <a href={project.link} target="_blank">{project.title}</a>
-                                ) : (
-                                    project.title
-                                )}
-                            </h3>
+                            <h3 lang={project.lang}>{project.title}</h3>
                         </div>
 
                         {project.funding && (() => {
@@ -213,7 +206,7 @@ const groupedProjects = statusOrder.map(status => ({
 
                         {project.link && (
                             <a href={project.link} target="_blank" class="read-more">
-                                Read More &rarr;
+                                Read More &rarr;<span class="sr-only"> for {project.title} (external, opens in a new tab)</span>
                             </a>
                         )}
                     </div>
