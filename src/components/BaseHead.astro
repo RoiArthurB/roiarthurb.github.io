@@ -56,6 +56,10 @@ const jsonLdPerson: Record<string, unknown> = {
 const atkinsonRegular = url('/fonts/atkinson-regular.woff2');
 const atkinsonBold = url('/fonts/atkinson-bold.woff2');
 const aginaRegular = url('/fonts/agina.woff2');
+// Agina has no Vietnamese letters (ư, ộ…): Lora's Vietnamese set stands in for
+// just those characters, so a name like "An Cư" stays in one serif. Not preloaded:
+// it only downloads on a page that uses one of them (OFL, see fonts/lora-OFL.txt).
+const loraVietnamese = url('/fonts/lora-vietnamese.woff2');
 const epicalRegular = url('/fonts/epical-comeback.woff2');
 
 // IBM Plex Mono, as IBM ships it (split by character set, OFL, see fonts/ibm-plex-mono/OFL.txt).
@@ -246,6 +250,15 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 			font-weight: 400;
 			font-style: normal;
 			font-display: swap;
+		}
+
+		@font-face {
+			font-family: "Agina";
+			src: url("${loraVietnamese}") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
 		}
 
 		@font-face {

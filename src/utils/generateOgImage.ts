@@ -8,8 +8,8 @@ import { ogPalette } from './ogPalette';
 
 // Build-time only: Satori rasterises OG cards on the server, so these fonts live
 // outside `public/` to keep them out of the published output.
-async function loadLocalFont(filename: string) {
-    const buf = await readFile(resolve(process.cwd(), 'src/assets/fonts/atkinson', filename));
+async function loadLocalFont(filename: string, folder = 'atkinson') {
+    const buf = await readFile(resolve(process.cwd(), 'src/assets/fonts', folder, filename));
     return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
 }
 
@@ -56,6 +56,9 @@ export async function generateOgImage(title: string, subtitle: string, options: 
     // woff2 served to browsers, hence these build-only copies.
     const fontDataRegular = await loadLocalFont('atkinson-regular.woff');
     const fontDataBold = await loadLocalFont('atkinson-bold.woff');
+    // Atkinson has no Vietnamese letters: Noto Sans Bold, cut down to just those
+    // letters (OFL, see src/assets/fonts/noto-sans/OFL.txt), draws them instead of empty boxes.
+    const fontDataVietnamese = await loadLocalFont('noto-sans-bold-vietnamese.woff', 'noto-sans');
     const bgDataUri = options.bgImage ? await encodeImageAsDataUri(options.bgImage) : null;
     if (options.bgImage && !bgDataUri) {
         console.warn(`[og] could not read background image ${options.bgImage}`);
@@ -98,7 +101,7 @@ export async function generateOgImage(title: string, subtitle: string, options: 
     // and absolutely positioned layers paint over in-flow content. `position: relative`
     // on the text layer keeps it above the blobs and photo overlay drawn before it.
     const markup = html(`
-        <div style="background-color: ${palette.base}; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Atkinson';">
+        <div style="background-color: ${palette.base}; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Atkinson', 'Noto Sans Vietnamese';">
 
             ${bgDataUri ? `<img src="${bgDataUri}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;" />` : ''}
             ${bgDataUri 
@@ -129,7 +132,8 @@ export async function generateOgImage(title: string, subtitle: string, options: 
         height: 630,
         fonts: [
             { name: "Atkinson", data: fontDataRegular, weight: 400, style: "normal" },
-            { name: "Atkinson", data: fontDataBold, weight: 700, style: "normal" }
+            { name: "Atkinson", data: fontDataBold, weight: 700, style: "normal" },
+            { name: "Noto Sans Vietnamese", data: fontDataVietnamese, weight: 700, style: "normal" },
         ],
     });
 

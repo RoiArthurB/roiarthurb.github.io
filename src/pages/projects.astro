@@ -39,6 +39,14 @@ const linkLabel = (project: { link: string; linkLabel?: string }) =>
   : new URL(project.link).hostname.endsWith('theses.fr') ? 'Thesis (theses.fr)'
   : 'Project website');
 
+// Marks the words of a title written in another language (the Vietnamese
+// "An Cư" in an English title), so screen readers say just those words in it.
+type NameLang = { text: string; lang: string };
+const langParts = (text: string, nameLang?: NameLang) =>
+  !nameLang || !text.includes(nameLang.text)
+    ? [text]
+    : text.split(nameLang.text).flatMap((part, i) => i === 0 ? [part] : [nameLang, part]);
+
 const sortYear = (year: number | number[]) => Array.isArray(year) ? Math.max(...year) : year;
 
 const statusOrder = ['Current', 'Coming Soon', 'Completed'];
@@ -223,8 +231,8 @@ const groupedProjects = statusOrder.map(status => ({
                             {(() => {
                                 const { name, nameLang, fullName } = cardTitle(project);
                                 return <>
-                                    <h3 lang={nameLang}>{name}</h3>
-                                    {fullName && <p class="project-fullname" lang={project.lang}>{fullName}</p>}
+                                    <h3 lang={nameLang}>{langParts(name, project.nameLang).map(p => typeof p === 'string' ? p : <span lang={p.lang}>{p.text}</span>)}</h3>
+                                    {fullName && <p class="project-fullname" lang={project.lang}>{langParts(fullName, project.nameLang).map(p => typeof p === 'string' ? p : <span lang={p.lang}>{p.text}</span>)}</p>}
                                 </>;
                             })()}
                         </div>
@@ -238,7 +246,7 @@ const groupedProjects = statusOrder.map(status => ({
 
                         {project.link && (
                             <a href={project.link} target="_blank" class="read-more">
-                                {linkLabel(project)}<span class="sr-only"> for <span lang={project.lang}>{project.title}</span> (external, opens in a new tab)</span>
+                                {linkLabel(project)}<span class="sr-only"> for <span lang={project.lang}>{langParts(project.title, project.nameLang).map(p => typeof p === 'string' ? p : <span lang={p.lang}>{p.text}</span>)}</span> (external, opens in a new tab)</span>
                             </a>
                         )}
                     </div>
