@@ -32,9 +32,14 @@ const postHref = post && postLink(post);
 
 const lang = partLang(langOf(entry));
 const title = decodeLatex(entry.fields.title);
-const venue = venueOf(entry);
 const type = typeLabel(entry, extra.type);
 const arxiv = arxivId(entry);
+// A preprint's venue reads "arXiv preprint arXiv:2605.23948" in a Scholar export; the
+// identifier is already in its arXiv link. The BibTeX and COinS keep the original text.
+const bibVenue = venueOf(entry);
+const venue = type === 'Preprint' && arxiv && /arxiv/i.test(bibVenue ?? '') ? 'arXiv' : bibVenue;
+// The published version first: arXiv comes after the DOI, unless the entry is the preprint.
+const arxivFirst = type === 'Preprint';
 const doi = entry.fields.doi || post?.data.doi;
 // Named after the archive it points to, as "arXiv" is; any other address stays "URL".
 const pdf = linkOf(entry.fields.pdf);
@@ -94,11 +99,14 @@ const notFocusable = {
 					{postHref.external ? <>URL<span class="sr-only"> (external, opens in a new tab)</span></> : 'Blog post'}
 				</a>
 			)}
-			{arxiv && (
+			{arxiv && arxivFirst && (
 				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}>arXiv<span class="sr-only"> (external, opens in a new tab)</span></a>
 			)}
 			{doi && (
 				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}>DOI<span class="sr-only"> (external, opens in a new tab)</span></a>
+			)}
+			{arxiv && !arxivFirst && (
+				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}>arXiv<span class="sr-only"> (external, opens in a new tab)</span></a>
 			)}
 			<details name="bibtex" class="pub-bibtex">
 				<summary aria-describedby={entry.key}>BibTeX</summary>
