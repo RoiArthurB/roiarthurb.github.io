@@ -636,7 +636,8 @@ html[data-theme='dark'] .pub-bibtex__frame pre.astro-code span {
 	outline-offset: 2px;
 }
 .pub-bibtex__copy[data-state='copied'] {
-	color: var(--color-accent);
+	/* Orange text on the orange tint: the deep orange, as DESIGN.md asks (light 5.4:1). */
+	color: var(--color-accent-deep);
 	background: var(--color-accent-light);
 	border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }

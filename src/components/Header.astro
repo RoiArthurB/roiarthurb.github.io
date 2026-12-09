@@ -403,11 +403,12 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 		color: var(--color-bg);
 		font-weight: 700;
 		text-decoration: none;
-		box-shadow: var(--shadow-md);
 		transform: translateY(calc(-100% - 1rem));
 	}
+	/* The shadow only while shown: hidden, it would leave a grey strip at the top of the page. */
 	.skip-link:focus-visible {
 		transform: none;
+		box-shadow: var(--shadow-md);
 		outline: 3px solid var(--color-text-main);
 		outline-offset: 2px;
 	}
