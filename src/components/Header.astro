@@ -2,8 +2,10 @@
 import HeaderLink from './HeaderLink.astro';
 import { CV_URL, SITE_TITLE } from '../consts';
 import { url } from '../utils/paths';
+import { navCurrent } from '../utils/navState';
 
 const cvHref = CV_URL ? url(CV_URL) : null;
+const current = (href: string) => navCurrent(href, Astro.url.pathname);
 ---
 
 <a class="skip-link" href="#content">Skip to content</a>
@@ -24,7 +26,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 					<HeaderLink href={url('/archive')}>Archive</HeaderLink>
 				</div>
 			</div>
-			{cvHref && <HeaderLink href={cvHref} target="_blank">CV</HeaderLink>}
+			{cvHref && <HeaderLink href={cvHref} target="_blank">CV<span class="sr-only"> (PDF, opens in a new tab)</span></HeaderLink>}
             <HeaderLink href={url('/slashes')} class="secret-link" aria-label="Slash pages">/</HeaderLink>
 		</div>
 
@@ -50,15 +52,15 @@ const cvHref = CV_URL ? url(CV_URL) : null;
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             </button>
         </div>
-        <a href={url('/')}>Home</a>
-        <a href={url('/projects')}>Projects</a>
-        <a href={url('/software')}>Software</a>
-        <a href={url('/publications')}>Publications</a>
-        <a href={url('/blog')} class="mobile-menu-section">Blog</a>
+        <a href={url('/')} aria-current={current(url('/'))}>Home</a>
+        <a href={url('/projects')} aria-current={current(url('/projects'))}>Projects</a>
+        <a href={url('/software')} aria-current={current(url('/software'))}>Software</a>
+        <a href={url('/publications')} aria-current={current(url('/publications'))}>Publications</a>
+        <a href={url('/blog')} class="mobile-menu-section" aria-current={current(url('/blog'))}>Blog</a>
         <div class="mobile-submenu">
-            <a href={url('/archive')}>Archive</a>
+            <a href={url('/archive')} aria-current={current(url('/archive'))}>Archive</a>
         </div>
-        {cvHref && <a href={cvHref} target="_blank">CV</a>}
+        {cvHref && <a href={cvHref} target="_blank">CV<span class="sr-only"> (PDF, opens in a new tab)</span></a>}
     </div>
 </header>
 <!-- Every page puts its <main> right after the header: the skip link lands here. -->
@@ -350,6 +352,11 @@ const cvHref = CV_URL ? url(CV_URL) : null;
     .mobile-menu a:hover {
         background-color: var(--color-bg-offset);
         color: var(--color-accent);
+    }
+    /* Where you are: orange, like the active item in the desktop nav. */
+    .mobile-menu a[aria-current] {
+        color: var(--color-accent);
+        font-weight: 700;
     }
     /* Scoped to out-specify `.mobile-menu a`, so the Blog link keeps the
        section-header look while still being clickable. */

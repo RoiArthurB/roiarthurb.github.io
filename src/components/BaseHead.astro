@@ -273,7 +273,7 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 <meta property="og:description" content={description} />
 <meta property="og:image" content={imageUrl} />
 <!-- Accessible name of the preview image, respected by Mastodon/Discord cards -->
-<meta property="og:image:alt" content={`${title} — ${SITE_TITLE}`} />
+<meta property="og:image:alt" content={title.includes(SITE_TITLE) ? title : `${title} — ${SITE_TITLE}`} />
 
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={Astro.url} />
