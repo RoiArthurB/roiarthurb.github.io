@@ -553,6 +553,16 @@ button.author-link {
 	float: left;
 	margin-right: 1rem;
 }
+/* The icon sits in the text line, on the baseline of the label. */
+.pub-link .link-icon {
+	margin-right: 0.3em;
+	vertical-align: -0.15em;
+}
+/* arXiv's mark is drawn in thin outlines: one size up so it weighs like the others. */
+.pub-link .link-icon[width="16"] {
+	margin-right: 0.25em;
+	vertical-align: -0.22em;
+}
 /* Papers already opened read as done. */
 .pub-link:visited {
 	color: var(--color-text-muted);
