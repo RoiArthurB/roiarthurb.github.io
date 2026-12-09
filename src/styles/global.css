@@ -556,10 +556,6 @@ button.author-link {
 	margin-right: 0.25em;
 	vertical-align: -0.22em;
 }
-/* Papers already opened read as done. */
-.pub-link:visited {
-	color: var(--color-text-muted);
-}
 /* At least 24px tall, so they're easy to hit on touch. */
 .pub-link,
 .pub-bibtex summary {
