@@ -16,6 +16,13 @@ const splitFunding = (funding: string) => {
   return i < 0 ? [funding, ''] : [funding.slice(0, i), funding.slice(i + 1)];
 };
 
+// "Long official name (ACRONYM)": the acronym becomes the card title and
+// the long name a grey line under it. Titles without one stay whole.
+const splitTitle = (title: string) => {
+  const m = title.match(/^(.*\S)\s*\(([^()]+)\)$/);
+  return m ? [m[2], m[1]] : [title, ''];
+};
+
 const sortYear = (year: number | number[]) => Array.isArray(year) ? Math.max(...year) : year;
 
 const statusOrder = ['Current', 'Coming Soon', 'Completed'];
@@ -41,7 +48,7 @@ const groupedProjects = statusOrder.map(status => ({
 			}
 			.projects-hero {
 				text-align: center;
-				margin-bottom: 4rem;
+				margin-bottom: 2.5rem;
 				padding: 2rem 0;
 			}
 			/* On phones the first card shows sooner. */
@@ -76,7 +83,6 @@ const groupedProjects = statusOrder.map(status => ({
 				box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 			}
 			.project-image {
-				position: relative;
 				width: 100%;
 				aspect-ratio: 16 / 9;
 				overflow: hidden;
@@ -87,22 +93,6 @@ const groupedProjects = statusOrder.map(status => ({
 				width: 100%;
 				height: 100%;
 				object-fit: cover;
-			}
-			.project-badge {
-				position: absolute;
-				top: 1rem;
-				right: 1rem;
-				padding: 0.35rem 0.8rem;
-				background-color: var(--color-bg-header);
-				color: var(--color-text-main);
-				font-size: var(--text-label);
-				font-weight: 700;
-				text-transform: uppercase;
-				letter-spacing: 0.1em;
-				border-radius: 20px;
-				backdrop-filter: blur(8px);
-				box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-				z-index: 10;
 			}
 			.project-content-wrapper {
 				display: flex;
@@ -135,6 +125,16 @@ const groupedProjects = statusOrder.map(status => ({
 				margin: 0 0 1rem 0;
 				line-height: 1.3;
 				color: var(--color-text-main);
+			}
+			/* The long official name under an acronym title. */
+			.project-card h3:has(+ .project-fullname) {
+				margin-bottom: 0.25rem;
+			}
+			.project-fullname {
+				margin: 0 0 1rem;
+				font-size: var(--text-ui);
+				line-height: 1.5;
+				color: var(--color-text-muted);
 			}
 			.project-description {
 				color: var(--color-text-muted);
@@ -188,13 +188,18 @@ const groupedProjects = statusOrder.map(status => ({
                             loading={groupIndex === 0 && projectIndex === 0 ? 'eager' : 'lazy'}
                             decoding="async"
                         />
-                        <span class="project-badge">{project.status}</span>
                     </div>
 
                     <div class="project-content-wrapper">
                         <div class="project-header">
                             <span class="project-year">{formatYear(project.year)}</span>
-                            <h3 lang={project.lang}>{project.title}</h3>
+                            {(() => {
+                                const [name, fullName] = splitTitle(project.title);
+                                return <>
+                                    <h3 lang={project.lang}>{name}</h3>
+                                    {fullName && <p class="project-fullname" lang={project.lang}>{fullName}</p>}
+                                </>;
+                            })()}
                         </div>
 
                         {project.funding && (() => {
