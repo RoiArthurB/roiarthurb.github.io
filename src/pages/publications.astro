@@ -65,6 +65,8 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 
 		<script>
 			const RESET_AFTER_MS = 1600;
+			// Longer after a failure: time to read the hint and copy by hand.
+			const RESET_AFTER_FAILURE_MS = 5000;
 
 			// One BibTeX entry open at a time. `name` on <details> does this natively;
 			// this covers browsers that don't support it yet.
@@ -79,27 +81,41 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 			const status = document.querySelector<HTMLElement>('[data-copy-status]');
 			for (const button of document.querySelectorAll<HTMLButtonElement>('.pub-bibtex__copy')) {
 				const label = button.querySelector<HTMLElement>('[data-copy-label]');
+				const suffix = button.querySelector<HTMLElement>('[data-copy-suffix]');
 				if (!label) continue;
 				button.hidden = false;
 				let timer: number | undefined;
 
 				button.addEventListener('click', async () => {
 					window.clearTimeout(timer);
+					if (suffix) suffix.hidden = false;
 					try {
 						await navigator.clipboard.writeText(button.dataset.bibtex ?? '');
 						button.dataset.state = 'copied';
 						label.textContent = 'Copied';
 						if (status) status.textContent = 'BibTeX entry copied.';
 					} catch {
+						// Select the entry, so Ctrl+C (or the phone's copy menu) works straight away.
+						const code = button.parentElement?.querySelector('pre');
+						const selection = window.getSelection();
+						if (code && selection) {
+							const range = document.createRange();
+							range.selectNodeContents(code);
+							selection.removeAllRanges();
+							selection.addRange(range);
+						}
 						button.dataset.state = 'failed';
-						label.textContent = 'Copy failed';
-						if (status) status.textContent = 'Copy failed. Select the entry and copy it by hand.';
+						label.textContent = 'Selected: copy by hand';
+						if (suffix) suffix.hidden = true;
+						if (status) status.textContent = 'Copy failed. The entry is selected: copy it by hand.';
 					}
+					const failed = button.dataset.state === 'failed';
 					timer = window.setTimeout(() => {
 						delete button.dataset.state;
 						label.textContent = 'Copy';
+						if (suffix) suffix.hidden = false;
 						if (status) status.textContent = '';
-					}, RESET_AFTER_MS);
+					}, failed ? RESET_AFTER_FAILURE_MS : RESET_AFTER_MS);
 				});
 			}
 		</script>

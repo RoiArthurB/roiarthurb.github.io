@@ -106,7 +106,7 @@ const notFocusable = {
 					{/* Before the code, so Tab reaches it in the order it's seen. Shown by the
 					    publications page's script: without JavaScript there is nothing to copy with. */}
 					<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} aria-describedby={entry.key} hidden>
-						<span data-copy-label>Copy</span><span class="sr-only"> BibTeX</span>
+						<span data-copy-label>Copy</span><span class="sr-only" data-copy-suffix> BibTeX</span>
 					</button>
 					<Code code={entry.raw} lang="bibtex" wrap transformers={[notFocusable]} themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
 				</div>
