@@ -88,6 +88,7 @@ export async function generateOgImage(title: string, subtitle: string, options: 
         </div>
     ` : '';
 
+    // With no badge and no footer (the /projects thumbnails) the title sits in the middle.
     // Satori 0.64 follows CSS: padding adds to width/height unless the box is border-box,
     // and absolutely positioned layers paint over in-flow content. `position: relative`
     // on the text layer keeps it above the blobs and photo overlay drawn before it.
@@ -104,10 +105,10 @@ export async function generateOgImage(title: string, subtitle: string, options: 
                 ).join('')
             }
 
-            <div style="display: flex; flex-direction: column; justify-content: space-between; padding: 80px; width: 100%; height: 100%; box-sizing: border-box; position: relative;">
+            <div style="display: flex; flex-direction: column; justify-content: ${badgeHtml || footerHtml ? 'space-between' : 'center'}; padding: 80px; width: 100%; height: 100%; box-sizing: border-box; position: relative;">
                 ${badgeHtml}
 
-                <div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: 20px; align-items: center;">
+                <div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: ${badgeHtml || footerHtml ? 20 : 0}px; align-items: center;">
                     <div style="display: flex; color: #faf8f4; ${titleStyle} font-weight: 700; line-height: 1.1; margin: 0; max-width: 960px; text-wrap: balance;">
                         ${title}
                     </div>

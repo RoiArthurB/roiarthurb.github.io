@@ -47,14 +47,13 @@ export async function getStaticPaths() {
         },
     }));
 
-    // Projects have no page of their own: this image is only the /projects card thumbnail.
+    // Projects have no page of their own: this image is only the /projects card thumbnail,
+    // so it carries the project's name alone, without the social card's badge, byline and icon.
     const projectPages = (projectsData as any[]).map((project) => ({
         params: { route: `projects/${project.id}` },
         props: {
             title: project.ogLabel ?? project.title,
-            subtitle: 'Research Project',
-            author: SITE_TITLE,
-            icon: 'flask',
+            subtitle: '',
             bgImage: project.heroImage ? resolveProjectImage(project.heroImage) : undefined,
             seed: project.id,
             thumbWidth: PROJECT_THUMB_WIDTH,
