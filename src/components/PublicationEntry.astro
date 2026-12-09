@@ -83,28 +83,29 @@ const notFocusable = {
 
 	{!compact && (
 		<div class="pub-links">
+			{/* Each control is described by its title, so a list of links names the paper. */}
 			{pdf ? (
-				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}>PDF<span class="sr-only"> (external, opens in a new tab)</span></a>
 			) : link ? (
-				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link">{urlLabel}<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}>{urlLabel}<span class="sr-only"> (external, opens in a new tab)</span></a>
 			) : null}
 			{postHref && (
-				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link">
+				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link" aria-describedby={entry.key}>
 					{postHref.external ? <>URL<span class="sr-only"> (external, opens in a new tab)</span></> : 'Blog post'}
 				</a>
 			)}
 			{arxiv && (
-				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link">arXiv<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}>arXiv<span class="sr-only"> (external, opens in a new tab)</span></a>
 			)}
 			{doi && (
-				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link">DOI<span class="sr-only"> (external, opens in a new tab)</span></a>
+				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link" aria-describedby={entry.key}>DOI<span class="sr-only"> (external, opens in a new tab)</span></a>
 			)}
 			<details name="bibtex" class="pub-bibtex">
-				<summary>BibTeX</summary>
+				<summary aria-describedby={entry.key}>BibTeX</summary>
 				<div class="pub-bibtex__frame">
 					{/* Before the code, so Tab reaches it in the order it's seen. Shown by the
 					    publications page's script: without JavaScript there is nothing to copy with. */}
-					<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} hidden>
+					<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} aria-describedby={entry.key} hidden>
 						<span data-copy-label>Copy</span><span class="sr-only"> BibTeX</span>
 					</button>
 					<Code code={entry.raw} lang="bibtex" wrap transformers={[notFocusable]} themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
