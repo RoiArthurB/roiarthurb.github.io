@@ -13,8 +13,6 @@ const formatSince = (since: number | number[]) =>
 
 const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear(a.since));
 
-// Pages on this domain (the Forgeline site) open in the same tab, like any page of the site.
-const sameSite = (href: string) => !!Astro.site && new URL(href, Astro.site).origin === Astro.site.origin;
 // Remote logos are cached at build time as /avatars/<id>.webp (fetch-avatars); local ones are used as they are.
 const remote = (logo: string) => /^https?:/.test(logo);
 // The code link names its host, so a GitLab or Codeberg repository isn't called GitHub.
@@ -208,17 +206,12 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 
 							<div class="software-links">
 								{/* Each link is described by the software's name, so a list of links says whose it is. */}
-								{item.link && (sameSite(item.link) ? (
-									<a href={item.link} class="software-link" aria-describedby={item.id}>
-										<LinkIcon name="external" />
-										Website
-									</a>
-								) : (
+								{item.link && (
 									<a href={item.link} target="_blank" rel="noopener noreferrer" class="software-link" aria-describedby={item.id}>
 										<LinkIcon name="external" />
 										Website<span class="sr-only"> (external, opens in a new tab)</span>
 									</a>
-								))}
+								)}
 								{item.github && (
 									<a href={item.github} target="_blank" rel="noopener noreferrer" class="software-link" aria-describedby={item.id}>
 										<LinkIcon name={codeLabel(item.github) === 'GitHub' ? 'github' : 'external'} />
