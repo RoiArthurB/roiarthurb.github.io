@@ -263,6 +263,16 @@ a:hover {
 	text-decoration: underline;
 }
 
+/* After a link that leaves the site (ExternalMark.astro). Inline-block, so a
+   hovered link's underline runs under its text and not under the arrow. */
+.external-arrow {
+	display: inline-block;
+	margin-left: 0.3em;
+	font-size: 0.7em;
+	color: var(--color-accent);
+	vertical-align: super;
+}
+
 /* Buttons */
 .btn {
 	display: inline-block;
@@ -514,6 +524,10 @@ button.author-link {
 .pub-link {
 	float: left;
 	margin-right: 1rem;
+}
+/* No line height, so the raised arrow doesn't make the row taller than the BibTeX toggle. */
+.pub-link .external-arrow {
+	line-height: 0;
 }
 /* At least 24px tall, so they're easy to hit on touch. */
 .pub-link,
