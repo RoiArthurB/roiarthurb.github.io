@@ -66,7 +66,7 @@
     --color-accent: #ffab00;          /* was #60a5fa — your amber */
     --color-accent-deep: var(--color-accent); /* tints are dark here: amber already passes (6.5:1+) */
     --color-accent-light: #261a00;    /* was #1e3a8a — dark amber tint for hover states */
-    --color-border: #242424;          /* was #334155 — subtler borders */
+    --color-border: #2e2d2b;          /* subtle, but a step above cards (#272726) so their edges show */
     --color-header-border: rgba(255, 171, 0, 0.08); /* faint amber glow on header */
     --color-bg-mobile-menu: rgba(12, 12, 12, 0.95);
 
