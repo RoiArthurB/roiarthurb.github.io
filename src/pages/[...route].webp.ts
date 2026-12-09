@@ -57,6 +57,9 @@ export async function getStaticPaths() {
             bgImage: project.heroImage ? resolveProjectImage(project.heroImage) : undefined,
             seed: project.id,
             thumbWidth: PROJECT_THUMB_WIDTH,
+            // An empty label means the image carries the name (a logo); if that image
+            // can't be read, the thumbnail shows the title instead of no name at all.
+            fallbackTitle: project.title,
         },
     }));
 
@@ -75,6 +78,7 @@ export const GET: APIRoute = async ({ props }) => {
         icon: props.icon as OgOptions['icon'],
         bgImage: props.bgImage as string | undefined,
         seed: props.seed as string | undefined,
+        fallbackTitle: (props.fallbackTitle as string | undefined)?.replace(/&/g, 'and'),
     });
     if (props.thumbWidth) {
         image = await sharp(image).resize({ width: props.thumbWidth as number }).webp({ quality: 85 }).toBuffer();

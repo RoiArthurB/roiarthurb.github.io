@@ -19,6 +19,7 @@ export interface OgOptions {
     fontSize?: number;  // title font size override — if absent keeps 84px + overflow:hidden + max-height
     bgImage?: string;   // absolute path to a background image — falls back to dark CSS background if absent or unreadable
     seed?: string;      // hashes to a per-entry hue — if absent keeps the site's amber palette
+    fallbackTitle?: string; // shown instead of an empty title when bgImage can't be read
 }
 
 async function encodeImageAsDataUri(source: string): Promise<string | null> {
@@ -56,6 +57,10 @@ export async function generateOgImage(title: string, subtitle: string, options: 
     const fontDataRegular = await loadLocalFont('atkinson-regular.woff');
     const fontDataBold = await loadLocalFont('atkinson-bold.woff');
     const bgDataUri = options.bgImage ? await encodeImageAsDataUri(options.bgImage) : null;
+    if (options.bgImage && !bgDataUri) {
+        console.warn(`[og] could not read background image ${options.bgImage}`);
+        if (!title && options.fallbackTitle) title = options.fallbackTitle;
+    }
     const palette = ogPalette(options.seed);
 
     const baseFontSize = options.fontSize || (title.length > 40 ? 64 : 84);

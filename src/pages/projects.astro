@@ -6,8 +6,11 @@ import { SITE_TITLE, PROJECT_THUMB_WIDTH } from '../consts';
 import projectsData from '../data/projects.json';
 import { url } from '../utils/paths';
 
-const formatYear = (year: number | number[]) =>
-  Array.isArray(year) ? `${year[0]}–${year[1]}` : (year > 0 ? year : 'Classical');
+// One year when a project starts and ends the same year, else "start–end".
+const formatYear = (year: number | number[]) => {
+  const [start, end] = Array.isArray(year) ? year : [year, year];
+  return start === end ? `${start}` : `${start}–${end}`;
+};
 
 // "ANR (French National Research Agency)": the funder's acronym is shown in bold,
 // its full name in brackets after it stays grey.
@@ -40,12 +43,24 @@ const sortYear = (year: number | number[]) => Array.isArray(year) ? Math.max(...
 
 const statusOrder = ['Current', 'Coming Soon', 'Completed'];
 
+// Mistakes in projects.json stop the build instead of showing on the page:
+// an empty list, a status typo (which would file a project under the wrong
+// heading) or a missing year.
+if (projectsData.length === 0) throw new Error('src/data/projects.json lists no projects.');
+for (const p of projectsData) {
+  if (!statusOrder.includes(p.status)) {
+    throw new Error(`src/data/projects.json: "${p.id}" has status "${p.status}"; use one of ${statusOrder.join(', ')}.`);
+  }
+  const years = [p.year].flat();
+  if (years.length === 0 || years.some(y => !Number.isInteger(y) || y <= 0)) {
+    throw new Error(`src/data/projects.json: "${p.id}" needs a year, or [start, end] years.`);
+  }
+}
+
 const groupedProjects = statusOrder.map(status => ({
   status,
   projects: projectsData
-    .filter(p => status === 'Completed'
-      ? !['Current', 'Coming Soon'].includes(p.status)
-      : p.status === status)
+    .filter(p => p.status === status)
     .sort((a, b) => sortYear(b.year) - sortYear(a.year))
 })).filter(group => group.projects.length > 0);
 ---
@@ -185,7 +200,7 @@ const groupedProjects = statusOrder.map(status => ({
 				<p>Research projects I am currently working on or have contributed to.</p>
 			</div>
 			
-{groupedProjects.length > 0 ? groupedProjects.map((group, groupIndex) => (
+{groupedProjects.map((group, groupIndex) => (
     <section class="project-group">
         <h2 class="project-group-title">{group.status}</h2>
         <div class="projects-grid">
@@ -231,9 +246,7 @@ const groupedProjects = statusOrder.map(status => ({
             ))}
         </div>
     </section>
-)) : (
-    <p>No projects found in <code>src/data/projects.json</code>.</p>
-)}
+))}
 		</main>
 		<Footer />
 	</body>
