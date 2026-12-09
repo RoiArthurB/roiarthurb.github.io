@@ -37,6 +37,10 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 				margin-bottom: 4rem;
 				padding: 2rem 0;
 			}
+			/* On phones the first card shows sooner. */
+			@media (max-width: 768px) {
+				.software-hero { margin-bottom: 2rem; padding: 1rem 0; }
+			}
 			.software-hero h1 {
 				margin: 0 0 1rem 0;
 				color: var(--color-text-main);
