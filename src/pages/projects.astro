@@ -17,10 +17,15 @@ const splitFunding = (funding: string) => {
 };
 
 // "Long official name (ACRONYM)": the acronym becomes the card title and
-// the long name a grey line under it. Titles without one stay whole.
-const splitTitle = (title: string) => {
-  const m = title.match(/^(.*\S)\s*\(([^()]+)\)$/);
-  return m ? [m[2], m[1]] : [title, ''];
+// the long name a grey line under it. A title in another language with no
+// acronym (the Ph.D. thesis) takes its English short label instead, so the
+// heading is English and only the grey line carries the other language.
+// Other titles stay whole.
+const cardTitle = (project: { title: string; lang?: string; ogLabel?: string }) => {
+  const m = project.title.match(/^(.*\S)\s*\(([^()]+)\)$/);
+  if (m) return { name: m[2], nameLang: project.lang, fullName: m[1] };
+  if (project.lang && project.ogLabel) return { name: project.ogLabel, nameLang: undefined, fullName: project.title };
+  return { name: project.title, nameLang: project.lang, fullName: '' };
 };
 
 // The link's visible label says where it goes: a `linkLabel` from the data,
@@ -189,8 +194,7 @@ const groupedProjects = statusOrder.map(status => ({
                     <div class="project-image">
                         <img
                             src={url(`/projects/${project.id}.webp`)}
-                            alt={project.title}
-                            lang={project.lang}
+                            alt=""
                             width={PROJECT_THUMB_WIDTH}
                             height={Math.round(PROJECT_THUMB_WIDTH * 630 / 1200)}
                             loading={groupIndex === 0 && projectIndex === 0 ? 'eager' : 'lazy'}
@@ -202,9 +206,9 @@ const groupedProjects = statusOrder.map(status => ({
                         <div class="project-header">
                             <span class="project-year">{formatYear(project.year)}</span>
                             {(() => {
-                                const [name, fullName] = splitTitle(project.title);
+                                const { name, nameLang, fullName } = cardTitle(project);
                                 return <>
-                                    <h3 lang={project.lang}>{name}</h3>
+                                    <h3 lang={nameLang}>{name}</h3>
                                     {fullName && <p class="project-fullname" lang={project.lang}>{fullName}</p>}
                                 </>;
                             })()}
