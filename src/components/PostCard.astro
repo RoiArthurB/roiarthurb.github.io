@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
+import ExternalMark from './ExternalMark.astro';
 import FormattedDate from './FormattedDate.astro';
 import { url } from '../utils/paths';
 import { postLink } from '../utils/posts';
@@ -22,7 +23,7 @@ const titleLang = partLang(lang);
         <h2 class="blog-title">
             <a href={link.href} target={link.target} rel={link.rel}>
                 <span lang={titleLang}>{title}</span>
-                {link.external && <><span class="external-arrow" aria-hidden="true">&nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
+                {link.external && <ExternalMark />}
             </a>
         </h2>
 
