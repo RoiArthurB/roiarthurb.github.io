@@ -13,7 +13,7 @@
   },
   {
     "id": "project-tango",
-    "title": "TAngible iNterface thought Gama Orchestration (TANGO)",
+    "title": "TAngible iNterface through Gama Orchestration (TANGO)",
     "description": "An open-source research framework designed to bridge the gap between digital and physical simulations by using the GAMA platform to orchestrate a fleet of modular, low-cost robots that embody complex agent-based models in real time.",
     "ogLabel": "TANGO",
     "funding": "UMMISCO (2026 internal call)",
@@ -49,7 +49,7 @@
     "id": "project-simple-eveil",
     "title": "Environnements Virtuels pour l'Éducation Immersive au développement durable en Langue française (EVEIL)",
     "lang": "fr",
-    "description": "An extension of the SIMPLE project, led by IRD and funded by the SCAC (the French Embassy's Service for Cooperation and Cultural Action) and the Institut français. Using immersive education a step further by using Virtual Reality tools for French language learning.",
+    "description": "An extension of the SIMPLE project, led by IRD and funded by the SCAC (the French Embassy's Service for Cooperation and Cultural Action) and the Institut français. It brings the same immersive approach to French language learning, with virtual reality tools.",
     "funding": "FEFR (French Embassy and Institut français)",
     "year": [2025, 2026],
     "status": "Completed",
@@ -93,7 +93,7 @@
   {
     "id": "project-covprehension",
     "title": "CoVprehension",
-    "description": "A spontaneous collective of French researchers trying to explain the current epidemic of COVID-19 simply yet with scientific tools.",
+    "description": "A spontaneous collective of French researchers trying to explain the COVID-19 epidemic, as it unfolded, simply yet with scientific tools.",
     "funding": "",
     "year": [2020,2020],
     "status": "Completed",
