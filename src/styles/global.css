@@ -525,10 +525,6 @@ button.author-link {
 	float: left;
 	margin-right: 1rem;
 }
-/* No line height, so the raised arrow doesn't make the row taller than the BibTeX toggle. */
-.pub-link .external-arrow {
-	line-height: 0;
-}
 /* At least 24px tall, so they're easy to hit on touch. */
 .pub-link,
 .pub-bibtex summary {

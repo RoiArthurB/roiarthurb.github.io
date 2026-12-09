@@ -2,7 +2,6 @@
 import { Code } from 'astro:components';
 import { getEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
-import ExternalMark from './ExternalMark.astro';
 import publicationLinks from '../data/publication-links.json';
 import { type BibEntry, arxivId, coinsOf, decodeLatex, formatAuthor, langOf, linkOf, typeLabel, venueOf, workYear } from '../utils/bibtex';
 import { partLang } from '../utils/lang';
@@ -84,20 +83,20 @@ const notFocusable = {
 	{!compact && (
 		<div class="pub-links">
 			{pdf ? (
-				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF<ExternalMark /></a>
+				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link">PDF<span class="sr-only"> (external, opens in a new tab)</span></a>
 			) : link ? (
-				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link">{urlLabel}<ExternalMark /></a>
+				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link">{urlLabel}<span class="sr-only"> (external, opens in a new tab)</span></a>
 			) : null}
 			{postHref && (
 				<a href={postHref.href} target={postHref.target} rel={postHref.external ? 'noopener noreferrer' : undefined} class="pub-link">
-					{postHref.external ? <>URL<ExternalMark /></> : 'Blog post'}
+					{postHref.external ? <>URL<span class="sr-only"> (external, opens in a new tab)</span></> : 'Blog post'}
 				</a>
 			)}
 			{arxiv && (
-				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link">arXiv<ExternalMark /></a>
+				<a href={`https://arxiv.org/abs/${arxiv}`} target="_blank" rel="noopener noreferrer" class="pub-link">arXiv<span class="sr-only"> (external, opens in a new tab)</span></a>
 			)}
 			{doi && (
-				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link">DOI<ExternalMark /></a>
+				<a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" class="pub-link">DOI<span class="sr-only"> (external, opens in a new tab)</span></a>
 			)}
 			<details name="bibtex" class="pub-bibtex">
 				<summary>BibTeX</summary>
