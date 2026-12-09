@@ -5,12 +5,21 @@ import Footer from '../components/Footer.astro';
 import LinkIcon from '../components/LinkIcon.astro';
 import { SITE_TITLE } from '../consts';
 import softwareData from '../data/software.json';
+import { url } from '../utils/paths';
 
 const startYear = (since: number | number[]) => Array.isArray(since) ? since[0] : since;
 const formatSince = (since: number | number[]) =>
   Array.isArray(since) ? `${since[0]}–${since[1]}` : `Since ${since}`;
 
 const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear(a.since));
+
+// Pages on this domain (the Forgeline site) open in the same tab, like any page of the site.
+const sameSite = (href: string) => !!Astro.site && new URL(href, Astro.site).origin === Astro.site.origin;
+// Remote logos are cached at build time as /avatars/<id>.webp (fetch-avatars); local ones are used as they are.
+const remote = (logo: string) => /^https?:/.test(logo);
+// The code link names its host, so a GitLab or Codeberg repository isn't called GitHub.
+const codeHosts: Record<string, string> = { 'github.com': 'GitHub', 'gitlab.com': 'GitLab', 'codeberg.org': 'Codeberg' };
+const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^www\./, '')] ?? 'Source code';
 ---
 
 <!doctype html>
@@ -56,13 +65,7 @@ const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear
 				border: 1px solid var(--color-border);
 				border-radius: 16px;
 				padding: 1.75rem;
-				transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 				box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-			}
-			.software-card:hover {
-				transform: translateY(-4px);
-				box-shadow: var(--shadow-lg);
-				border-color: var(--color-accent);
 			}
 			.software-icon {
 				flex-shrink: 0;
@@ -82,11 +85,20 @@ const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear
 			.software-icon--image {
 				background-color: transparent;
 			}
+			/* Local logos are drawn for a dark ground (Forgeline's light strokes vanish on the
+			   white light-theme card), so they sit on the dark page colour, like an app icon. */
+			.software-icon--tile {
+				background-color: #1f1f1e;
+				padding: 16%;
+			}
 			.software-icon img {
 				width: 100%;
 				height: 100%;
 				object-fit: contain;
 				border-radius: 12px;
+			}
+			.software-icon--tile img {
+				border-radius: 0;
 			}
 			.software-icon {
 				grid-row: 1 / span 4;
@@ -170,21 +182,23 @@ const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear
 				<div class="software-list">
 					{software.map((item) => (
 						<article class="software-card">
-							<div class={`software-icon${item.logo ? ' software-icon--image' : ''}`} aria-hidden="true">
-								{item.logo
-									? <img src={`${import.meta.env.BASE_URL}avatars/${item.id}.webp`} alt={item.title} width="56" height="56" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='${item.logo}'`} />
-									: item.title.charAt(0)
+							<div class:list={['software-icon', { 'software-icon--image': item.logo, 'software-icon--tile': item.logo && !remote(item.logo) }]} aria-hidden="true">
+								{!item.logo
+									? item.title.charAt(0)
+									: remote(item.logo)
+										? <img src={url(`/avatars/${item.id}.webp`)} alt="" width="56" height="56" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='${item.logo}'`} />
+										: <img src={url(item.logo)} alt="" width="56" height="56" loading="lazy" decoding="async" />
 								}
 							</div>
 
-							<h2 class="software-title">{item.title}</h2>
+							<h2 class="software-title" id={item.id}>{item.title}</h2>
 
 							<div class="software-meta">
-								{item.role && <><span class="meta-role">{item.role}</span><span class="meta-dot">·</span></>}
+								{item.role && <><span class="meta-role">{item.role}</span><span class="meta-dot" aria-hidden="true">·</span></>}
 								<span class="meta-since">{formatSince(item.since)}</span>
 								{item.tags && item.tags.length > 0 && (
 									<>
-										<span class="meta-dot meta-dot--tags">·</span>
+										<span class="meta-dot meta-dot--tags" aria-hidden="true">·</span>
 										<span class="meta-tags">{item.tags.join(', ')}</span>
 									</>
 								)}
@@ -193,16 +207,22 @@ const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear
 							<p class="software-description">{item.description}</p>
 
 							<div class="software-links">
-								{item.link && (
-									<a href={item.link} target="_blank" rel="noopener noreferrer" class="software-link">
+								{/* Each link is described by the software's name, so a list of links says whose it is. */}
+								{item.link && (sameSite(item.link) ? (
+									<a href={item.link} class="software-link" aria-describedby={item.id}>
 										<LinkIcon name="external" />
 										Website
 									</a>
-								)}
+								) : (
+									<a href={item.link} target="_blank" rel="noopener noreferrer" class="software-link" aria-describedby={item.id}>
+										<LinkIcon name="external" />
+										Website<span class="sr-only"> (external, opens in a new tab)</span>
+									</a>
+								))}
 								{item.github && (
-									<a href={item.github} target="_blank" rel="noopener noreferrer" class="software-link">
-										<LinkIcon name="github" />
-										GitHub
+									<a href={item.github} target="_blank" rel="noopener noreferrer" class="software-link" aria-describedby={item.id}>
+										<LinkIcon name={codeLabel(item.github) === 'GitHub' ? 'github' : 'external'} />
+										{codeLabel(item.github)}<span class="sr-only"> (external, opens in a new tab)</span>
 									</a>
 								)}
 							</div>
@@ -210,7 +230,7 @@ const software = [...softwareData].sort((a, b) => startYear(b.since) - startYear
 					))}
 				</div>
 			) : (
-				<p>No entries found in <code>src/data/software.json</code>.</p>
+				<p>No software listed yet.</p>
 			)}
 		</main>
 		<Footer />
