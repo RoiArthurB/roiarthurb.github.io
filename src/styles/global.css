@@ -475,8 +475,10 @@ button.author-link {
 	color: var(--color-accent-deep);
 }
 
+/* Authors and venue: one block of details under the title, a step below it. */
 .pub-authors {
 	margin: 0.25rem 0;
+	font-size: var(--text-ui);
 	color: var(--color-text-muted);
 }
 
@@ -490,6 +492,7 @@ button.author-link {
 
 .pub-venue {
 	margin: 0;
+	font-size: var(--text-ui);
 	color: var(--color-text-muted);
 }
 /* The venue is what a reader judges the work by, so it is in ink; the label is muted. */
@@ -531,7 +534,7 @@ button.author-link {
 .pub-links {
 	display: flow-root;
 	margin-top: 0.5rem;
-	font-size: var(--text-small);
+	font-size: var(--text-ui);
 	line-height: 1.6;
 }
 .pub-link {
