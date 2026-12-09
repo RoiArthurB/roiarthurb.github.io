@@ -258,6 +258,10 @@ a {
 	transition: 0.2s;
 }
 
+/* Selected text in the site's orange rather than the browser's blue. */
+::selection {
+	background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
 
 a:hover {
 	opacity: 0.8;

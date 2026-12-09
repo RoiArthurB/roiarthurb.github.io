@@ -25,7 +25,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 				</div>
 			</div>
 			{cvHref && <HeaderLink href={cvHref} target="_blank">CV</HeaderLink>}
-            <HeaderLink href={url('/slashes')} class="secret-link">/</HeaderLink>
+            <HeaderLink href={url('/slashes')} class="secret-link" aria-label="Slash pages">/</HeaderLink>
 		</div>
 
         <div class="header-actions">
@@ -170,7 +170,8 @@ const cvHref = CV_URL ? url(CV_URL) : null;
     }
 	/* Easter egg: invisible until hovered, or focused by keyboard. */
 	.internal-links :global(a.secret-link) {
-		color: var(--color-bg);
+		/* Transparent, not the page colour: the light header is white, not paper. */
+		color: transparent;
 	}
 	.internal-links :global(a.secret-link:focus-visible) {
 		color: var(--color-accent);
