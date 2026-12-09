@@ -44,6 +44,8 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 						))}
 					</ul>
 					<a href={url('/publications.bib')} download="brugiere-publications.bib" class="pub-index__download">Download all (.bib)</a>
+					{/* Each entry carries COinS data (PublicationEntry.astro). */}
+					<br/><span>Zotero can import every entry from this page.</span>
 				</nav>
 			)}
 
