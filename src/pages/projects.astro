@@ -123,6 +123,13 @@ const groupedProjects = statusOrder.map(status => ({
 				border: 1px solid var(--color-border);
 				border-radius: 16px;
 				box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+				/* /projects/#escape lands below the sticky header. */
+				scroll-margin-top: 6rem;
+			}
+			/* A linked project gets the faint orange ring publications use for a linked paper. */
+			.project-card:target {
+				border-color: var(--color-accent);
+				box-shadow: 0 0 0 0.75rem var(--color-accent-light);
 			}
 			.project-image {
 				width: 100%;
@@ -232,7 +239,7 @@ const groupedProjects = statusOrder.map(status => ({
         <h2 class="project-group-title">{group.status}</h2>
         <div class="projects-grid">
             {group.projects.map((project, projectIndex) => (
-                <article class="project-card" aria-labelledby={`${anchor(project.id)}-title`}>
+                <article class="project-card" id={anchor(project.id)} aria-labelledby={`${anchor(project.id)}-title`}>
                     <div class:list={['project-image', { 'is-logo': project.ogLabel === '' }]}>
                         <img
                             src={url(`/projects/${project.id}.webp`)}
