@@ -87,6 +87,22 @@ const notFocusable = {
 		</p>
 	)}
 
+	{/* The home page's short version: just the first link the full row would show, so a
+	    paper on the home page leads somewhere. Its name carries the title, like the full row's. */}
+	{compact && (() => {
+		const first = pdf ? { href: pdf, icon: 'pdf' as const, label: 'PDF' }
+			: link ? { href: link, icon: urlLabel === 'HAL' ? 'hal' as const : 'external' as const, label: urlLabel }
+			: arxiv && arxivFirst ? { href: `https://arxiv.org/abs/${arxiv}`, icon: 'arxiv' as const, label: 'arXiv' }
+			: doi ? { href: `https://doi.org/${doi}`, icon: 'doi' as const, label: 'DOI' }
+			: arxiv ? { href: `https://arxiv.org/abs/${arxiv}`, icon: 'arxiv' as const, label: 'arXiv' }
+			: null;
+		return first && (
+			<div class="pub-links">
+				<a href={first.href} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name={first.icon} size={first.icon === 'arxiv' ? 16 : 14} />{first.label}<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
+			</div>
+		);
+	})()}
+
 	{!compact && (
 		<div class="pub-links">
 			{/* Each link's name carries the paper title (hidden), so a list of links names the paper;
