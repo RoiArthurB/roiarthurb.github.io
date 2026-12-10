@@ -109,7 +109,8 @@ const notFocusable = {
 			    the BibTeX toggle and Copy button are described by the title instead. */}
 			{pdf ? (
 				<a href={pdf} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name="pdf" />PDF<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
-			) : link ? (
+			) : null}
+			{link ? (
 				<a href={link} target="_blank" rel="noopener noreferrer" class="pub-link"><LinkIcon name={urlLabel === 'HAL' ? 'hal' : 'external'} />{urlLabel}<span class="sr-only"> for <span lang={lang}>{title}</span> (external, opens in a new tab)</span></a>
 			) : null}
 			{postHref && (
