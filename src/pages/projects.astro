@@ -130,6 +130,12 @@ const groupedProjects = statusOrder.map(status => ({
 				height: 100%;
 				object-fit: cover;
 			}
+			/* A logo that carries its own name (empty ogLabel) is shown as is, on its own
+			   bright ground. In dark theme it is dimmed further than other images (0.9)
+			   so it doesn't glare next to the dark thumbnails. */
+			:global([data-theme="dark"]) .project-image.is-logo img {
+				filter: brightness(0.7);
+			}
 			.project-content-wrapper {
 				display: flex;
 				flex-direction: column;
@@ -214,7 +220,7 @@ const groupedProjects = statusOrder.map(status => ({
         <div class="projects-grid">
             {group.projects.map((project, projectIndex) => (
                 <article class="project-card">
-                    <div class="project-image">
+                    <div class:list={['project-image', { 'is-logo': project.ogLabel === '' }]}>
                         <img
                             src={url(`/projects/${project.id}.webp`)}
                             alt=""
