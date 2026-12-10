@@ -2,7 +2,7 @@
   {
     "id": "project-an-cu",
     "title": "TRANSFORM - Project An Cư",
-    "description": "Developing digital simulations and interactive tools to help local officials and residents visualize and test practical solutions for managing climate-related flooding and extreme heat in South-East Asia.",
+    "description": "Developing simulations and interactive tools that let local officials and residents test ways to cope with climate-related flooding and extreme heat in South-East Asia.",
     "ogLabel": "An Cư",
     "nameLang": { "text": "An Cư", "lang": "vi" },
     "funding": "PEPR (France 2030 priority research programme)",
@@ -14,7 +14,7 @@
   {
     "id": "project-tango",
     "title": "TAngible iNterface through Gama Orchestration (TANGO)",
-    "description": "An open-source research framework designed to bridge the gap between digital and physical simulations by using the GAMA platform to orchestrate a fleet of modular, low-cost robots that embody complex agent-based models in real time.",
+    "description": "Bridging digital and physical simulation with an open-source framework. The GAMA platform orchestrates a fleet of modular, low-cost robots that embody complex agent-based models in real time.",
     "ogLabel": "TANGO",
     "funding": "UMMISCO (2026 internal call)",
     "year": [2026, 2027],
@@ -25,7 +25,7 @@
   {
     "id": "project-simple",
     "title": "Sustainability Issues Metaverse for building Participatory Learning Environments (SIMPLE)",
-    "description": "The general objective of SIMPLE is to raise awareness of young audiences on the challenges of finding sustainable solutions to environmental problems by developing, testing, and delivering a “sustainability metaverse”, i.e., an infrastructure and a set of pedagogical methods based on immersive virtual reality environments, serious games, and scientific simulations.",
+    "description": "Building a “sustainability metaverse” to help young people understand environmental problems and look for sustainable solutions. The project develops, tests and delivers an infrastructure and teaching methods based on immersive virtual reality, serious games and scientific simulations.",
     "funding": "EU (European Union, Global Gateway)",
     "year": [2023, 2027],
     "status": "Current",
@@ -36,7 +36,7 @@
   {
     "id": "project-star-farm",
     "title": "Smart Agro-ecological Transformation of Farming Systems towards Resilience and Sustainability in Middle and Coastal Zones of the Viet Nam Mekong Delta (STAR-FARM)",
-    "description": "The overall objective of the STAR-FARM project is to facilitate smart agro-ecological transformation of agri-food farming systems of Viet Nam’s Mekong Delta (VMD) and strengthen resilience to climate change, environmental degradation, and other external shocks.",
+    "description": "Supporting a smart, agro-ecological transformation of the agri-food farming systems of Viet Nam’s Mekong Delta. The goal is farming that withstands climate change, environmental degradation and other external shocks.",
     "funding": "EU (European Union, Global Gateway)",
     "year": [2025, 2026],
     "status": "Completed",
@@ -49,7 +49,7 @@
     "id": "project-simple-eveil",
     "title": "Environnements Virtuels pour l'Éducation Immersive au développement durable en Langue française (EVEIL)",
     "lang": "fr",
-    "description": "An extension of the SIMPLE project, led by IRD and funded by the SCAC (the French Embassy's Service for Cooperation and Cultural Action) and the Institut français. It brings the same immersive approach to French language learning, with virtual reality tools.",
+    "description": "An extension of SIMPLE, led by IRD, that brings its immersive virtual reality approach to French language learning.",
     "funding": "FEFR (French Embassy and Institut français)",
     "year": [2025, 2026],
     "status": "Completed",
@@ -61,7 +61,7 @@
     "id": "project-phd",
     "title": "Couplage dynamique et passage à l'échelle de modèles socio-environnementaux complexes",
     "lang": "fr",
-    "description": "Designing a unified multi-level agent-based modeling framework in GAMA to address the methodological challenges of coupling multi-scale simulations.",
+    "description": "Designing a unified multi-level agent-based modeling framework in GAMA. It tackles the methodological challenges of coupling simulations that run at different scales, and of scaling them up.",
     "year": [2020,2025],
     "status": "Completed",
     "ogLabel": "Ph.D.",
@@ -70,7 +70,7 @@
   {
     "id": "project-comokit",
     "title": "COvid19 MOdeling KIT (COMOKIT)",
-    "description": "Building a modeling kit written in GAMA for analyzing and comparing interventions against the COVID-19 epidemic at the scale of a city.",
+    "description": "Building a modeling kit in GAMA to compare interventions against the COVID-19 epidemic at the scale of a city.",
     "funding": "ANRS (French agency for emerging infectious diseases)",
     "year": [2020,2023],
     "status": "Completed",
@@ -81,7 +81,7 @@
   {
     "id": "project-escape",
     "title": "Exploring by Simulation Cities Awareness on Population Evacuation (ESCAPE)",
-    "description": "ESCAPE is a research project developing agent-based simulation tools to help decision-makers design and evaluate mass evacuation strategies in urban areas facing natural or technological disasters.",
+    "description": "Developing agent-based simulation tools for mass evacuations in cities facing natural or technological disasters. Decision-makers use them to design evacuation strategies and evaluate them before a crisis.",
     "funding": "ANR (French National Research Agency)",
     "year": [2019,2020],
     "status": "Completed",
@@ -93,7 +93,7 @@
   {
     "id": "project-covprehension",
     "title": "CoVprehension",
-    "description": "A spontaneous collective of French researchers trying to explain the COVID-19 epidemic, as it unfolded, simply yet with scientific tools.",
+    "description": "A spontaneous collective of French researchers who set out to explain the COVID-19 epidemic as it unfolded, in plain words backed by scientific tools.",
     "funding": "",
     "year": [2020,2020],
     "status": "Completed",
@@ -104,7 +104,7 @@
   {
     "id": "project-hka",
     "title": "HoanKiemAir",
-    "description": "Simulating traffic and air pollution in Hanoi's Hoan Kiem district using an agent-based model on the GAMA platform, helping authorities and the public evaluate the impact of pedestrianization on air quality.",
+    "description": "Simulating traffic and air pollution in Hanoi's Hoan Kiem district with an agent-based model in GAMA, so authorities and the public could see how pedestrian zones affect air quality.",
     "funding": "French Embassy in Vietnam (in collaboration with the Hoan Kiem district People’s Committee)",
     "year": [2019,2020],
     "status": "Completed",
