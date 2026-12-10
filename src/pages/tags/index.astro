@@ -49,7 +49,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort();
             </p>
             <div class="tags-container">
                 {tags.map((tag) => (
-                    <a href={url(`/tags/${tag}`)} class="tag-card">
+                    <a href={url(`/tags/${encodeURIComponent(tag)}`)} class="tag-card">
                         #{tag}
                     </a>
                 ))}

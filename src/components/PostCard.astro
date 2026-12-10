@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
-import ExternalMark from './ExternalMark.astro';
 import FormattedDate from './FormattedDate.astro';
 import { url } from '../utils/paths';
 import { postLink } from '../utils/posts';
@@ -23,7 +22,7 @@ const titleLang = partLang(lang);
         <h2 class="blog-title">
             <a href={link.href} target={link.target} rel={link.rel}>
                 <span lang={titleLang}>{title}</span>
-                {link.external && <ExternalMark />}
+                {link.external && <span class="sr-only"> (external, opens in a new tab)</span>}
             </a>
         </h2>
 
@@ -39,9 +38,9 @@ const titleLang = partLang(lang);
             {tags && tags.length > 0 && (
                 <>
                     <span class="meta-divider" aria-hidden="true">&bull;</span>
-                    <span class="blog-tags" style="display: inline-flex; flex-wrap: wrap; gap: 0.25rem;">
+                    <span class="blog-tags">
                         {tags.map((tag) => (
-                            <a href={url(`/tags/${tag}`)} style="text-decoration: none; color: var(--color-accent); font-weight: 600;">#{tag}</a>
+                            <a href={url(`/tags/${encodeURIComponent(tag)}`)}>#{tag}</a>
                         ))}
                     </span>
                 </>
@@ -76,20 +75,22 @@ const titleLang = partLang(lang);
 
         <div class="blog-actions">
             {link.external ? (
-                <a href={link.href} target={link.target} rel={link.rel} class="read-more">Read on {publisher}<span aria-hidden="true"> &nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+                <a href={link.href} target={link.target} rel={link.rel} class="read-more">Read on {publisher}<span class="sr-only"> (opens in a new tab)</span></a>
             ) : (
-                <a href={link.href} class="read-more">Read Article &rarr;</a>
+                <a href={link.href} class="read-more">Read Article<span class="sr-only">: <span lang={titleLang}>{title}</span></span><span aria-hidden="true">&nbsp;&rarr;</span></a>
             )}
             {doi && <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener" class="secondary-link">DOI</a>}
             {archived && <a href={archived} target="_blank" rel="noopener" class="secondary-link">Archived copy</a>}
         </div>
     </div>
 
-    <a href={link.href} target={link.target} rel={link.rel} class="blog-thumb">
+    {/* A second way in for the mouse and touch; the title link already names the post,
+        so the thumbnail is hidden from keyboard and screen readers. */}
+    <a href={link.href} target={link.target} rel={link.rel} class="blog-thumb" tabindex="-1" aria-hidden="true">
         {heroImage ? (
-            <Image width={560} height={315} src={heroImage} alt={title} />
+            <Image width={560} height={315} src={heroImage} alt="" />
         ) : (
-            <img src={url(`/blog/${post.id}.webp`)} alt={title} width="1200" height="630" loading="lazy" decoding="async" />
+            <img src={url(`/blog/${post.id}.webp`)} alt="" width="1200" height="630" loading="lazy" decoding="async" />
         )}
     </a>
 </article>
@@ -123,7 +124,7 @@ const titleLang = partLang(lang);
         object-fit: cover;
         transition: transform 0.4s ease, filter 0.3s ease;
     }
-    .blog-post-card:hover .blog-thumb img {
+    .blog-thumb:hover img {
         transform: scale(1.03);
         filter: brightness(1.05);
     }
@@ -133,17 +134,36 @@ const titleLang = partLang(lang);
         order: 1;
         padding-right: 1rem;
     }
+    /* Keeps the global h2 orange line, under the title's last line only, from the
+       left edge to the last word, so it never runs past the text of a wrapped title. */
     .blog-title {
-        margin: -0.2rem 0 0.75rem 0;
+        display: block;
+        margin: -0.2rem 0 1rem 0;
+        padding-bottom: 0;
+        border-bottom: 0;
         font-family: var(--font-serif);
         font-size: var(--text-title-lg);
         line-height: 1.25;
         letter-spacing: -0.01em;
     }
     .blog-title a {
+        position: relative;
         color: var(--color-text-main);
         text-decoration: none;
         transition: color 0.2s;
+    }
+    /* An absolute child of an inline split over lines is placed in the box from the
+       first line's start to the last line's end (CSS 2 §10.1), so left/right 0 spans
+       the last line, from the left edge to the last word. */
+    .blog-title a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -0.3em;
+        height: 2px;
+        background: var(--color-accent);
+        pointer-events: none;
     }
     .blog-title a:hover {
         color: var(--color-accent);
@@ -162,6 +182,18 @@ const titleLang = partLang(lang);
     }
     .blog-authors {
         margin-top: -0.5rem;
+    }
+    .blog-tags {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    .blog-tags a {
+        font-weight: 600;
+    }
+    .blog-tags a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
     }
     .meta-divider {
         color: var(--color-table-border);
