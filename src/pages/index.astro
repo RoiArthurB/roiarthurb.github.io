@@ -102,6 +102,15 @@ const profiles = [
 			.note-title:hover {
 				color: var(--color-accent) !important;
 			}
+			/* Section titles that lead to their page: ink like other titles, orange on hover. */
+			.section-link {
+				color: inherit;
+				text-decoration: none;
+			}
+			.section-link:hover {
+				color: var(--color-accent);
+				text-decoration: none;
+			}
 			/* "All publications →", "All notebook posts →": at least 24px tall. */
 			.more-link {
 				display: inline-block;
@@ -109,7 +118,23 @@ const profiles = [
 				font-weight: 600;
 			}
 			@media (max-width: 768px) {
-				.hero { height: 90vh; flex-direction: column-reverse; text-align: center; padding: 2rem 0; gap: 2rem; }
+				/* The intro fills the first screen: header (4.5rem), main's top padding (3rem)
+				   and the rule's top margin (2rem) are taken off, so the rule sits just above
+				   the bottom edge. A minimum, not a height: on a short screen the intro grows
+				   instead of running into the rule. */
+				.hero {
+					flex-direction: column-reverse; justify-content: center; text-align: center; padding: 2rem 0; gap: 2rem;
+					min-height: calc(100vh - 10rem);
+					min-height: calc(100svh - 10rem);
+				}
+				/* The portrait takes the height the text leaves (about 37rem on a 390px-wide
+				   phone), up to 280px. On narrower or shorter screens, where the text alone
+				   needs more than a screen, it stays at 112px and the intro simply grows. */
+				.hero-image img {
+					width: clamp(112px, calc(100svh - 37rem), min(280px, 70vw));
+					height: auto;
+					aspect-ratio: 1;
+				}
                 .hero-buttons, .hero-profiles { justify-content: center; }
 			}
 			/* Phones: a smaller portrait and name, so the buttons reach the first screen. */
@@ -121,9 +146,6 @@ const profiles = [
 				.hero-lede { margin-bottom: 1.5rem; }
 				/* Equal halves side by side, or full width each once they wrap. */
 				.hero-buttons .btn { flex: 1 1 10rem; min-width: 0; padding-inline: 0.75rem; }
-			}
-			@media (max-width: 360px) {
-				.hero-image img { width: 112px; height: 112px; }
 			}
 		</style>
 	</head>
@@ -159,7 +181,7 @@ const profiles = [
 
 			<div class="grid-2" style="gap: 4rem; margin-top: 0;">
                 <section>
-                    <h2 style="margin-top: 0;"><a href="/publications" style="text-decoration: none; color: inherit;" aria-current="Publications">Latest Publications</a></h2>
+                    <h2 style="margin-top: 0;"><a href={url('/publications')} class="section-link">Latest Publications</a></h2>
                     {publications.length > 0 ? (
                         <ol class="pub-list pub-list--compact">
                             {publications.map((pub) => <PublicationEntry entry={pub} compact />)}
@@ -171,7 +193,7 @@ const profiles = [
                 </section>
 
                 <section>
-                    <h2 style="margin-top: 0;"><a href="/blog" style="text-decoration: none; color: inherit;" aria-current="Blog">The Notebook</a></h2>
+                    <h2 style="margin-top: 0;"><a href={url('/blog')} class="section-link">The Notebook</a></h2>
                     <ul style="list-style: none; padding: 0;">
                         {posts.map((post) => (
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
