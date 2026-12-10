@@ -24,6 +24,9 @@ const splitFunding = (funding: string) => {
 // acronym (the Ph.D. thesis) takes its English short label instead, so the
 // heading is English and only the grey line carries the other language.
 // Other titles stay whole.
+/** Page anchor for a project: its data id without the "project-" prefix (/projects/#escape). */
+const anchor = (id: string) => id.replace(/^project-/, '');
+
 const cardTitle = (project: { title: string; lang?: string; ogLabel?: string }) => {
   const m = project.title.match(/^(.*\S)\s*\(([^()]+)\)$/);
   if (m) return { name: m[2], nameLang: project.lang, fullName: m[1] };
@@ -145,7 +148,14 @@ const groupedProjects = statusOrder.map(status => ({
 				padding: 1.75rem;
 				flex: 1;
 			}
+			/* The year comes after the title in the source, so heading navigation reads
+			   it with the project, and is shown above the title. */
+			.project-header {
+				display: flex;
+				flex-direction: column;
+			}
 			.project-year {
+				order: -1;
 				font-size: var(--text-label);
 				color: var(--color-accent);
 				font-weight: 700;
@@ -222,7 +232,7 @@ const groupedProjects = statusOrder.map(status => ({
         <h2 class="project-group-title">{group.status}</h2>
         <div class="projects-grid">
             {group.projects.map((project, projectIndex) => (
-                <article class="project-card">
+                <article class="project-card" aria-labelledby={`${anchor(project.id)}-title`}>
                     <div class:list={['project-image', { 'is-logo': project.ogLabel === '' }]}>
                         <img
                             src={url(`/projects/${project.id}.webp`)}
@@ -236,14 +246,14 @@ const groupedProjects = statusOrder.map(status => ({
 
                     <div class="project-content-wrapper">
                         <div class="project-header">
-                            <span class="project-year">{formatYear(project.year)}</span>
                             {(() => {
                                 const { name, nameLang, fullName } = cardTitle(project);
                                 return <>
-                                    <h3 lang={nameLang}>{langParts(name, project.nameLang).map(p => typeof p === 'string' ? p : <span lang={p.lang}>{p.text}</span>)}</h3>
+                                    <h3 id={`${anchor(project.id)}-title`} lang={nameLang}>{langParts(name, project.nameLang).map(p => typeof p === 'string' ? p : <span lang={p.lang}>{p.text}</span>)}</h3>
                                     {fullName && <p class="project-fullname" lang={project.lang}>{langParts(fullName, project.nameLang).map(p => typeof p === 'string' ? p : <span lang={p.lang}>{p.text}</span>)}</p>}
                                 </>;
                             })()}
+                            <span class="project-year">{formatYear(project.year)}</span>
                         </div>
 
                         {project.funding && (() => {
