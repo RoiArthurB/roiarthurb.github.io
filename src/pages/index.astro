@@ -159,7 +159,7 @@ const profiles = [
 
 			<div class="grid-2" style="gap: 4rem; margin-top: 0;">
                 <section>
-                    <h2 style="margin-top: 0;">Latest Publications</h2>
+                    <h2 style="margin-top: 0;"><a href="/publications" style="text-decoration: none; color: inherit;" aria-current="Publications">Latest Publications</a></h2>
                     {publications.length > 0 ? (
                         <ol class="pub-list pub-list--compact">
                             {publications.map((pub) => <PublicationEntry entry={pub} compact />)}
@@ -171,7 +171,7 @@ const profiles = [
                 </section>
 
                 <section>
-                    <h2 style="margin-top: 0;">The Notebook</h2>
+                    <h2 style="margin-top: 0;"><a href="/blog" style="text-decoration: none; color: inherit;" aria-current="Blog">The Notebook</a></h2>
                     <ul style="list-style: none; padding: 0;">
                         {posts.map((post) => (
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
