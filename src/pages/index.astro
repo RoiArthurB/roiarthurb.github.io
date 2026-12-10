@@ -2,7 +2,8 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, CV_URL, SOCIAL_LINKS } from '../consts';
+import LinkIcon from '../components/LinkIcon.astro';
 import { Image } from 'astro:assets';
 import bibFileRaw from '../data/publications.bib?raw';
 import { parsePublications } from '../utils/bibtex';
@@ -11,9 +12,18 @@ import { url } from '../utils/paths';
 import { getPublishedPosts, postLink } from '../utils/posts';
 import { partLang } from '../utils/lang';
 
-const posts = (await getPublishedPosts()).slice(0, 3);
+const posts = (await getPublishedPosts()).slice(0, 4);
 
 const publications = parsePublications(bibFileRaw).slice(0, 3);
+
+// Where a peer checks the record: the CV and the scholarly profiles, named in full.
+const profileNames: Record<string, string> = {  github: 'GitHub', orcid: 'ORCID', scholar: 'Google Scholar' };
+const profiles = [
+	// ...(CV_URL ? [{ href: url(CV_URL), label: 'CV', note: ' (PDF, opens in a new tab)', icon: 'pdf' as const }] : []),
+	...['github', 'orcid', 'scholar'].flatMap((icon) => SOCIAL_LINKS.filter((l) => l.icon === icon).map((l) => ({
+		href: l.href, label: profileNames[icon], note: ' (external, opens in a new tab)', icon: icon as 'orcid' | 'scholar' | 'github',
+	}))),
+];
 ---
 
 <!doctype html>
@@ -25,8 +35,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 				display: flex;
 				align-items: center;
 				gap: 4rem;
-				padding: 4rem 0;
-				margin-bottom: 2rem;
+				padding: 2.5rem 0;
 			}
 			.hero-content { flex: 3; }
 			.hero-image { 
@@ -44,15 +53,78 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 			}
             
 
+			.hero-role {
+				margin: 0 0 1.5rem;
+				font-size: var(--text-ui);
+				text-transform: uppercase;
+				letter-spacing: 0.05em;
+				color: var(--color-text-muted);
+			}
+			.hero-lede {
+				font-size: var(--text-body);
+				line-height: 1.7;
+				margin-bottom: 2rem;
+			}
 			.hero-buttons {
 				display: flex;
 				gap: 1rem;
 				flex-wrap: wrap;
 			}
+			/* Same width, so the two read as a pair, side by side or stacked. */
+			.hero-buttons .btn {
+				min-width: 11.5rem;
+				text-align: center;
+			}
+			/* CV and profiles: the publications page's link look (regular orange text, icon in front). */
+			.hero-profiles {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.25rem 1.25rem;
+				margin: 1.25rem 0 0;
+				padding: 0;
+				list-style: none;
+				font-size: var(--text-ui);
+			}
+			.hero-profiles a {
+				display: inline-block;
+				padding-block: 0.15rem;
+			}
+			.hero-profiles :global(.link-icon) {
+				margin-right: 0.35em;
+				vertical-align: -0.15em;
+			}
+			.home-rule {
+				margin: 2rem 0;
+				border: 0;
+				border-top: 1px solid var(--color-border);
+			}
+			/* Notebook titles turn orange on hover, like other links, instead of dimming. */
+			.note-title:hover {
+				color: var(--color-accent) !important;
+			}
+			/* "All publications →", "All notebook posts →": at least 24px tall. */
+			.more-link {
+				display: inline-block;
+				padding-block: 0.25rem;
+				font-weight: 600;
+			}
 			@media (max-width: 768px) {
 				.hero { flex-direction: column-reverse; text-align: center; padding: 2rem 0; gap: 2rem; }
                 .hero-image img { width: 200px; height: 200px; }
-                .hero-buttons { justify-content: center; }
+                .hero-buttons, .hero-profiles { justify-content: center; }
+			}
+			/* Phones: a smaller portrait and name, so the buttons reach the first screen. */
+			@media (max-width: 480px) {
+				.hero { padding-top: 0.5rem; gap: 1.25rem; }
+				.hero-image img { width: 128px; height: 128px; border-width: 4px; }
+				.hero h1 { font-size: clamp(1.75rem, 9.5vw, var(--text-display-sm)) !important; }
+				.hero-role { margin-bottom: 1rem; }
+				.hero-lede { margin-bottom: 1.5rem; }
+				/* Equal halves side by side, or full width each once they wrap. */
+				.hero-buttons .btn { flex: 1 1 10rem; min-width: 0; padding-inline: 0.75rem; }
+			}
+			@media (max-width: 360px) {
+				.hero-image img { width: 112px; height: 112px; }
 			}
 		</style>
 	</head>
@@ -62,24 +134,29 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
 			<section class="hero">
 				<div class="hero-content">
 					<h1 style="margin-bottom: 0.5rem; font-size: var(--text-hero);">{SITE_TITLE}</h1>
-					<h2 style="font-weight: 400; color: var(--color-text-muted); margin-bottom: 1.5rem; font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 0.05em; font-size: var(--text-ui); border-bottom: none; padding-bottom: 0; display: block; margin-top: 0;">
-						Computer Science Ph.D.<br/>
-						IT Geek
-					</h2>
-					<p style="font-size: var(--text-body); line-height: 1.7; margin-bottom: 2rem;">
+					<p class="hero-role">
+						Research &amp; software engineer<br/>
+						ACROSS Lab (IRD), Hanoi
+					</p>
+					<p class="hero-lede">
 						I work on <strong>Agent-based modeling</strong> and <strong>simulation</strong> to understand complex systems.<br/>My current work bridges scientific simulation and immersive technologies.
 					</p>
 					<div class="hero-buttons">
 						<a href={url('/publications')} class="btn">View Publications</a>
-						<a href={url('/projects')} class="btn btn-outline">Current Projects</a>
+						<a href={url('/blog')} class="btn btn-outline">Read the Notebook</a>
 					</div>
+					<ul class="hero-profiles">
+						{profiles.map((p) => (
+							<li><a href={p.href} target="_blank" rel="noopener noreferrer"><LinkIcon name={p.icon} />{p.label}<span class="sr-only">{p.note}</span></a></li>
+						))}
+					</ul>
 				</div>
 				<div class="hero-image">
 					<Image src={url('/brugiere.webp')} width={280} height={280} alt={`Portrait of ${SITE_TITLE}`} loading="eager" fetchpriority="high" decoding="async" />
 				</div>
 			</section>
 
-			<hr style="margin: 3rem 0; border-top: 1px solid var(--color-border);" />
+			<hr class="home-rule" />
 
 			<div class="grid-2" style="gap: 4rem; margin-top: 0;">
                 <section>
@@ -90,7 +167,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
                         </ol>
                     ) : <p>No publications found.</p>}
                     <div style="margin-top: 1.5rem;">
-                        <a href={url('/publications')} style="font-weight: 600;">View Full List &rarr;</a>
+                        <a href={url('/publications')} class="more-link">All publications<span aria-hidden="true"> &rarr;</span></a>
                     </div>
                 </section>
 
@@ -99,7 +176,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
                     <ul style="list-style: none; padding: 0;">
                         {posts.map((post) => (
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
-                                <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} style="display: block; font-family: var(--font-serif); font-size: var(--text-body); font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">
+                                <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} class="note-title" style="display: block; font-family: var(--font-serif); font-size: var(--text-body); font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">
                                     <span lang={partLang(post.data.lang)}>{post.data.title}</span>
                                     {post.data.url && <><span style="color: var(--color-accent);" aria-hidden="true"> &nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
                                 </a>
@@ -114,7 +191,7 @@ const publications = parsePublications(bibFileRaw).slice(0, 3);
                             </li>
                         ))}
                     </ul>
-                    <a href={url('/blog')} style="font-weight: 600;">View Blog &rarr;</a>
+                    <a href={url('/blog')} class="more-link">All notebook posts<span aria-hidden="true"> &rarr;</span></a>
                 </section>
             </div>
 		</main>
