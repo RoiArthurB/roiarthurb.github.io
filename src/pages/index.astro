@@ -109,14 +109,13 @@ const profiles = [
 				font-weight: 600;
 			}
 			@media (max-width: 768px) {
-				.hero { flex-direction: column-reverse; text-align: center; padding: 2rem 0; gap: 2rem; }
-                .hero-image img { width: 200px; height: 200px; }
+				.hero { height: 90vh; flex-direction: column-reverse; text-align: center; padding: 2rem 0; gap: 2rem; }
                 .hero-buttons, .hero-profiles { justify-content: center; }
 			}
 			/* Phones: a smaller portrait and name, so the buttons reach the first screen. */
 			@media (max-width: 480px) {
 				.hero { padding-top: 0.5rem; gap: 1.25rem; }
-				.hero-image img { width: 128px; height: 128px; border-width: 4px; }
+				.hero-image img { border-width: 4px; }
 				.hero h1 { font-size: clamp(1.75rem, 9.5vw, var(--text-display-sm)) !important; }
 				.hero-role { margin-bottom: 1rem; }
 				.hero-lede { margin-bottom: 1.5rem; }
