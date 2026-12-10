@@ -106,7 +106,10 @@ const groupedProjects = statusOrder.map(status => ({
 			}
 			.projects-grid {
 				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+				/* Two columns at most (the owner's grid), starting at about 624px wide: a
+				   column is at least 280px and at least half the row. min() keeps a card
+				   inside a column narrower than 280px (320px phones). */
+				grid-template-columns: repeat(auto-fill, minmax(min(100%, max(280px, calc((100% - 2.5rem) / 2))), 1fr));
 				gap: 2.5rem;
 				margin-bottom: 4rem;
 			}
