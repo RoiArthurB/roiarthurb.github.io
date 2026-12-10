@@ -9,9 +9,11 @@ import { languageName, partLang } from '../utils/lang';
 
 interface Props {
 	post: CollectionEntry<'blog'>;
+	/** The first card of the first page: its thumbnail is above the fold on phones. */
+	eager?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, eager = false } = Astro.props;
 const { title, description, pubDate, heroImage, authors, tags, publisher, lang, doi, archived } = post.data;
 const link = postLink(post);
 const titleLang = partLang(lang);
@@ -88,9 +90,9 @@ const titleLang = partLang(lang);
         so the thumbnail is hidden from keyboard and screen readers. */}
     <a href={link.href} target={link.target} rel={link.rel} class="blog-thumb" tabindex="-1" aria-hidden="true">
         {heroImage ? (
-            <Image width={560} height={315} src={heroImage} alt="" />
+            <Image width={560} height={315} src={heroImage} alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
         ) : (
-            <img src={url(`/blog/${post.id}.webp`)} alt="" width="1200" height="630" loading="lazy" decoding="async" />
+            <img src={url(`/blog/${post.id}.webp`)} alt="" width="1200" height="630" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
         )}
     </a>
 </article>
@@ -270,5 +272,23 @@ const titleLang = partLang(lang);
         .blog-title {
             font-size: var(--text-title);
         }
+        /* No "•" on phones, where any of them could be left hanging at the end of a
+           line; the pills and the tags' own row keep the parts apart. Tags go last. */
+        .meta-divider { display: none; }
+        .blog-meta { column-gap: 0.75rem; }
+        .blog-tags {
+            order: 1;
+            flex-basis: 100%;
+            gap: 0.25rem 0.85rem;
+        }
+        /* Bigger touch targets for the small links. */
+        .blog-tags a,
+        .secondary-link {
+            padding-block: 0.3rem;
+        }
+    }
+    /* On phones a shorter thumbnail (as on Projects) brings the title up. */
+    @media (max-width: 480px) {
+        .blog-thumb { aspect-ratio: 21 / 9; }
     }
 </style>

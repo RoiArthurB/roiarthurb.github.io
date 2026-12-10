@@ -158,8 +158,8 @@ const pageSpan = (() => {
 
             <div class="blog-list">
                 {
-                    posts.map((post) => (
-                        <PostCard post={post} />
+                    posts.map((post, i) => (
+                        <PostCard post={post} eager={currentPage === 1 && i === 0} />
                     ))
                 }
 

@@ -397,6 +397,9 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 	@media (max-width: 720px) {
 		.internal-links { display: none; }
         #menu-toggle { display: flex; }
+	}
+	/* Under 360px the name needs the room: search stays in the menu. */
+	@media (max-width: 359px) {
         #search-toggle-desktop { display: none !important; }
 	}
 
