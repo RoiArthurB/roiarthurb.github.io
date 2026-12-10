@@ -256,8 +256,8 @@ a {
 	background: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
+/* Links underline on hover; they never dim (DESIGN.md: links stay orange). */
 a:hover {
-	opacity: 0.8;
 	text-decoration: underline;
 }
 
@@ -276,10 +276,24 @@ a:hover {
 	display: inline-block;
 	background-color: var(--color-accent);
 	color: var(--color-bg);
+	font-size: var(--text-ui);
 	font-weight: 600;
 	padding: 0.5rem 1rem;
+	/* Both kinds carry a 1px border, so a filled and an outline button are the same height. */
+	border: 1px solid var(--color-accent);
 	border-radius: 4px;
 	text-decoration: none !important;
+	transition: background-color 0.2s ease;
+}
+/* Hover: the filled button moves a step towards the text colour (lighter in dark,
+   darker in light); the outline one takes the orange tint. */
+.btn:hover {
+	background-color: color-mix(in srgb, var(--color-accent) 85%, var(--color-text-main));
+}
+.btn-outline:hover {
+	background-color: var(--color-accent-light);
+	/* orange text on the orange tint: the deep orange (DESIGN.md) */
+	color: var(--color-accent-deep);
 }
 
 .btn-outline {
@@ -293,7 +307,8 @@ a:hover {
 /* Grids */
 .grid-2 {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	/* min() keeps a column inside a 320px phone's 288px content box. */
+	grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 	gap: 2rem;
 	margin-top: 2rem;
 }
