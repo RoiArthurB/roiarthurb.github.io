@@ -63,6 +63,28 @@ const pageSpan = (() => {
                 flex-direction: column;
                 gap: 3rem;
             }
+            /* Previous and Next are outline buttons either side of the status; a missing
+               direction leaves its column empty, so the status stays centred. */
+            .pager {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                gap: 1rem;
+                margin-top: 3rem;
+            }
+            .pager a { white-space: nowrap; }
+            .pager__prev { justify-self: end; }
+            .pager__next { justify-self: start; }
+            /* A 320px phone: tighter, so the three parts still share one row. */
+            @media (max-width: 359px) {
+                .pager { gap: 0.5rem; }
+                .pager a { padding-inline: 0.75rem; }
+            }
+            .pager__status {
+                font-size: var(--text-ui);
+                color: var(--color-text-muted);
+                white-space: nowrap;
+            }
             /* Same look as the Publications index: small muted text, orange links. */
             .notebook-index {
                 display: flex;
@@ -109,11 +131,6 @@ const pageSpan = (() => {
             @media (hover: none) {
                 .notebook-index__key { display: none; }
             }
-            .notebook-index button:focus-visible {
-                outline: 2px solid var(--color-accent);
-                outline-offset: 3px;
-                border-radius: 2px;
-            }
         </style>
 	</head>
 	<body>
@@ -154,23 +171,15 @@ const pageSpan = (() => {
             </div>
 
             {totalPages > 1 && (
-                <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 3rem;">
+                <nav class="pager" aria-label="Notebook pages">
                     {prevPage ? (
-                        <a href={url(prevPage === 1 ? '/blog' : `/blog/${prevPage}`)} style="padding: 0.5rem 1rem; border: 1px solid var(--color-border); border-radius: 8px; text-decoration: none; color: var(--color-text-main); font-weight: 500;">&larr; Previous</a>
-                    ) : (
-                        <span style="padding: 0.5rem 1rem; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text-muted); opacity: 0.5; cursor: not-allowed; font-weight: 500;">&larr; Previous</span>
-                    )}
-
-                    <span style="display: flex; align-items: center; font-weight: 600; color: var(--color-text-muted);">
-                        Page {currentPage} of {totalPages}
-                    </span>
-
+                        <a class="btn btn-outline pager__prev" href={url(prevPage === 1 ? '/blog' : `/blog/${prevPage}`)} rel="prev"><span aria-hidden="true">&larr; </span>Previous<span class="sr-only"> page</span></a>
+                    ) : <span />}
+                    <span class="pager__status">Page {currentPage} of {totalPages}</span>
                     {nextPage ? (
-                        <a href={url(`/blog/${nextPage}`)} style="padding: 0.5rem 1rem; border: 1px solid var(--color-border); border-radius: 8px; text-decoration: none; color: var(--color-text-main); font-weight: 500;">Next &rarr;</a>
-                    ) : (
-                        <span style="padding: 0.5rem 1rem; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text-muted); opacity: 0.5; cursor: not-allowed; font-weight: 500;">Next &rarr;</span>
-                    )}
-                </div>
+                        <a class="btn btn-outline pager__next" href={url(`/blog/${nextPage}`)} rel="next">Next<span class="sr-only"> page</span><span aria-hidden="true"> &rarr;</span></a>
+                    ) : <span />}
+                </nav>
             )}
 
             {totalPosts > 0 && (
