@@ -7,7 +7,7 @@ export const SITE_DESCRIPTION = 'Computer Researcher / IT Geek';
 export const CV_URL = '/resume.pdf';
 
 // Width of the smaller project card images generated next to the 1200px social images.
-export const PROJECT_THUMB_WIDTH = 640;
+export const PROJECT_THUMB_WIDTH = 960;
 
 // Default author (authors.json id) for posts that don't list `authors`.
 export const SITE_AUTHOR_ID = 'arthur-brugiere';

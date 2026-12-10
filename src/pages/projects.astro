@@ -87,8 +87,8 @@ const groupedProjects = statusOrder.map(status => ({
 			}
 			.projects-hero {
 				text-align: center;
-				margin-bottom: 2.5rem;
-				padding: 2rem 0;
+				margin-bottom: 1.5rem;
+				padding: 2rem 0 1rem;
 			}
 			/* On phones the first card shows sooner. */
 			@media (max-width: 768px) {
@@ -223,6 +223,10 @@ const groupedProjects = statusOrder.map(status => ({
 			@media (max-width: 768px) {
 				.projects-grid { gap: 2rem; }
 				.project-content-wrapper { padding: 1.5rem; }
+			}
+			/* On phones a shorter thumbnail (the name stays centred) brings the text up. */
+			@media (max-width: 480px) {
+				.project-image { aspect-ratio: 21 / 9; }
 			}
 		</style>
 	</head>
