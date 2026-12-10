@@ -22,8 +22,8 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
                 <HeaderLink href={url('/blog')}>Blog</HeaderLink>
 				<div class="dropdown-content">
 					<!-- <HeaderLink href={url('/blog')}>News</HeaderLink> -->
-					<!-- <HeaderLink href={url('/tags')}>Tags</HeaderLink> -->
 					<HeaderLink href={url('/archive')}>Archive</HeaderLink>
+					<HeaderLink href={url('/tags')}>Tags</HeaderLink>
 				</div>
 			</div>
 			{cvHref && <HeaderLink href={cvHref} target="_blank">CV<span class="sr-only"> (PDF, opens in a new tab)</span></HeaderLink>}
@@ -59,6 +59,7 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
         <a href={url('/blog')} class="mobile-menu-section" aria-current={current(url('/blog'))}>Blog</a>
         <div class="mobile-submenu">
             <a href={url('/archive')} aria-current={current(url('/archive'))}>Archive</a>
+            <a href={url('/tags')} aria-current={current(url('/tags'))}>Tags</a>
         </div>
         {cvHref && <a href={cvHref} target="_blank">CV<span class="sr-only"> (PDF, opens in a new tab)</span></a>}
     </div>
