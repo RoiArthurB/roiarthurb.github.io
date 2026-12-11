@@ -284,9 +284,10 @@ const titleLang = partLang(lang);
         .blog-title {
             font-size: var(--text-title);
         }
-        /* Bigger touch targets for the small links. */
+        /* Bigger touch targets for the small links and the co-author names. */
         .blog-tags a,
-        .secondary-link {
+        .secondary-link,
+        .blog-authors :global(.author-link) {
             padding-block: 0.3rem;
         }
     }
