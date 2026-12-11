@@ -256,7 +256,8 @@ const isHome = current(url('/')) === 'page';
         box-shadow: var(--shadow-lg);
         z-index: 1;
         border-radius: 8px;
-        overflow: hidden;
+        /* No overflow: hidden, which cut the items' focus rings to a line. The first
+           and last items round their own hover background instead. */
         border: 1px solid var(--color-header-border);
         top: 100%;
         left: 50%;
@@ -271,6 +272,12 @@ const isHome = current(url('/')) === 'page';
     }
     .dropdown-content :global(a:hover) {
         background-color: var(--color-bg-offset);
+    }
+    .dropdown-content :global(a:first-child) {
+        border-radius: 7px 7px 0 0;
+    }
+    .dropdown-content :global(a:last-child) {
+        border-radius: 0 0 7px 7px;
     }
     .dropdown:hover .dropdown-content,
     .dropdown:focus-within .dropdown-content {
