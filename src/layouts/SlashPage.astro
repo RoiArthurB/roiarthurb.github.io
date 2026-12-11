@@ -69,18 +69,20 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 				color: var(--color-accent);
 			}
 			/* Links in running text are underlined, as in posts: in dark mode orange vs ink
-			   is only 1.3:1, so colour alone does not mark them (WCAG 1.4.1). */
-			.slash-prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(.slash-back, :has(img))) {
+			   is only 1.3:1, so colour alone does not mark them (WCAG 1.4.1).
+			   Not the /slashes index cards: each whole card is the link. */
+			.slash-prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(.slash-back, :has(img), .slash-index a)) {
 				text-decoration-line: underline;
 				text-decoration-thickness: 1px;
 				text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 				text-underline-offset: 0.2em;
 			}
-			.slash-prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(.slash-back, :has(img)):is(:hover, :focus-visible)) {
+			.slash-prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(.slash-back, :has(img), .slash-index a):is(:hover, :focus-visible)) {
 				text-decoration-thickness: 2px;
 				text-decoration-color: currentColor;
 			}
-			.slash-prose :global(ul),
+			/* Lists in the prose; the /slashes index list keeps its own spacing. */
+			.slash-prose :global(ul:not(.slash-index)),
 			.slash-prose :global(ol) {
 				margin: 0 0 1.5rem;
 				padding-left: 1.4rem;
