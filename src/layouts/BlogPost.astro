@@ -121,6 +121,13 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				color: inherit;
 				opacity: 1;
 			}
+			/* Phones: touch has no hover, and the zero-width "#" sticks out past the screen
+			   edge when a heading's line ends near it, so the page scrolls sideways. */
+			@media (max-width: 720px) {
+				.prose :global(.heading-link::after) {
+					display: none;
+				}
+			}
 			/* A "#" heading written inside a post: Agina at post-list size, not the Epical page title. */
 			.prose > :global(h1) {
 				font-family: var(--font-serif);

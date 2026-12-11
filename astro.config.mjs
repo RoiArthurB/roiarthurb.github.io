@@ -40,6 +40,24 @@ function rehypeTargetBlank() {
 }
 
 /**
+ * Inline code that is one short token (`github-light`, `rehype-github-alerts`) gets a
+ * class so CSS can keep it on one line: otherwise the browser breaks it after a hyphen
+ * and it reads as two tokens. Long snippets with spaces keep wrapping.
+ */
+function rehypeInlineCodeTokens() {
+	/** @param {import('hast').Root} tree */
+	return (tree) => {
+		visit(tree, 'element', (node, _index, parent) => {
+			if (node.tagName !== 'code' || (parent && 'tagName' in parent && parent.tagName === 'pre')) return;
+			const text = node.children.map((child) => (child.type === 'text' ? child.value : '')).join('');
+			if (text.length === 0 || text.length > 40 || /\s/.test(text)) return;
+			const current = node.properties.className;
+			node.properties.className = [...(Array.isArray(current) ? current : []), 'code-token'];
+		});
+	};
+}
+
+/**
  * Post images live in public/, which Astro's image pipeline never sees.
  * Give each local one its real size, so the browser reserves its space before
  * it arrives, and let it load only when the reader gets near it.
@@ -172,6 +190,7 @@ export default defineConfig({
 			rehypePlugins: [
 				[rehypeGithubAlerts, { build: calloutBuild }],
 				rehypeTargetBlank,
+				rehypeInlineCodeTokens,
 				rehypeLocalImages,
 			],
 		}),

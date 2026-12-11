@@ -339,9 +339,12 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
         right: 1rem;
         width: fit-content;
         min-width: 180px;
-        background-color: var(--color-bg-mobile-menu);
-        backdrop-filter: blur(40px) saturate(150%);
-        -webkit-backdrop-filter: blur(40px) saturate(150%);
+        /* Opaque: inside the header's own backdrop-filter a blur here has nothing to blur,
+           so the 95% colour alone let the page's large titles ghost through. It is laid
+           over the page colour, which keeps the same tone. */
+        background:
+            linear-gradient(var(--color-bg-mobile-menu), var(--color-bg-mobile-menu)),
+            var(--color-bg);
         border: 1px solid var(--color-header-border);
         border-radius: 12px;
         padding: 0.5rem;
@@ -390,20 +393,12 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
         color: var(--color-accent);
         font-weight: 700;
     }
-    /* Scoped to out-specify `.mobile-menu a`, so the Blog link keeps the
-       section-header look while still being clickable. */
+    /* Blog is a link like its siblings; a rule above sets it apart as the head of its
+       group, with Archive and Tags indented under it. */
     .mobile-menu .mobile-menu-section {
-        padding: 0.5rem 0.875rem;
-        font-weight: 600;
-        font-size: var(--text-ui);
-        color: var(--color-text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
         margin-top: 0.5rem;
         border-top: 1px solid var(--color-border);
         padding-top: 0.75rem;
-        text-decoration: none;
-        border-radius: 8px;
     }
     .mobile-submenu {
         display: flex;

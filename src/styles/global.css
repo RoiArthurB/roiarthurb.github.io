@@ -186,6 +186,13 @@ main {
 :not(pre) > code {
 	overflow-wrap: anywhere;
 }
+/* A short one-word token (set by rehypeInlineCodeTokens) stays whole past phone
+   width, instead of breaking after a hyphen. Phones keep breaking anywhere. */
+@media (min-width: 481px) {
+	code.code-token {
+		white-space: nowrap;
+	}
+}
 
 h1,
 h2,
