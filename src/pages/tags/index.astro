@@ -7,12 +7,12 @@ import { url } from '../../utils/paths';
 import { getPublishedPosts } from '../../utils/posts';
 
 const posts = await getPublishedPosts();
-// Each tag with how many posts carry it, in alphabetical order.
+// Each tag with how many posts carry it: the most used first, then alphabetical.
 const counts = new Map<string, number>();
 for (const tag of posts.flatMap((post) => post.data.tags || [])) {
     counts.set(tag, (counts.get(tag) ?? 0) + 1);
 }
-const tags = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+const tags = [...counts.entries()].sort(([a, m], [b, n]) => n - m || a.localeCompare(b));
 ---
 
 <!doctype html>
@@ -59,7 +59,7 @@ const tags = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
 		<main>
 			<h1>Tags</h1>
             <p class="page-lede">
-                Browse articles by topic.
+                Browse posts by topic, the most used first.
             </p>
             {tags.length > 0 ? (
                 <ul class="tags-container">

@@ -35,8 +35,22 @@ const { posts } = Astro.props;
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`Posts tagged "${tag}" | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Posts tagged #${tag} | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
         <style>
+            /* Agina, not Epical: Epical sets everything in capitals, and a tag keeps its own case (LLM, macOS). */
+            .tag-title {
+                font-family: var(--font-serif);
+                overflow-wrap: anywhere;
+            }
+            .tag-lede a {
+                display: inline-block;
+                padding-block: 0.15rem;
+            }
+            .tag-lede a:hover {
+                text-decoration: underline;
+                text-decoration-thickness: 2px;
+                text-underline-offset: 0.2em;
+            }
             .blog-list {
                 display: flex;
                 flex-direction: column;
@@ -50,9 +64,9 @@ const { posts } = Astro.props;
 	<body data-pagefind-ignore>
 		<Header />
 		<main>
-			<h1>Posts tagged "{tag}"</h1>
-            <p class="page-lede">
-                <a href={url('/tags')}>&larr; Back to all tags</a>
+			<h1 class="tag-title">#{tag}</h1>
+            <p class="page-lede tag-lede">
+                {posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged #{tag}. <a href={url('/tags')}>All tags</a>
             </p>
 
             <div class="blog-list">
