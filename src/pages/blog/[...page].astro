@@ -38,10 +38,11 @@ const { posts, currentPage, totalPages, nextPage, prevPage, totalPosts, oldest }
 const monthYear = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 const shortMonth = (date: Date) => date.toLocaleDateString('en-US', { month: 'short' });
 
-// "Sep–Aug 2026", newest first like the list; "Dec 2025 – Feb 2026" across a year.
+// The months this page covers, read earlier to later: "Aug–Sep 2026",
+// "Dec 2025 – Feb 2026" across a year. The list itself runs newest first.
 const pageSpan = (() => {
-    const first = posts[0]?.data.pubDate;
-    const last = posts.at(-1)?.data.pubDate;
+    const first = posts.at(-1)?.data.pubDate;
+    const last = posts[0]?.data.pubDate;
     if (!first || !last) return '';
     const sameYear = first.getFullYear() === last.getFullYear();
     if (sameYear && first.getMonth() === last.getMonth()) return `${shortMonth(first)} ${first.getFullYear()}`;
@@ -109,27 +110,9 @@ const pageSpan = (() => {
                 padding: 0;
                 list-style: none;
             }
-            .notebook-index a,
-            .notebook-index button {
+            .notebook-index a {
                 display: inline-block;
                 padding-block: 0.15rem;
-            }
-            /* Opens the site search: drawn as a link, since it sits among links. */
-            .notebook-index button {
-                font: inherit;
-                color: var(--color-accent);
-                background: none;
-                border: 0;
-                padding-inline: 0;
-                cursor: pointer;
-                transition: 0.2s;
-            }
-            .notebook-index button:hover {
-                text-decoration: underline;
-            }
-            /* The "/" shortcut means nothing without a keyboard. */
-            @media (hover: none) {
-                .notebook-index__key { display: none; }
             }
         </style>
 	</head>
@@ -150,7 +133,6 @@ const pageSpan = (() => {
                     <ul>
                         <li><a href={url('/archive')}>Archive</a></li>
                         <li><a href={url('/tags')}>Tags</a></li>
-                        <li><button type="button" data-open-search aria-keyshortcuts="/">Search<span class="notebook-index__key" aria-hidden="true"> (/)</span></button></li>
                         <li><a href={url('/feed.xml')}>Atom feed</a></li>
                     </ul>
                 </nav>
@@ -185,17 +167,13 @@ const pageSpan = (() => {
             {totalPosts > 0 && (
                 <nav class="notebook-index notebook-index--end" aria-label="More of the notebook">
                     <ul>
-                        <li><a href={url('/archive')}>All posts by date</a></li>
+                        <li><a href={url('/archive')}>Archive</a></li>
+                        <li><a href={url('/tags')}>Tags</a></li>
                         <li><a href={url('/feed.xml')}>Atom feed</a></li>
                     </ul>
                 </nav>
             )}
 		</main>
 		<Footer />
-		<script>
-			document.querySelectorAll('[data-open-search]').forEach((button) => {
-				button.addEventListener('click', () => document.dispatchEvent(new CustomEvent('open-search')));
-			});
-		</script>
 	</body>
 </html>
