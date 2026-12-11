@@ -205,6 +205,11 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 		border-bottom-color: var(--color-accent);
 		color: var(--color-accent);
 	}
+	/* The easter egg stays invisible on /slashes too: never shown as current. */
+	.internal-links :global(a.secret-link.active) {
+		border-bottom-color: transparent;
+		color: transparent;
+	}
 
     .dropdown {
         position: relative;
