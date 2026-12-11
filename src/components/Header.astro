@@ -6,13 +6,15 @@ import { navCurrent } from '../utils/navState';
 
 const cvHref = CV_URL ? url(CV_URL) : null;
 const current = (href: string) => navCurrent(href, Astro.url.pathname);
+// The wordmark is the home link: underlined, like an active item, only on the home page.
+const isHome = current(url('/')) === 'page';
 ---
 
 <!-- Site furniture: kept out of the search index, or every page would match its words. -->
 <a class="skip-link" href="#content" data-pagefind-ignore="all">Skip to content</a>
 <header class="site-header" data-pagefind-ignore="all">
 	<nav aria-label="Main">
-		<div class="site-title"><a href={url('/')}>{SITE_TITLE}</a></div>
+		<div class:list={['site-title', { 'is-home': isHome }]}><a href={url('/')} aria-current={isHome ? 'page' : undefined}>{SITE_TITLE}</a></div>
         
 		<div class="internal-links">
 			<!-- No "Home" here: the wordmark is the way home. The mobile menu keeps it. -->
@@ -158,7 +160,8 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 		height: 4.5rem;
 	}
 	/* Was an <h2>; a plain element so each page's own h1 is its first heading.
-	   Keeps the look the global h2 rule used to give it (serif, orange underline). */
+	   Serif like the old h2. Its orange underline marks the home page only (the
+	   border stays, transparent, elsewhere so the header never shifts). */
 	.site-title {
 		margin: 0;
 		font-size: 1.3em;
@@ -166,9 +169,12 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		line-height: 1.2;
-		border-bottom: 2px solid var(--color-accent);
+		border-bottom: 2px solid transparent;
 		padding-bottom: 0.5rem;
 		display: inline-block;
+	}
+	.site-title.is-home {
+		border-bottom-color: var(--color-accent);
 	}
 	.site-title a {
 		text-decoration: none;
@@ -200,15 +206,15 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 	.internal-links :global(a.secret-link:focus-visible) {
 		color: var(--color-accent);
 	}
+	/* Where you are: the orange underline. The text keeps the ink colour and turns
+	   orange on hover like every other item. */
 	.internal-links :global(a.active) {
 		text-decoration: none;
 		border-bottom-color: var(--color-accent);
-		color: var(--color-accent);
 	}
 	/* The easter egg stays invisible on /slashes too: never shown as current. */
 	.internal-links :global(a.secret-link.active) {
 		border-bottom-color: transparent;
-		color: transparent;
 	}
 
     .dropdown {
