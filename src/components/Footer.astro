@@ -114,7 +114,9 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
     <div class="modal-flex">
-        <img id="modal-avatar" alt="" class="modal-avatar" />
+        {/* An <img> without a src is invalid HTML, so the avatar waits in a <template>
+            and is put in place the first time the dialog opens (scoped styles still apply). */}
+        <template id="modal-avatar-template"><img id="modal-avatar" alt="" class="modal-avatar" width="80" height="80" /></template>
         <div>
             <h2 id="modal-name"></h2>
             <span id="modal-title"></span>
@@ -151,7 +153,16 @@ const cvHref = CV_URL ? url(CV_URL) : null;
     const modal = document.getElementById('author-modal') as HTMLDialogElement | null;
     const closeBtn = document.getElementById('close-modal');
 
-    const modalAvatar = document.getElementById('modal-avatar') as HTMLImageElement | null;
+    const avatarTemplate = document.getElementById('modal-avatar-template') as HTMLTemplateElement | null;
+    // The avatar <img>, cloned out of its <template> on first use and reused after that.
+    const getModalAvatar = (): HTMLImageElement | null => {
+        const existing = document.getElementById('modal-avatar');
+        if (existing instanceof HTMLImageElement) return existing;
+        const img = avatarTemplate?.content.firstElementChild?.cloneNode(true);
+        if (!avatarTemplate || !(img instanceof HTMLImageElement)) return null;
+        avatarTemplate.before(img);
+        return img;
+    };
     const modalName = document.getElementById('modal-name');
     const modalTitle = document.getElementById('modal-title');
     const modalRole = document.getElementById('modal-role');
@@ -193,6 +204,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
                     el.hidden = !text;
                 }
 
+                const modalAvatar = getModalAvatar();
                 if (modalAvatar) {
                     const fallbackAvatar = generateFallbackAvatar(member.name);
                     modalAvatar.onerror = () => {
