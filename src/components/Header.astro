@@ -414,7 +414,8 @@ const isHome = current(url('/')) === 'page';
         background-color: var(--color-bg-offset);
         color: var(--color-accent);
     }
-    /* Where you are: orange, like the active item in the desktop nav. */
+    /* Where you are: orange and bold. The desktop nav marks it with an underline
+       instead; this menu has none, so the colour stays. */
     .mobile-menu a[aria-current] {
         color: var(--color-accent);
         font-weight: 700;
