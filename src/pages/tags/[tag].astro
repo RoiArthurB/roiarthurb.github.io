@@ -12,6 +12,14 @@ export async function getStaticPaths() {
 	const posts = await getPublishedPosts();
 	const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))];
 
+	// Tags that differ only by case or a plural/-ing ending ("network" and
+	// "networking", "LLM" and "llm") split one topic over two pages: say so at build.
+	const stem = (tag: string) => tag.toLowerCase().replace(/(ing|s)$/, '');
+	const byStem = Map.groupBy(tags, stem);
+	for (const group of byStem.values()) {
+		if (group.length > 1) console.warn(`[tags] Near-duplicate tags: ${group.join(', ')}`);
+	}
+
 	return tags.map((tag) => ({
 		params: { tag },
 		props: {
