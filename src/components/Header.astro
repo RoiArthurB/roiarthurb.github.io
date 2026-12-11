@@ -110,6 +110,13 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
         if (mobileMenu.contains(target) || menuToggle?.contains(target)) return;
         setMenuOpen(false);
     });
+    // Tabbing past the last link closes the menu, so focus never walks the page
+    // underneath it. No relatedTarget means the window lost focus: leave it open.
+    mobileMenu?.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget as Node | null;
+        if (!next || mobileMenu.contains(next) || menuToggle?.contains(next)) return;
+        setMenuOpen(false);
+    });
 
     document.querySelectorAll('.search-toggle').forEach((btn) => {
         btn.addEventListener('click', () => {
