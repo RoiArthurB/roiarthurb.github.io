@@ -41,7 +41,7 @@ export const SOCIAL_LINKS: ReadonlyArray<{
     icon: 'github',
   },
   {
-    label: 'Orcid',
+    label: 'ORCID',
     href: 'https://orcid.org/0000-0001-7220-449X',
     icon: 'orcid',
   },
