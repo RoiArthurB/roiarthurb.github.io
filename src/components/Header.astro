@@ -423,21 +423,21 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
     :global(html[data-theme="dark"]) .moon-icon { display: block; }
     :global(html[data-theme="dark"]) .sun-icon { display: none; }
 
-	@media (min-width: 721px) {
+	@media (min-width: 45.0625em) {
         #menu-toggle { display: none; }
         .mobile-menu { display: none !important; }
 	}
 
-	@media (max-width: 720px) {
+	@media (max-width: 45em) {
 		.internal-links { display: none; }
         #menu-toggle { display: flex; }
 	}
 	/* Under 360px the name needs the room: search stays in the menu. */
-	@media (max-width: 359px) {
+	@media (max-width: 22.4375em) {
         #search-toggle-desktop { display: none !important; }
 	}
 	/* From 360px the bar has its own search button: the menu doesn't repeat it. */
-	@media (min-width: 360px) {
+	@media (min-width: 22.5em) {
         #search-toggle-mobile { display: none; }
 	}
 
@@ -475,7 +475,7 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 			display: none !important;
 		}
 	}
-	@media (scripting: none) and (max-width: 720px) {
+	@media (scripting: none) and (max-width: 45em) {
 		header {
 			position: static;
 		}

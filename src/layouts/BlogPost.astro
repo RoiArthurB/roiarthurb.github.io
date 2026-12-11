@@ -125,7 +125,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			}
 			/* Phones: touch has no hover, and the zero-width "#" sticks out past the screen
 			   edge when a heading's line ends near it, so the page scrolls sideways. */
-			@media (max-width: 720px) {
+			@media (max-width: 45em) {
 				.prose :global(.heading-link::after) {
 					display: none;
 				}
@@ -193,7 +193,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				text-decoration-color: currentColor;
 			}
 			/* Narrow screens: justified lines leave big gaps between words. */
-			@media (max-width: 720px) {
+			@media (max-width: 45em) {
 				/* Left-aligned lines don't need hyphens to even out, and on a phone's short
 				   lines they split every other word. Soft hyphens (&shy;) still apply. */
 				.prose :global(p) {
@@ -530,7 +530,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				color: var(--color-accent);
 				overflow-wrap: anywhere;
 			}
-			@media (max-width: 768px) {
+			@media (max-width: 48em) {
 				.title h1 {
 					font-size: var(--text-headline-sm);
 				}

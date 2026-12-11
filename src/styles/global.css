@@ -188,7 +188,7 @@ main {
 }
 /* A short one-word token (set by rehypeInlineCodeTokens) stays whole past phone
    width, instead of breaking after a hyphen. Phones keep breaking anywhere. */
-@media (min-width: 481px) {
+@media (min-width: 30.0625em) {
 	code.code-token {
 		white-space: nowrap;
 	}
@@ -210,7 +210,7 @@ h1 {
 	font-size: var(--text-display);
 	margin-top: 0;
 }
-@media (max-width: 768px) {
+@media (max-width: 48em) {
 	h1 {
 		font-size: var(--text-display-sm);
 	}

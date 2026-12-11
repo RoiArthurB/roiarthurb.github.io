@@ -98,7 +98,7 @@ for (const tag of (await getPublishedPosts()).flatMap((post) => post.data.tags |
         display: block;
         padding: 0;
       }
-      @media (max-width: 768px) {
+      @media (max-width: 48em) {
         .title {
           font-size: var(--text-headline-sm);
         }
@@ -185,13 +185,13 @@ for (const tag of (await getPublishedPosts()).flatMap((post) => post.data.tags |
         }
       }
 
-      @media (max-width: 900px) {
+      @media (max-width: 56.25em) {
         .not-found-grid {
           grid-template-columns: 1fr;
         }
       }
 
-      @media (max-width: 640px) {
+      @media (max-width: 40em) {
         .not-found-wrap {
           border-radius: 16px;
           padding: 2.5rem 1.2rem;

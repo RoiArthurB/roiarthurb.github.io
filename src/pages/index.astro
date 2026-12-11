@@ -118,7 +118,7 @@ const profiles = [
 				padding-block: 0.25rem;
 				font-weight: 600;
 			}
-			@media (max-width: 768px) {
+			@media (max-width: 48em) {
 				/* The intro fills the first screen: header (4.5rem), main's top padding (3rem)
 				   and the rule's top margin (2rem) are taken off, so the rule sits just above
 				   the bottom edge. A minimum, not a height: on a short screen the intro grows
@@ -139,7 +139,7 @@ const profiles = [
                 .hero-buttons, .hero-profiles { justify-content: center; }
 			}
 			/* Phones: a smaller portrait and name, so the buttons reach the first screen. */
-			@media (max-width: 480px) {
+			@media (max-width: 30em) {
 				.hero { padding-top: 0.5rem; gap: 1.25rem; }
 				.hero-image img { border-width: 4px; }
 				.hero h1 { font-size: clamp(1.75rem, 9.5vw, var(--text-display-sm)) !important; }

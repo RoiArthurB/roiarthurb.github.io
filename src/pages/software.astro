@@ -37,7 +37,7 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 				margin-bottom: 2.5rem;
 			}
 			/* On phones the first card shows sooner. */
-			@media (max-width: 768px) {
+			@media (max-width: 48em) {
 				.software-hero .page-lede { margin-bottom: 2rem; }
 			}
 			.software-list {
@@ -147,11 +147,11 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 			.software-link svg {
 				flex-shrink: 0;
 			}
-			@media (max-width: 768px) {
+			@media (max-width: 48em) {
 				.software-card { grid-template-columns: 48px minmax(0, 1fr); column-gap: 1.25rem; padding: 1.25rem; }
 				.software-icon { width: 48px; height: 48px; font-size: 1.25rem; }
 			}
-			@media (max-width: 480px) {
+			@media (max-width: 30em) {
 				.software-card { grid-template-columns: 40px minmax(0, 1fr); column-gap: 0.85rem; }
 				.software-icon { grid-row: 1; width: 40px; height: 40px; font-size: 1.1rem; align-self: center; }
 				.software-title { margin-bottom: 0; align-self: center; }
