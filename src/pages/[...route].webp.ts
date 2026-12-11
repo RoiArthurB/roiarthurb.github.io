@@ -28,7 +28,7 @@ export async function getStaticPaths() {
         { params: { route: 'projects' }, props: { title: 'Projects', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'flask' } },
         { params: { route: 'publications' }, props: { title: 'Publications', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'book' } },
         { params: { route: 'software' }, props: { title: 'Software', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'code' } },
-        { params: { route: 'team' }, props: { title: 'Team', subtitle: 'EXPLORE', author: SITE_TITLE } },
+        { params: { route: 'team' }, props: { title: 'People I work with', subtitle: 'EXPLORE', author: SITE_TITLE } },
         { params: { route: 'blog' }, props: { title: 'Blog', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'book' } },
     ];
 

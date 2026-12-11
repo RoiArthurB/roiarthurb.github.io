@@ -89,14 +89,14 @@ html {
    While hovered, an invisible strip fills the gap the lift opened below the card. */
 @media (prefers-reduced-motion: no-preference) {
 	.tag-card,
-	.collab-card,
-	.slash-index li,
+	.person-card,
+	.slash-index a,
 	.suggest a {
 		position: relative;
 	}
 	.tag-card:hover::after,
-	.collab-card:hover::after,
-	.slash-index li:hover::after,
+	.person-card:hover::after,
+	.slash-index a:hover::after,
 	.suggest a:hover::after {
 		content: '';
 		position: absolute;
@@ -115,8 +115,8 @@ html {
 		scroll-behavior: auto;
 	}
 	.blog-thumb:hover img,
-	.collab-card:hover,
-	.slash-index li:hover,
+	.person-card:hover,
+	.slash-index a:hover,
 	.suggest a:hover,
 	.connect-links a:hover,
 	.social-icon-btn:hover {
@@ -690,34 +690,6 @@ html[data-theme='dark'] .pub-bibtex__frame pre.astro-code span {
 }
 .pub-bibtex__copy[data-state='failed'] {
 	color: var(--color-text-main);
-}
-
-/* Team Card */
-.team-card {
-	text-align: center;
-}
-
-.team-avatar {
-	width: 140px;
-	height: 140px;
-	border-radius: 50%;
-	object-fit: cover;
-	margin-bottom: 1rem;
-	border: 3px solid var(--color-accent-light);
-}
-
-.team-name {
-	font-weight: 700;
-	font-size: var(--text-body);
-	display: block;
-	color: var(--color-text-main);
-}
-
-.team-role {
-	font-size: var(--text-small);
-	color: var(--color-accent);
-	display: block;
-	margin-bottom: 0.5rem;
 }
 
 /* Project Card Override */
