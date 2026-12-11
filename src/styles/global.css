@@ -114,8 +114,7 @@ html {
 	html {
 		scroll-behavior: auto;
 	}
-	.blog-post-card:hover .blog-thumb img,
-	.tag-card:hover,
+	.blog-thumb:hover img,
 	.collab-card:hover,
 	.slash-index li:hover,
 	.suggest a:hover,
