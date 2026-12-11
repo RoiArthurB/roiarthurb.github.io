@@ -11,7 +11,7 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 <!-- Site furniture: kept out of the search index, or every page would match its words. -->
 <a class="skip-link" href="#content" data-pagefind-ignore="all">Skip to content</a>
 <header class="site-header" data-pagefind-ignore="all">
-	<nav>
+	<nav aria-label="Main">
 		<div class="site-title"><a href={url('/')}>{SITE_TITLE}</a></div>
         
 		<div class="internal-links">
