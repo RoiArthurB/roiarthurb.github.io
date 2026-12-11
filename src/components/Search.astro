@@ -8,7 +8,10 @@ import "@pagefind/default-ui/css/ui.css";
     <div id="search-panel" class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
       <div class="search-panel-header">
         <span class="search-title">Search</span>
-        <button id="search-close-btn" class="search-close-btn" aria-label="Close search">Esc</button>
+        <button id="search-close-btn" class="search-close-btn" aria-label="Close search" title="Close (Esc)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <span class="search-close-hint" aria-hidden="true">Esc</span>
+        </button>
       </div>
       <div class="search-panel-content">
         {
@@ -217,7 +220,12 @@ import "@pagefind/default-ui/css/ui.css";
     letter-spacing: 0.05em;
     color: var(--color-text-muted);
   }
+  /* A cross everywhere; the Esc key hint only where there is likely a keyboard. */
   .search-close-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
     cursor: pointer;
     border-radius: 4px;
     background-color: var(--color-bg-offset);
@@ -231,6 +239,15 @@ import "@pagefind/default-ui/css/ui.css";
   .search-close-btn:hover {
     color: var(--color-text-main);
     background-color: var(--color-border);
+  }
+  .search-close-hint {
+    display: none;
+    font-size: var(--text-small);
+  }
+  @media (pointer: fine) {
+    .search-close-hint {
+      display: inline;
+    }
   }
   .search-panel-content {
     padding: 0.5rem 1.5rem 1.5rem;

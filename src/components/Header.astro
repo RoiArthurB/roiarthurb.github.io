@@ -39,8 +39,10 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
                 <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             </button>
 
-            <button id="menu-toggle" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-menu">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            <button id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+                <!-- Three lines while closed, a cross while open (switched on aria-expanded). -->
+                <svg class="icon-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <svg class="icon-menu" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
         </div>
 	</nav>
@@ -95,6 +97,13 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
             setMenuOpen(false);
             menuToggle?.focus();
         }
+    });
+    // A tap anywhere outside the open menu (and outside its button) closes it.
+    document.addEventListener('click', (e) => {
+        if (!mobileMenu || mobileMenu.classList.contains('hidden')) return;
+        const target = e.target as Node;
+        if (mobileMenu.contains(target) || menuToggle?.contains(target)) return;
+        setMenuOpen(false);
     });
 
     document.querySelectorAll('.search-toggle').forEach((btn) => {
@@ -348,6 +357,13 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
         from { opacity: 0; }
         to { opacity: 1; }
     }
+    #menu-toggle .icon-close,
+    #menu-toggle[aria-expanded='true'] .icon-menu {
+        display: none;
+    }
+    #menu-toggle[aria-expanded='true'] .icon-close {
+        display: block;
+    }
     @media (prefers-reduced-motion: reduce) {
         .mobile-menu { animation-name: menuFadeOnly; }
         .dropdown :global(.nav-caret) { transition: none; }
@@ -412,6 +428,10 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 	/* Under 360px the name needs the room: search stays in the menu. */
 	@media (max-width: 359px) {
         #search-toggle-desktop { display: none !important; }
+	}
+	/* From 360px the bar has its own search button: the menu doesn't repeat it. */
+	@media (min-width: 360px) {
+        #search-toggle-mobile { display: none; }
 	}
 
 	/* Hidden until reached with the keyboard, then shown above the header. */
