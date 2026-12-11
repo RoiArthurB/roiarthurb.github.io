@@ -642,10 +642,29 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				}
 			}
 
+			// A table wider than its column scrolls sideways. Give it a tab stop so keyboard
+			// users can reach it and scroll it with the arrow keys (Safari doesn't do this
+			// on its own). Tables that fit get no tab stop, so desktop Tab order stays short.
+			function markScrollingTables() {
+				for (const table of document.querySelectorAll('.prose table')) {
+					if (table.scrollWidth > table.clientWidth + 1) table.setAttribute('tabindex', '0');
+					else table.removeAttribute('tabindex');
+				}
+			}
+
 			addHeadingAnchors();
+			markScrollingTables();
+			// Web fonts change text widths once they arrive: check again then.
+			document.fonts?.ready.then(markScrollingTables);
 
 			if (!window.__academicPortfolioHeadingListener) {
 				document.addEventListener('astro:after-swap', addHeadingAnchors);
+				document.addEventListener('astro:after-swap', markScrollingTables);
+				let resizeFrame = 0;
+				window.addEventListener('resize', () => {
+					cancelAnimationFrame(resizeFrame);
+					resizeFrame = requestAnimationFrame(markScrollingTables);
+				});
 				window.__academicPortfolioHeadingListener = true;
 			}
 		</script>
