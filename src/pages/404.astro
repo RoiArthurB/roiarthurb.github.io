@@ -156,6 +156,17 @@ import { url } from '../utils/paths';
         text-decoration: none;
       }
 
+      .not-found-search {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      /* Search needs JavaScript: without it the button would do nothing. */
+      @media (scripting: none) {
+        .not-found-search {
+          display: none;
+        }
+      }
+
       @media (max-width: 900px) {
         .not-found-grid {
           grid-template-columns: 1fr;
@@ -193,6 +204,7 @@ import { url } from '../utils/paths';
             <div class="actions">
               <a class="btn" href={url('/')}>Return Home</a>
               <a class="btn btn-outline" href={url('/blog')}>Read the Blog</a>
+              <button type="button" class="btn btn-outline not-found-search" title="Search (/)">Search the site</button>
             </div>
           </div>
 
@@ -210,5 +222,11 @@ import { url } from '../utils/paths';
       </section>
     </main>
     <Footer />
+
+    <script>
+      document.querySelector('.not-found-search')?.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('open-search'));
+      });
+    </script>
   </body>
 </html>
