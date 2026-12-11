@@ -72,8 +72,12 @@ const current = (href: string) => navCurrent(href, Astro.url.pathname);
 <script>
     // aria-pressed tells screen readers whether dark mode is on, not just that the button toggles.
     const themeToggle = document.getElementById('theme-toggle');
-    const syncThemeToggle = () =>
-        themeToggle?.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-theme') === 'dark'));
+    // The tooltip names what a click does, since the icon shows the current theme.
+    const syncThemeToggle = () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeToggle?.setAttribute('aria-pressed', String(isDark));
+        themeToggle?.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    };
     syncThemeToggle();
     themeToggle?.addEventListener('click', () => {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';

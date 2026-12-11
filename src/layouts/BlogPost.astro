@@ -351,6 +351,26 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.prose :global(section[data-footnotes] p) {
 				text-align: left;
 			}
+			/* The contents list links to this heading, so it is shown, in the label look,
+			   instead of the screen-reader-only h2 the Markdown renderer writes. */
+			.prose :global(section[data-footnotes] > #footnote-label) {
+				position: static;
+				width: auto;
+				height: auto;
+				margin: 0 0 0.75rem;
+				padding: 0;
+				overflow: visible;
+				clip-path: none;
+				white-space: normal;
+				display: block;
+				border: 0;
+				font-family: var(--font-sans) !important;
+				font-size: var(--text-label);
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--color-text-muted);
+			}
 			.prose :global(.callout) {
 				--callout-accent: var(--color-accent);
 				--callout-surface: color-mix(in srgb, var(--color-accent) 8%, transparent);

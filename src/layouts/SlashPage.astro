@@ -68,6 +68,18 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 			.slash-prose :global(a) {
 				color: var(--color-accent);
 			}
+			/* Links in running text are underlined, as in posts: in dark mode orange vs ink
+			   is only 1.3:1, so colour alone does not mark them (WCAG 1.4.1). */
+			.slash-prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(.slash-back, :has(img))) {
+				text-decoration-line: underline;
+				text-decoration-thickness: 1px;
+				text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+				text-underline-offset: 0.2em;
+			}
+			.slash-prose :global(:is(p, li, td, th, dd, blockquote, figcaption) a:not(.slash-back, :has(img)):is(:hover, :focus-visible)) {
+				text-decoration-thickness: 2px;
+				text-decoration-color: currentColor;
+			}
 			.slash-prose :global(ul),
 			.slash-prose :global(ol) {
 				margin: 0 0 1.5rem;
@@ -97,7 +109,6 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 				border-radius: 4px;
 				hyphens: none;
 			}
-			.slash-prose :global(a[href^='/slashes']),
 			.slash-back {
 				text-decoration: none;
 			}

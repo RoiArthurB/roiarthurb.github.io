@@ -351,7 +351,9 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         font-size: var(--text-ui);
         line-height: 1.6;
     }
+    /* inline-block gives the link the full 1.6 line height: a 25px tap target, not 16px. */
     .footer-col .footer-email a {
+        display: inline-block;
         text-decoration: underline;
     }
     address {
