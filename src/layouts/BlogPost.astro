@@ -6,6 +6,7 @@ import AuthorLink from '../components/AuthorLink.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import CodeBlocks from '../components/CodeBlocks.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import Giscus from '../components/Giscus.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
@@ -261,7 +262,8 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				border: 0;
 				border-top: 1px solid var(--color-border);
 			}
-			.prose :global(code) {
+			/* Inline code only: code blocks are styled in CodeBlocks.astro. */
+			.prose :global(:not(pre) > code) {
 				font-family: var(--font-mono);
 				font-size: 0.92em;
 				background: var(--color-accent-light);
@@ -269,179 +271,6 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				border-radius: 4px;
 				/* Paragraphs hyphenate; a command must not gain a "-" when it wraps. */
 				hyphens: none;
-			}
-			.prose :global(pre) {
-				margin: 1.75rem 0;
-				overflow-x: auto;
-				line-height: 1.1;
-			}
-			.prose :global(pre code) {
-				display: block;
-				background: transparent;
-				padding: 0;
-				border-radius: 0;
-				font-size: var(--text-code);
-				font-family: var(--font-mono);
-				line-height: 1.5 !important;
-				letter-spacing: -0.01em;
-			}
-			.prose :global(.code-block-frame) {
-				position: relative;
-				margin: 2.5rem 0 2rem;
-			}
-			.prose :global(.code-block-frame::after) {
-				content: '';
-				position: absolute;
-				inset: 0;
-				border-radius: 18px;
-				pointer-events: none;
-				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-			}
-			.prose :global(.code-block-frame pre) {
-				margin: 0;
-			}
-			.prose :global(.code-block-fade) {
-				--code-bg: var(--code-bg-light);
-				position: absolute;
-				top: 1px;
-				bottom: var(--code-scrollbar, 1px);
-				z-index: 1;
-				width: 2.5rem;
-				pointer-events: none;
-				opacity: 0;
-				transition: opacity 0.2s ease;
-			}
-			html[data-theme='dark'] .prose :global(.code-block-fade) {
-				--code-bg: var(--code-bg-dark);
-			}
-			.prose :global(.code-block-fade--start) {
-				left: 1px;
-				border-radius: 17px 0 0 17px;
-				background: linear-gradient(to left, transparent, var(--code-bg) 85%);
-			}
-			.prose :global(.code-block-fade--end) {
-				right: 1px;
-				border-radius: 0 17px 17px 0;
-				background: linear-gradient(to right, transparent, var(--code-bg) 85%);
-			}
-			.prose :global(.code-block-frame[data-scroll-start='true'] .code-block-fade--start),
-			.prose :global(.code-block-frame[data-scroll-end='true'] .code-block-fade--end) {
-				opacity: 1;
-			}
-			.prose :global(pre.astro-code) {
-				border: 1px solid var(--color-table-border);
-				border-radius: 18px;
-				padding: 1.2rem 1.35rem !important;
-				box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
-				scrollbar-color: var(--color-text-muted) transparent;
-			}
-			html[data-theme='dark'] .prose :global(pre.astro-code) {
-				box-shadow: 0 20px 45px rgba(2, 6, 23, 0.4);
-			}
-			html[data-theme='dark'] .prose :global(pre.astro-code),
-			html[data-theme='dark'] .prose :global(pre.astro-code span) {
-				color: var(--shiki-dark) !important;
-				background-color: var(--shiki-dark-bg) !important;
-				font-style: var(--shiki-dark-font-style) !important;
-				font-weight: var(--shiki-dark-font-weight) !important;
-				text-decoration: var(--shiki-dark-text-decoration) !important;
-			}
-			.prose :global(pre.astro-code:focus-visible) {
-				outline: 2px solid var(--color-accent);
-				outline-offset: 3px;
-			}
-			.prose :global(pre.astro-code) {
-				max-width: 100%;
-			}
-			.prose :global(pre.astro-code code) {
-				display: block;
-				width: fit-content;
-				min-width: 100%;
-			}
-			.prose :global(pre.astro-code .line) {
-				display: inline-block;
-				line-height: 1.5 !important;
-				margin: 0;
-				padding: 0;
-			}
-			.prose :global(pre.astro-code .line span) {
-				line-height: inherit !important;
-			}
-			.prose :global(pre.astro-code .line.diff.add) {
-				background: rgba(34, 197, 94, 0.15);
-			}
-			.prose :global(pre.astro-code .line.diff.remove) {
-				background: rgba(239, 68, 68, 0.15);
-			}
-			.prose :global(pre.astro-code .line.highlighted) {
-				background: color-mix(in srgb, var(--color-accent) 16%, transparent);
-			}
-			.prose :global(.code-block-label),
-			.prose :global(.copy-code-button) {
-				position: absolute;
-				top: 0;
-				z-index: 2;
-				transform: translateY(-50%);
-				display: inline-flex;
-				align-items: center;
-				gap: 0.5rem;
-				border: 1px solid var(--color-border);
-				border-radius: 999px;
-				background: var(--color-bg);
-				box-shadow: var(--shadow-md);
-				backdrop-filter: blur(12px);
-				-webkit-backdrop-filter: blur(12px);
-			}
-			.prose :global(.code-block-label) {
-				left: 1rem;
-				padding: 0.45rem 0.85rem;
-				font-size: var(--text-label);
-				font-weight: 700;
-				line-height: 1;
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-				color: var(--color-text-main);
-			}
-			.prose :global(.code-block-label::before) {
-				content: '';
-				width: 0.5rem;
-				height: 0.5rem;
-				border-radius: 999px;
-				background: var(--color-accent);
-				box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 16%, transparent);
-			}
-			.prose :global(.copy-code-button) {
-				right: 1rem;
-				padding: 0.45rem 0.85rem;
-				font: inherit;
-				font-size: var(--text-label);
-				font-weight: 700;
-				line-height: 1;
-				color: var(--color-text-muted);
-				cursor: pointer;
-				transition:
-					transform 0.2s ease,
-					color 0.2s ease,
-					background-color 0.2s ease,
-					border-color 0.2s ease;
-			}
-			.prose :global(.copy-code-button:hover) {
-				color: var(--color-accent);
-			}
-			.prose :global(.copy-code-button:focus-visible) {
-				outline: 2px solid var(--color-accent);
-				outline-offset: 2px;
-			}
-			.prose :global(.copy-code-button:active) {
-				transform: translateY(-50%) scale(0.97);
-			}
-			.prose :global(.copy-code-button[data-state='copied']) {
-				color: var(--color-accent);
-				background: var(--color-accent-light);
-				border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
-			}
-			.prose :global(.copy-code-button[data-state='failed']) {
-				color: var(--color-text-main);
 			}
 			/* `display: block` keeps wide tables scrollable on narrow screens, but it
 			   also makes the table shrink-wrap and sit left. `fit-content` + auto
@@ -683,32 +512,6 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 					bottom: -0.3rem;
 					font-size: 3.2rem;
 				}
-				.prose :global(.code-block-frame) {
-					margin: 2.3rem 0 1.8rem;
-				}
-				.prose :global(pre.astro-code) {
-					border-radius: 14px;
-					padding: 1rem 1rem 1.1rem !important;
-				}
-				.prose :global(.code-block-fade) {
-					width: 2rem;
-				}
-				.prose :global(.code-block-fade--start) {
-					border-radius: 13px 0 0 13px;
-				}
-				.prose :global(.code-block-fade--end) {
-					border-radius: 0 13px 13px 0;
-				}
-				.prose :global(.code-block-label) {
-					left: 0.75rem;
-					padding: 0.4rem 0.7rem;
-					font-size: var(--text-label);
-				}
-				.prose :global(.copy-code-button) {
-					right: 0.75rem;
-					padding: 0.4rem 0.7rem;
-					font-size: var(--text-label);
-				}
 				.prose :global(.callout) {
 					padding: 0.95rem 1rem;
 					border-radius: 14px;
@@ -785,171 +588,9 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			</article>
 		</main>
 		<ImageLightbox />
+		<CodeBlocks />
 		<Footer />
 		<script is:inline data-astro-rerun>
-			function getCodeBlockLabel(pre) {
-				const explicitLabel =
-					pre.getAttribute('data-file') ||
-					pre.getAttribute('data-filename') ||
-					pre.dataset.file ||
-					pre.dataset.filename;
-				if (explicitLabel) return explicitLabel;
-
-				const code = pre.querySelector('code');
-				const languageClass = code
-					? Array.from(code.classList).find((className) => className.startsWith('language-'))
-					: null;
-				const language =
-					pre.getAttribute('data-language') ||
-					pre.dataset.language ||
-					(languageClass ? languageClass.replace('language-', '') : '');
-				const normalized = language.toLowerCase();
-
-				const labels = {
-					astro: 'Astro',
-					bash: 'Bash',
-					css: 'CSS',
-					diff: 'Diff',
-					html: 'HTML',
-					js: 'JavaScript',
-					json: 'JSON',
-					md: 'Markdown',
-					plaintext: 'Code',
-					sh: 'Shell',
-					shell: 'Shell',
-					text: 'Code',
-					toml: 'TOML',
-					ts: 'TypeScript',
-					tsx: 'TSX',
-					yaml: 'YAML',
-					yml: 'YAML',
-				};
-
-				if (!normalized) return 'Code';
-				return labels[normalized] || normalized.toUpperCase();
-			}
-
-			async function writeToClipboard(text) {
-				if (navigator.clipboard && navigator.clipboard.writeText) {
-					await navigator.clipboard.writeText(text);
-					return;
-				}
-
-				const textarea = document.createElement('textarea');
-				textarea.value = text;
-				textarea.setAttribute('readonly', 'true');
-				textarea.style.position = 'absolute';
-				textarea.style.left = '-9999px';
-				document.body.appendChild(textarea);
-				textarea.select();
-				const copied = document.execCommand('copy');
-				document.body.removeChild(textarea);
-				// execCommand reports failure by returning false, not by throwing.
-				if (!copied) throw new Error('execCommand copy was refused');
-			}
-
-			// One polite status line for every code block's Copy button.
-			function getCopyStatus() {
-				let status = document.getElementById('code-copy-status');
-				if (!status) {
-					status = document.createElement('p');
-					status.id = 'code-copy-status';
-					status.className = 'sr-only';
-					status.setAttribute('role', 'status');
-					document.body.appendChild(status);
-				}
-				return status;
-			}
-
-			// A long line is cut at the block's edge: fade that edge while there is more
-			// to scroll to, so the cut reads as "scroll for more", not as the end of the line.
-			function addScrollFades(frame, pre) {
-				// The fades sit outside <pre>, so give them its Shiki backgrounds.
-				frame.style.setProperty('--code-bg-light', pre.style.backgroundColor || 'transparent');
-				frame.style.setProperty('--code-bg-dark', pre.style.getPropertyValue('--shiki-dark-bg') || 'transparent');
-				for (const side of ['start', 'end']) {
-					const fade = document.createElement('span');
-					fade.className = `code-block-fade code-block-fade--${side}`;
-					fade.setAttribute('aria-hidden', 'true');
-					frame.appendChild(fade);
-				}
-
-				const update = () => {
-					const max = pre.scrollWidth - pre.clientWidth;
-					frame.dataset.scrollStart = String(pre.scrollLeft > 1);
-					frame.dataset.scrollEnd = String(max > 1 && pre.scrollLeft < max - 1);
-					// Keep the fades off the horizontal scrollbar.
-					frame.style.setProperty('--code-scrollbar', `${pre.offsetHeight - pre.clientHeight}px`);
-				};
-				pre.addEventListener('scroll', update, { passive: true });
-				new ResizeObserver(update).observe(pre);
-				update();
-			}
-
-			function enhanceCodeBlocks() {
-				getCopyStatus();
-				const codeBlocks = Array.from(document.querySelectorAll('.prose pre'));
-
-				for (const pre of codeBlocks) {
-					if (pre.dataset.enhancedCodeBlock === 'true') continue;
-
-					const code = pre.querySelector('code');
-					if (!code) continue;
-
-					pre.dataset.enhancedCodeBlock = 'true';
-					pre.setAttribute('tabindex', '0');
-
-					const wrapper = document.createElement('div');
-					wrapper.className = 'code-block-frame';
-
-					pre.parentNode?.insertBefore(wrapper, pre);
-					wrapper.appendChild(pre);
-
-					const label = document.createElement('span');
-					label.className = 'code-block-label';
-					label.textContent = getCodeBlockLabel(pre);
-
-					// The visible text is the accessible name ("Copy" + hidden " YAML code"), so
-					// screen readers hear the change to "Copied"; the status line says the rest.
-					const copyButton = document.createElement('button');
-					copyButton.type = 'button';
-					copyButton.className = 'copy-code-button';
-					const copyLabel = document.createElement('span');
-					copyLabel.textContent = 'Copy';
-					const copyHint = document.createElement('span');
-					copyHint.className = 'sr-only';
-					copyHint.textContent = ` ${label.textContent} code`;
-					copyButton.append(copyLabel, copyHint);
-
-					let resetTimer;
-					copyButton.addEventListener('click', async () => {
-						window.clearTimeout(resetTimer);
-						const status = getCopyStatus();
-						try {
-							await writeToClipboard(code.innerText || '');
-							copyButton.dataset.state = 'copied';
-							copyLabel.textContent = 'Copied';
-							status.textContent = 'Code copied.';
-						} catch (error) {
-							copyButton.dataset.state = 'failed';
-							copyLabel.textContent = 'Copy failed';
-							status.textContent = 'Copy failed. Select the code and copy it by hand.';
-							console.error('Failed to copy code block', error);
-						}
-						resetTimer = window.setTimeout(() => {
-							delete copyButton.dataset.state;
-							copyLabel.textContent = 'Copy';
-							status.textContent = '';
-						}, 1600);
-					});
-
-					wrapper.appendChild(label);
-					wrapper.appendChild(copyButton);
-					addScrollFades(wrapper, pre);
-				}
-			}
-
-			enhanceCodeBlocks();
 
 			// Added here rather than at build time, so feeds and search results don't carry the links.
 			function addHeadingAnchors() {
@@ -965,10 +606,9 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 
 			addHeadingAnchors();
 
-			if (!window.__academicPortfolioCodeBlockListener) {
-				document.addEventListener('astro:after-swap', enhanceCodeBlocks);
+			if (!window.__academicPortfolioHeadingListener) {
 				document.addEventListener('astro:after-swap', addHeadingAnchors);
-				window.__academicPortfolioCodeBlockListener = true;
+				window.__academicPortfolioHeadingListener = true;
 			}
 		</script>
 	</body>
