@@ -195,7 +195,7 @@ const profiles = [
 
                 <section>
                     <h2 style="margin-top: 0;"><a href={url('/blog')} class="section-link">The Notebook</a></h2>
-                    <ul style="list-style: none; padding: 0;">
+                    <ul style="list-style: none; padding: 0; margin-top: 0;">
                         {posts.map((post) => (
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
                                 <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} class="note-title" style="display: block; font-family: var(--font-serif); font-size: var(--text-body); font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">

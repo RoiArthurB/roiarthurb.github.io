@@ -1,5 +1,6 @@
 ---
 import authorsData from '../data/authors.json';
+import { SITE_AUTHOR_ID } from '../consts';
 
 interface Props {
   nameOrSlug: string;
@@ -25,7 +26,7 @@ if (!author && target) {
 ---
 
 {author ? (
-    <button type="button" class="author-link author-modal-trigger" aria-haspopup="dialog" data-member={JSON.stringify(author)}>{author.name}</button>
+    <button type="button" class:list={['author-link', 'author-modal-trigger', { 'author-link--self': author.id === SITE_AUTHOR_ID }]} aria-haspopup="dialog" data-member={JSON.stringify(author)}>{author.name}</button>
 ) : (
     <span>{nameOrSlug.replace(/[{}]/g, '')}</span>
 )}

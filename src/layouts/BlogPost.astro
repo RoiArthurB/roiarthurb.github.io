@@ -426,6 +426,13 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.prose :global(.callout strong) {
 				color: var(--color-text-main);
 			}
+			/* A logo in a callout (an SVG) is a mark, not a figure: keep it small. Screenshots
+			   in callouts stay full width. */
+			.prose :global(.callout img[src$='.svg']) {
+				max-height: 4rem;
+				width: auto;
+				margin-inline: 0;
+			}
 			/* Links sit on the callout's colour tint: use the deeper orange to keep 4.5:1. */
 			.prose :global(.callout a) {
 				color: var(--color-accent-deep);
