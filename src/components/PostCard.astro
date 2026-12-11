@@ -4,6 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
 import FormattedDate from './FormattedDate.astro';
 import LinkIcon from './LinkIcon.astro';
+import TitleText from './TitleText.astro';
 import { url } from '../utils/paths';
 import { tagHref } from '../utils/tags';
 import { postLink } from '../utils/posts';
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const { post, eager = false } = Astro.props;
-const { title, description, pubDate, heroImage, authors, tags, publisher, lang, doi, archived } = post.data;
+const { title, titleMarkup, description, pubDate, heroImage, authors, tags, publisher, lang, doi, archived } = post.data;
 const link = postLink(post);
 const titleLang = partLang(lang);
 ---
@@ -25,7 +26,7 @@ const titleLang = partLang(lang);
     <div class="blog-content">
         <h2 class="blog-title">
             <a href={link.href} target={link.target} rel={link.rel}>
-                <span lang={titleLang}>{title}</span>
+                <span lang={titleLang}><TitleText text={titleMarkup} /></span>
                 {link.external && <span class="sr-only"> (external, opens in a new tab)</span>}
             </a>
         </h2>

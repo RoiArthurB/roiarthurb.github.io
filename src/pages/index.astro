@@ -11,6 +11,7 @@ import PublicationEntry from '../components/PublicationEntry.astro';
 import { url } from '../utils/paths';
 import { getPublishedPosts, postLink } from '../utils/posts';
 import { partLang } from '../utils/lang';
+import TitleText from '../components/TitleText.astro';
 
 const posts = (await getPublishedPosts()).slice(0, 4);
 
@@ -198,7 +199,7 @@ const profiles = [
                         {posts.map((post) => (
                             <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--color-border);">
                                 <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} class="note-title" style="display: block; font-family: var(--font-serif); font-size: var(--text-body); font-weight: 600; color: var(--color-text-main); margin-bottom: 0.25rem;">
-                                    <span lang={partLang(post.data.lang)}>{post.data.title}</span>
+                                    <span lang={partLang(post.data.lang)}><TitleText text={post.data.titleMarkup} /></span>
                                     {post.data.url && <><span style="color: var(--color-accent);" aria-hidden="true"> &nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
                                 </a>
                                 <small style="color: var(--color-text-muted); text-transform: uppercase; font-size: var(--text-small);">

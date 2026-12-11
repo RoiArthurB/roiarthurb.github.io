@@ -6,6 +6,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getPublishedPosts, postLink } from '../utils/posts';
 import { partLang } from '../utils/lang';
+import TitleText from '../components/TitleText.astro';
 
 const posts = await getPublishedPosts();
 
@@ -138,7 +139,7 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
                                                 <FormattedDate date={post.data.pubDate} />
                                             </span>
                                             <a href={postLink(post).href} target={postLink(post).target} rel={postLink(post).rel} class="archive-link">
-                                                <span lang={partLang(post.data.lang)}>{post.data.title}</span>
+                                                <span lang={partLang(post.data.lang)}><TitleText text={post.data.titleMarkup} /></span>
                                                 {post.data.url && <span class="sr-only"> (external, opens in a new tab)</span>}
                                             </a>
                                             {post.data.url && (

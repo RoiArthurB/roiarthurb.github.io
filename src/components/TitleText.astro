@@ -1,0 +1,12 @@
+---
+// A post title with its Markdown emphasis (`*word*`) shown in italics.
+import { titleParts } from '../utils/titleMarkup';
+
+interface Props {
+	text: string;
+}
+
+const parts = titleParts(Astro.props.text);
+---
+
+{parts.map((part) => (part.em ? <em>{part.text}</em> : part.text))}

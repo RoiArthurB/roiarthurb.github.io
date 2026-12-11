@@ -15,10 +15,11 @@ import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
 import { getPostAuthors } from '../utils/authors';
 import { url } from '../utils/paths';
 import { tagHref } from '../utils/tags';
+import TitleText from '../components/TitleText.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & { id?: string, headings?: { depth: number; slug: string; text: string }[], toc?: boolean, comments?: boolean, readingTime?: number };
 
-const { title, description, pubDate, updatedDate, heroImage, authors, tags, lang = 'en', doi, id, headings = [], toc, comments = true, readingTime } = Astro.props;
+const { title, titleMarkup = title, description, pubDate, updatedDate, heroImage, authors, tags, lang = 'en', doi, id, headings = [], toc, comments = true, readingTime } = Astro.props;
 // Highwire Press tags (read by Google Scholar & Zotero) want every author, even ones missing from authors.json.
 const postAuthors = getPostAuthors(authors);
 const citationDate = pubDate.toISOString().slice(0, 10).replaceAll('-', '/');
@@ -574,7 +575,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 										)
 									}
 								</div>
-								<h1>{title}</h1>
+								<h1><TitleText text={titleMarkup} /></h1>
 								{authors && authors.length > 0 && (
 									<div class="blog-authors">
 										{authors.map((authorId, i) => (

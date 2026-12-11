@@ -1,6 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { isDoi, normalizeDoi } from './utils/doi';
+import { plainTitle } from './utils/titleMarkup';
 
 type SchemaContext = { image: () => any };
 
@@ -34,7 +35,10 @@ const blog = defineCollection({
 		}).refine((data) => !data.url || data.publisher, {
 			message: 'External posts (with a `url`) need a `publisher`',
 			path: ['publisher'],
-		}),
+		})
+		// `title` is plain text for meta tags, feeds and citations; `titleMarkup` keeps
+		// the frontmatter's Markdown emphasis for the pages that show it in italics.
+		.transform((data) => ({ ...data, titleMarkup: data.title, title: plainTitle(data.title) })),
 });
 
 const slashes = defineCollection({
