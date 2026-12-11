@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
 import FormattedDate from './FormattedDate.astro';
+import LinkIcon from './LinkIcon.astro';
 import { url } from '../utils/paths';
 import { postLink } from '../utils/posts';
 import { languageName, partLang } from '../utils/lang';
@@ -53,7 +54,7 @@ const titleLang = partLang(lang);
                     <span class="meta-divider" aria-hidden="true">&bull;</span>
                     <span class="lang-pill" title={`Written in ${languageName(lang)}`}>
                         <span aria-hidden="true">{lang}</span>
-                        <span class="sr-only">Written in {languageName(lang)}</span>
+                        <span class="sr-only">Written in {languageName(lang)}.</span>
                     </span>
                 </>
             )}
@@ -79,10 +80,10 @@ const titleLang = partLang(lang);
             {link.external ? (
                 <a href={link.href} target={link.target} rel={link.rel} class="read-more">Read on {publisher}<span class="sr-only"> (opens in a new tab)</span></a>
             ) : (
-                <a href={link.href} class="read-more">Read Article<span class="sr-only">: <span lang={titleLang}>{title}</span></span><span aria-hidden="true">&nbsp;&rarr;</span></a>
+                <a href={link.href} class="read-more">Read Article<span class="sr-only"> “<span lang={titleLang}>{title}</span>”</span><span aria-hidden="true">&nbsp;&rarr;</span></a>
             )}
-            {doi && <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener" class="secondary-link">DOI</a>}
-            {archived && <a href={archived} target="_blank" rel="noopener" class="secondary-link">Archived copy</a>}
+            {doi && <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener" class="secondary-link"><LinkIcon name="doi" />DOI<span class="sr-only"> for <span lang={titleLang}>{title}</span> (external, opens in a new tab)</span></a>}
+            {archived && <a href={archived} target="_blank" rel="noopener" class="secondary-link"><LinkIcon name="external" />Archived copy<span class="sr-only"> of <span lang={titleLang}>{title}</span> (external, opens in a new tab)</span></a>}
         </div>
     </div>
 
@@ -226,14 +227,14 @@ const titleLang = partLang(lang);
     .read-more:hover {
         border-bottom-color: var(--color-accent);
     }
+    /* DOI and Archived copy: orange links with their icon, as on /publications.
+       (Dotted underlines are for co-author names, which open a dialog.) */
     .secondary-link {
-        font-size: var(--text-small);
-        color: var(--color-text-muted);
-        text-decoration: underline dotted;
-        text-underline-offset: 3px;
+        font-size: var(--text-ui);
     }
-    .secondary-link:hover {
-        color: var(--color-accent);
+    .secondary-link :global(.link-icon) {
+        margin-right: 0.3em;
+        vertical-align: -0.15em;
     }
 
     /* External posts: an accent rule down the side, plus a publisher badge. */
@@ -248,6 +249,10 @@ const titleLang = partLang(lang);
         background: var(--color-accent-light);
         color: var(--color-accent);
         font-weight: 700;
+    }
+    /* Orange text on the orange tint takes the deep orange (DESIGN.md). */
+    .external-badge {
+        color: var(--color-accent-deep);
     }
     .lang-pill {
         background: transparent;
