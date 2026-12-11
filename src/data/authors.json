@@ -2,8 +2,7 @@
   {
     "id": "arthur-brugiere",
     "name": "Arthur Brugière",
-    "title": "Research/Software Engineering",
-    "role": "Principal Investigator",
+    "role": "Post-doc Researcher",
     "avatar": "https://github.com/RoiArthurB.png",
     "website": "https://arthurbrugiere.fr/",
     "github": "https://github.com/RoiArthurB",
@@ -214,7 +213,7 @@
     "alumni": false
   },
   {
-    "id": "tri nguyen-huu",
+    "id": "tri-nguyen-huu",
     "name": "Tri Nguyen-Huu",
     "role": "Researcher",
     "alumni": false
