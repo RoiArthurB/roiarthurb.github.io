@@ -29,7 +29,8 @@ const dialogLinks = [
 const cvHref = CV_URL ? url(CV_URL) : null;
 ---
 
-<footer class="site-footer">
+<!-- Kept out of the search index, like the header: only page content is searchable. -->
+<footer class="site-footer" data-pagefind-ignore="all">
     <div class="footer-content">
         <div class="footer-col brand-col">
             <p class="footer-title">{SITE_TITLE}</p>
@@ -108,7 +109,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 
 <Search />
 
-<dialog id="author-modal" class="author-modal" aria-labelledby="modal-name">
+<dialog id="author-modal" class="author-modal" aria-labelledby="modal-name" data-pagefind-ignore="all">
     <button id="close-modal" class="close-btn" aria-label="Close">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
