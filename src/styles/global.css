@@ -90,14 +90,12 @@ html {
 @media (prefers-reduced-motion: no-preference) {
 	.tag-card,
 	.person-card,
-	.slash-index a,
-	.suggest a {
+	.slash-index a {
 		position: relative;
 	}
 	.tag-card:hover::after,
 	.person-card:hover::after,
-	.slash-index a:hover::after,
-	.suggest a:hover::after {
+	.slash-index a:hover::after {
 		content: '';
 		position: absolute;
 		left: 0;
@@ -117,7 +115,6 @@ html {
 	.blog-thumb:hover img,
 	.person-card:hover,
 	.slash-index a:hover,
-	.suggest a:hover,
 	.connect-links a:hover,
 	.social-icon-btn:hover {
 		transform: none !important;
