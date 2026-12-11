@@ -137,7 +137,7 @@ const pageSpan = (() => {
 		<Header />
 		<main>
 			<h1>The Notebook</h1>
-            <p style="margin-bottom: 2rem; max-width: 700px; color: var(--color-text-muted);">
+            <p class="page-lede">
                 A working log of testing, tinkering, occasional detours and everything I broke trying.
             </p>
 
@@ -164,8 +164,8 @@ const pageSpan = (() => {
                 }
 
                 {posts.length === 0 && (
-                    <p style="text-align: center; color: var(--color-text-muted); font-size: var(--text-lead);">
-                        Coming soon...
+                    <p>
+                        Nothing published yet. The <a href={url('/feed.xml')}>Atom feed</a> will tell you when there is.
                     </p>
                 )}
             </div>

@@ -7,7 +7,12 @@ import { url } from '../../utils/paths';
 import { getPublishedPosts } from '../../utils/posts';
 
 const posts = await getPublishedPosts();
-const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort();
+// Each tag with how many posts carry it, in alphabetical order.
+const counts = new Map<string, number>();
+for (const tag of posts.flatMap((post) => post.data.tags || [])) {
+    counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
 ---
 
 <!doctype html>
@@ -18,25 +23,34 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort();
             .tags-container {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 1rem;
-                margin-top: 2rem;
+                gap: 0.75rem;
+                margin: 0;
+                padding: 0;
+                list-style: none;
             }
-            .tag-card {
-                padding: 1rem 1.5rem;
+            /* The tag pill from post pages (DESIGN.md), a size up: here the tags are the page. */
+            .tag-pill {
+                display: inline-flex;
+                align-items: baseline;
+                gap: 0.5rem;
+                padding: 0.4rem 0.9rem;
                 background-color: var(--color-bg-offset);
                 border: 1px solid var(--color-border);
-                border-radius: 8px;
-                text-decoration: none;
-                color: var(--color-text-main);
-                font-weight: 600;
-                font-size: var(--text-body);
-                transition: all 0.2s ease;
-            }
-            .tag-card:hover {
-                border-color: var(--color-accent);
+                border-radius: 999px;
                 color: var(--color-accent);
-                transform: translateY(-2px);
-                box-shadow: var(--shadow-sm);
+                font-size: var(--text-ui);
+                font-weight: 600;
+                text-decoration: none;
+                transition: border-color 0.2s ease;
+            }
+            .tag-pill:hover {
+                border-color: var(--color-accent);
+                text-decoration: none;
+            }
+            .tag-count {
+                color: var(--color-text-muted);
+                font-weight: 500;
+                font-variant-numeric: tabular-nums;
             }
         </style>
 	</head>
@@ -44,19 +58,22 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort();
 		<Header />
 		<main>
 			<h1>Tags</h1>
-            <p style="margin-bottom: 2rem; color: var(--color-text-muted);">
+            <p class="page-lede">
                 Browse articles by topic.
             </p>
-            <div class="tags-container">
-                {tags.map((tag) => (
-                    <a href={url(`/tags/${encodeURIComponent(tag)}`)} class="tag-card">
-                        #{tag}
-                    </a>
-                ))}
-                {tags.length === 0 && (
-                    <p style="color: var(--color-text-muted);">No tags found.</p>
-                )}
-            </div>
+            {tags.length > 0 ? (
+                <ul class="tags-container">
+                    {tags.map(([tag, count]) => (
+                        <li>
+                            <a href={url(`/tags/${encodeURIComponent(tag)}`)} class="tag-pill">
+                                #{tag}<span class="sr-only">, </span><span class="tag-count">{count}<span class="sr-only"> {count === 1 ? 'post' : 'posts'}</span></span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p>No tags yet.</p>
+            )}
 		</main>
 		<Footer />
 	</body>

@@ -230,6 +230,12 @@ p {
 	color: var(--color-text-muted);
 }
 
+/* The sentence under a listing page's h1 (Notebook, Archive, Tags). */
+.page-lede {
+	max-width: 44rem;
+	margin-bottom: 2rem;
+}
+
 /* Line breaking: avoid a lone word on the last line of text, and spread
    multi-line headings evenly. Browsers without support simply ignore it. */
 p,
