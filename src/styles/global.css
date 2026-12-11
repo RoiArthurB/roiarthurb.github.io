@@ -136,7 +136,7 @@ html {
 
 ::-webkit-scrollbar-thumb {
 	background-color: var(--color-border);
-	border-radius: 10px;
+	border-radius: 999px;
 	border: 2px solid var(--color-bg);
 }
 
@@ -379,31 +379,6 @@ button.author-link {
 	border-bottom-color: var(--color-accent);
 }
 
-
-/* Blog Row Listing */
-.blog-row {
-	display: flex;
-	gap: 1.5rem;
-	border-bottom: 1px solid var(--color-border);
-	padding: 1.5rem 0;
-	align-items: flex-start;
-}
-
-.blog-row:first-child {
-	padding-top: 0;
-}
-
-.blog-row:last-child {
-	border-bottom: none;
-}
-
-.blog-row img {
-	width: 200px;
-	height: 120px;
-	object-fit: cover;
-	border-radius: 6px;
-	flex-shrink: 0;
-}
 
 .blog-content {
 	flex: 1;
@@ -719,17 +694,6 @@ html[data-theme='dark'] .pub-bibtex__frame pre.astro-code span {
 /* Dark mode optimization for images */
 [data-theme="dark"] img {
 	filter: brightness(0.9);
-}
-
-@media (max-width: 720px) {
-	.blog-row {
-		flex-direction: column;
-	}
-
-	.blog-row img {
-		width: 100%;
-		height: auto;
-	}
 }
 
 /* Text for screen readers only: kept in the accessibility tree, never shown. */
