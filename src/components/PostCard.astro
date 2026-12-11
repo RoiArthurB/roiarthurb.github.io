@@ -187,10 +187,14 @@ const titleLang = partLang(lang);
     .blog-authors {
         margin-top: -0.5rem;
     }
+    /* Tags keep their real spelling (#macOS, #llama.cpp): out of the meta line's
+       uppercase label look, with room between them so two-word tags stay one. */
     .blog-tags {
         display: inline-flex;
         flex-wrap: wrap;
-        gap: 0.25rem;
+        gap: 0.25rem 0.75rem;
+        text-transform: none;
+        letter-spacing: normal;
     }
     .blog-tags a {
         font-weight: 600;
@@ -200,12 +204,12 @@ const titleLang = partLang(lang);
         text-underline-offset: 0.2em;
     }
     .meta-divider {
-        color: var(--color-table-border);
+        color: var(--color-text-muted);
+        opacity: 0.5;
     }
     .blog-desc {
         margin: 0 0 1.5rem 0;
         color: var(--color-text-muted);
-        line-height: 1.7;
         font-size: var(--text-body);
     }
     .blog-actions {

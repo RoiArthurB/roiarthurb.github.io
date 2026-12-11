@@ -56,8 +56,8 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
             }
             .archive-date {
                 color: var(--color-text-muted);
-                font-family: var(--font-mono);
                 font-size: var(--text-small);
+                font-variant-numeric: tabular-nums;
                 min-width: 6rem;
             }
             .archive-link {
