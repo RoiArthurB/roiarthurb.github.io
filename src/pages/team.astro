@@ -44,21 +44,9 @@ const withFallback = (member: AuthorRecord) => ({
 	<head>
 		<BaseHead title={`Team | ${SITE_TITLE}`} description="The people I work and publish with." />
 		<style>
-			.team-hero {
-				text-align: center;
-				margin-bottom: 3rem;
-				padding: 2rem 0;
-			}
-			.team-hero h1 {
-				margin: 0 0 1rem 0;
-				letter-spacing: -0.02em;
-			}
-			.team-hero p {
-				font-size: var(--text-body);
-				color: var(--color-text-muted);
-				max-width: 700px;
-				margin: 0 auto;
-				line-height: 1.7;
+			/* Page title and lede: the same left-aligned pattern as every listing page. */
+			.team-hero .page-lede {
+				margin-bottom: 0;
 			}
 			.pi-card {
 				display: flex;
@@ -161,7 +149,7 @@ const withFallback = (member: AuthorRecord) => ({
 		<main>
 			<div class="team-hero">
 				<h1>Research Team</h1>
-				<p>The people I work and publish with.</p>
+				<p class="page-lede">The people I work and publish with.</p>
 			</div>
 
 			{piMembers.map((member) => {

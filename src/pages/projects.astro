@@ -85,27 +85,10 @@ const groupedProjects = statusOrder.map(status => ({
 				max-width: var(--max-width);
 				margin: 0 auto;
 			}
-			.projects-hero {
-				text-align: center;
-				margin-bottom: 1.5rem;
-				padding: 2rem 0 1rem;
-			}
-			/* On phones the first card shows sooner. */
-			@media (max-width: 768px) {
-				.projects-hero { margin-bottom: 2rem; padding: 1rem 0; }
-			}
-			.projects-hero h1 {
-				margin: 0 0 1rem 0;
-				color: var(--color-text-main);
-				letter-spacing: -0.02em;
-				line-height: 1.2;
-			}
-			.projects-hero p {
-				font-size: var(--text-body);
-				color: var(--color-text-muted);
-				max-width: 700px;
-				margin: 0 auto;
-				line-height: 1.7;
+			/* Page title and lede: the same left-aligned pattern as every listing page.
+			   The first status heading brings its own top margin. */
+			.projects-hero .page-lede {
+				margin-bottom: 0;
 			}
 			.projects-grid {
 				display: grid;
@@ -235,7 +218,7 @@ const groupedProjects = statusOrder.map(status => ({
 		<main class="projects-section">
 			<div class="projects-hero">
 				<h1>Research Projects</h1>
-				<p>Research projects I am currently working on, and those I have worked on in the past.</p>
+				<p class="page-lede">Research projects I am currently working on, and those I have worked on in the past.</p>
 			</div>
 			
 {groupedProjects.map((group, groupIndex) => (

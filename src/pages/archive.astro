@@ -29,18 +29,33 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
 	<head>
 		<BaseHead title={`Archive | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
         <style>
+            /* Same year heading as Publications: muted Epical with a hairline to the edge. */
             .archive-year {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
                 margin-top: 3rem;
-                margin-bottom: 1.5rem;
-                font-size: var(--text-section);
-                color: var(--color-text-main);
-                border-bottom: 2px solid var(--color-border);
-                padding-bottom: 0.5rem;
-            }
-            .archive-month {
-                margin-top: 2rem;
                 margin-bottom: 1rem;
+                padding-bottom: 0;
                 font-size: var(--text-title);
+                color: var(--color-text-muted);
+                border-bottom: none;
+            }
+            .archive-year::after {
+                content: "";
+                flex: 1;
+                border-top: 1px solid currentColor;
+                opacity: 0.15;
+            }
+            /* Months in the label look, a step below the posts they hold. */
+            .archive-month {
+                margin-top: 1.5rem;
+                margin-bottom: 0.75rem;
+                font-family: var(--font-sans);
+                font-size: var(--text-small);
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
                 color: var(--color-text-muted);
             }
             .archive-list {

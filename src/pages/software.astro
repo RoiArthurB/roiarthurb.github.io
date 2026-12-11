@@ -32,27 +32,13 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 				max-width: var(--max-width);
 				margin: 0 auto;
 			}
-			.software-hero {
-				text-align: center;
-				margin-bottom: 4rem;
-				padding: 2rem 0;
+			/* Page title and lede: the same left-aligned pattern as every listing page. */
+			.software-hero .page-lede {
+				margin-bottom: 2.5rem;
 			}
 			/* On phones the first card shows sooner. */
 			@media (max-width: 768px) {
-				.software-hero { margin-bottom: 2rem; padding: 1rem 0; }
-			}
-			.software-hero h1 {
-				margin: 0 0 1rem 0;
-				color: var(--color-text-main);
-				letter-spacing: -0.02em;
-				line-height: 1.2;
-			}
-			.software-hero p {
-				font-size: var(--text-body);
-				color: var(--color-text-muted);
-				max-width: 700px;
-				margin: 0 auto;
-				line-height: 1.7;
+				.software-hero .page-lede { margin-bottom: 2rem; }
 			}
 			.software-list {
 				display: flex;
@@ -191,7 +177,7 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 		<main class="software-section">
 			<div class="software-hero">
 				<h1>Software</h1>
-				<p>Software projects and platforms I actively contribute to.</p>
+				<p class="page-lede">Software projects and platforms I actively contribute to.</p>
 			</div>
 
 			{software.length > 0 ? (

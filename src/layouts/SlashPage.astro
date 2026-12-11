@@ -25,33 +25,25 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 	<head>
 		<BaseHead title={`${title} | ${SITE_TITLE}`} description={description} />
 		<style>
+			/* Page title and lede: the same left-aligned pattern as every listing page. */
 			.slash-header {
-				text-align: center;
-				margin: 1rem 0 2.5rem;
+				margin: 0 0 2.5rem;
 			}
-			.slash-header h1 {
-				font-family: var(--font-serif-fancy);
-				line-height: 1.15;
+			.slash-header .slash-lede {
 				margin: 0;
 			}
-			.slash-lede {
-				margin: 0.75rem auto 0;
-				max-width: 46ch;
-				color: var(--color-text-muted);
-				font-size: var(--text-body);
-			}
+			/* The meta-line look of post dates. */
 			.slash-updated {
-				margin-top: 0.85rem;
-				font-family: var(--font-mono);
+				margin: 0.5rem 0 0;
 				font-size: var(--text-small);
-				letter-spacing: 0.02em;
+				font-weight: 500;
+				letter-spacing: 0.05em;
 				text-transform: uppercase;
 				color: var(--color-text-muted);
 			}
 
 			.slash-prose {
 				max-width: 68ch;
-				margin: 0 auto;
 				color: var(--color-text-main);
 			}
 			/* Same as an in-article h2: Agina at the section size, with the orange underline. */
@@ -123,7 +115,7 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 		<main>
 			<header class="slash-header">
 				<h1>{title}</h1>
-				{lede && <p class="slash-lede">{lede}</p>}
+				{lede && <p class="page-lede slash-lede">{lede}</p>}
 				{updated && (
 					<p class="slash-updated">Updated <FormattedDate date={updated} /></p>
 				)}
