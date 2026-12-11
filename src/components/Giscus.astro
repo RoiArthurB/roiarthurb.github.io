@@ -2,7 +2,13 @@
 import { GISCUS } from '../consts';
 ---
 
-<div class="giscus-wrapper">
+<section class="giscus-wrapper" aria-labelledby="comments-title" data-pagefind-ignore>
+	<h2 id="comments-title" class="giscus-title">Comments</h2>
+	{/* Shown until the comment frame appears: when giscus is blocked or JavaScript is off,
+	    this is the way to the thread instead of an empty space. */}
+	<p class="giscus-fallback">
+		Comments live in the site's <a href={`https://github.com/${GISCUS.repo}/discussions`} target="_blank" rel="noopener noreferrer">GitHub Discussions<span class="sr-only"> (opens in a new tab)</span></a>. If they don't appear here, you can read and join them there.
+	</p>
 	{/* The giscus script is built here so it starts in the site's theme (set in <head>),
 	    not the OS one: a dark site on a light OS used to show a white comment box. */}
 	<script is:inline define:vars={{ giscus: GISCUS }}>
@@ -27,7 +33,7 @@ import { GISCUS } from '../consts';
 		for (const [key, value] of Object.entries(attrs)) script.setAttribute(`data-${key}`, value);
 		document.currentScript.after(script);
 	</script>
-</div>
+</section>
 
 <script is:inline data-astro-rerun>
 	function syncGiscusTheme() {
@@ -50,5 +56,28 @@ import { GISCUS } from '../consts';
 		margin-top: 3rem;
 		padding-top: 2rem;
 		border-top: 1px solid var(--color-border);
+	}
+	/* Post-matter, like "Cite this post": Agina at title size, no orange underline. */
+	.giscus-title {
+		display: block;
+		margin: 0 0 1rem;
+		padding: 0;
+		border: 0;
+		font-size: var(--text-title);
+		font-weight: 400;
+		color: var(--color-text-main);
+	}
+	.giscus-fallback {
+		margin: 0;
+		font-size: var(--text-ui);
+		color: var(--color-text-muted);
+	}
+	.giscus-fallback a {
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+		text-underline-offset: 0.2em;
+	}
+	.giscus-wrapper:has(iframe.giscus-frame) .giscus-fallback {
+		display: none;
 	}
 </style>
