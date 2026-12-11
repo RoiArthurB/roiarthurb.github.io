@@ -335,8 +335,13 @@ import { url } from '../utils/paths';
     outline-offset: 0;
     border-color: var(--color-accent);
   }
-  :global(.search-preload__input::placeholder) {
-    opacity: 0.2;
+  /* Placeholder in the muted text colour, not faded: Pagefind's 0.2 opacity left it
+     near 1.5:1. Muted reaches 7:1 (light) and 4.8:1 (dark) on the field. The id in the
+     second selector outranks Pagefind's own rule. */
+  :global(.search-preload__input::placeholder),
+  :global(#pagefind__search .pagefind-ui__search-input::placeholder) {
+    color: var(--color-text-muted);
+    opacity: 1;
   }
   :global(.search-preload__status) {
     margin: 0;
