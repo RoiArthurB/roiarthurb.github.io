@@ -40,6 +40,8 @@ const pages = (await getCollection('slashes')).sort((a, b) =>
 			margin: 0;
 			padding: 0;
 			display: grid;
+			/* minmax(0, …): a long unbroken lede (a bare URL) must not widen the column. */
+			grid-template-columns: minmax(0, 1fr);
 			gap: 0.75rem;
 		}
 		ul.slash-index li {
@@ -77,6 +79,7 @@ const pages = (await getCollection('slashes')).sort((a, b) =>
 			color: var(--color-accent);
 		}
 		.slash-index-lede {
+			overflow-wrap: anywhere;
 			color: var(--color-text-muted);
 			font-size: var(--text-ui);
 		}
