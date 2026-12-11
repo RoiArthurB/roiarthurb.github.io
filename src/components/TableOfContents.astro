@@ -85,6 +85,18 @@ const toc = headings.filter(
       overflow-y: auto;
     }
 
+    /* A long list scrolls inside the sidebar: a short fade at an edge says more
+       entries are hidden past it (set by the script below). */
+    .toc-container.more-above {
+      mask-image: linear-gradient(to bottom, transparent, #000 2.5rem);
+    }
+    .toc-container.more-below {
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+    }
+    .toc-container.more-above.more-below {
+      mask-image: linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+    }
+
     .toc-inner {
       padding-left: 1rem;
       border-left: 1px solid var(--color-border);
@@ -241,6 +253,29 @@ const toc = headings.filter(
 <script>
   let observer: IntersectionObserver | undefined;
 
+  // The sidebar list scrolls on its own when it is taller than the window.
+  // Mark the edges that hide entries, for the fades in the styles above.
+  function markEdges(box: Element) {
+    const more = box.scrollHeight > box.clientHeight + 1;
+    box.classList.toggle("more-above", more && box.scrollTop > 1);
+    box.classList.toggle(
+      "more-below",
+      more && box.scrollTop + box.clientHeight < box.scrollHeight - 1,
+    );
+  }
+
+  // Keep the highlighted entry visible inside the sidebar list. Scrolls only the
+  // list, never the page, and leaves a little room so the entry clears the fade.
+  function keepInView(link: Element | null) {
+    const box = link?.closest(".toc-container");
+    if (!link || !box || box.scrollHeight <= box.clientHeight + 1) return;
+    const room = 40;
+    const l = link.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (l.top < b.top + room) box.scrollTop -= b.top + room - l.top;
+    else if (l.bottom > b.bottom - room) box.scrollTop += l.bottom - (b.bottom - room);
+  }
+
   function initTOC() {
     // 1. Disconnect previous observer to avoid leaks/duplicates
     if (observer) {
@@ -273,6 +308,7 @@ const toc = headings.filter(
           // Add active class to current
           desktopLink?.parentElement?.classList.add("active");
           mobileLink?.parentElement?.classList.add("active");
+          keepInView(desktopLink);
         }
       });
     };
@@ -289,6 +325,21 @@ const toc = headings.filter(
 
     document.querySelectorAll("h2, h3").forEach((heading) => {
       observer?.observe(heading);
+    });
+
+    const box = document.querySelector(".toc-container");
+    if (box) {
+      markEdges(box);
+      box.addEventListener("scroll", () => markEdges(box), { passive: true });
+    }
+  }
+
+  // The list's height follows the window's.
+  if (!(window as any).__tocEdgesResize) {
+    (window as any).__tocEdgesResize = true;
+    window.addEventListener("resize", () => {
+      const box = document.querySelector(".toc-container");
+      if (box) markEdges(box);
     });
   }
 
