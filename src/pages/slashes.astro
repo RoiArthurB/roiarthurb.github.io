@@ -19,14 +19,16 @@ const pages = (await getCollection('slashes')).sort((a, b) =>
 		{pages.map((page) => (
 			<li>
 				<a href={url(`/${page.id}`)}>
-					<span class="slash-index-title">{page.data.title}</span>
-					{page.data.lede && <span class="slash-index-lede">{page.data.lede}</span>}
-				</a>
-				{page.data.updatedDate && (
-					<span class="slash-index-date">
-						<FormattedDate date={page.data.updatedDate} />
+					<span class="slash-index-text">
+						<span class="slash-index-title">{page.data.title}</span>
+						{page.data.lede && <span class="slash-index-lede">{page.data.lede}</span>}
 					</span>
-				)}
+					{page.data.updatedDate && (
+						<span class="slash-index-date">
+							<FormattedDate date={page.data.updatedDate} />
+						</span>
+					)}
+				</a>
 			</li>
 		))}
 	</ul>
@@ -39,24 +41,25 @@ const pages = (await getCollection('slashes')).sort((a, b) =>
 			display: grid;
 			gap: 0.75rem;
 		}
-		.slash-index li {
+		/* The whole card is the link, so all of it reacts and all of it can be clicked. */
+		.slash-index a {
 			display: flex;
 			align-items: baseline;
 			justify-content: space-between;
 			gap: 1rem;
 			padding: 1rem 1.1rem;
 			border: 1px solid var(--color-border);
-			border-radius: 14px;
+			border-radius: 16px;
 			background: var(--color-bg-offset);
+			text-decoration: none;
+			color: var(--color-text-main);
 			transition: border-color 0.2s ease, transform 0.2s ease;
 		}
-		.slash-index li:hover {
+		.slash-index a:is(:hover, :focus-visible) {
 			border-color: var(--color-accent);
 			transform: translateY(-1px);
 		}
-		.slash-index a {
-			text-decoration: none;
-			color: var(--color-text-main);
+		.slash-index-text {
 			display: flex;
 			flex-direction: column;
 			gap: 0.2rem;
@@ -66,7 +69,7 @@ const pages = (await getCollection('slashes')).sort((a, b) =>
 			font-family: var(--font-serif);
 			font-size: var(--text-body);
 		}
-		.slash-index li:hover .slash-index-title {
+		.slash-index a:is(:hover, :focus-visible) .slash-index-title {
 			color: var(--color-accent);
 		}
 		.slash-index-lede {
@@ -82,8 +85,14 @@ const pages = (await getCollection('slashes')).sort((a, b) =>
 			color: var(--color-text-muted);
 		}
 
+		@media (prefers-reduced-motion: reduce) {
+			.slash-index a:is(:hover, :focus-visible) {
+				transform: none;
+			}
+		}
+
 		@media (max-width: 520px) {
-			.slash-index li {
+			.slash-index a {
 				flex-direction: column;
 				gap: 0.4rem;
 			}

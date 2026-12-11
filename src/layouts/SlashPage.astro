@@ -14,7 +14,9 @@ const fm = (Astro.props.frontmatter ?? Astro.props) as {
 	updatedDate?: string | Date;
 };
 
-const { title, description = SITE_DESCRIPTION, lede, updatedDate } = fm;
+const { title, lede, updatedDate } = fm;
+// An empty `description: ""` falls back too, so no page ships an empty meta description.
+const description = fm.description || SITE_DESCRIPTION;
 const updated = updatedDate ? new Date(updatedDate) : undefined;
 ---
 
@@ -26,8 +28,6 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 			.slash-header {
 				text-align: center;
 				margin: 1rem 0 2.5rem;
-				z-index: 0;
-				position: inherit;
 			}
 			.slash-header h1 {
 				font-family: var(--font-serif-fancy);
@@ -54,18 +54,23 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 				margin: 0 auto;
 				color: var(--color-text-main);
 			}
+			/* Same as an in-article h2: Agina at the section size, with the orange underline. */
 			.slash-prose :global(h2) {
 				font-family: var(--font-serif);
 				margin: 2.5rem 0 0.75rem;
-				font-size: var(--text-title);
 			}
 			.slash-prose :global(h3) {
 				margin: 1.75rem 0 0.5rem;
 				font-size: var(--text-lead);
 			}
+			/* Reading text, like an article: ink, not the muted colour of paragraphs on listing pages. */
 			.slash-prose :global(p) {
+				color: var(--color-text-main);
 				line-height: 1.7;
 				margin: 0 0 1.25rem;
+			}
+			.slash-prose :global(blockquote p) {
+				color: inherit;
 			}
 			.slash-prose :global(a) {
 				color: var(--color-accent);
