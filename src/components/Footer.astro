@@ -40,7 +40,8 @@ const cvHref = CV_URL ? url(CV_URL) : null;
             </div>
         </div>
 
-        <div class="footer-col">
+        {/* Kept empty on desktop as a spacer (owner decision); dropped under 900px. */}
+        <div class="footer-col footer-spacer">
         <!-- 
             <h2>Quick Links</h2>
             <ul>
@@ -278,11 +279,11 @@ const cvHref = CV_URL ? url(CV_URL) : null;
 	.site-footer {
 		background-color: var(--color-bg-offset);
 		color: var(--color-text-main);
-		padding: 4rem 1rem;
+		/* The bottom clears a phone's home indicator. */
+		padding: 4rem 1rem max(1.5rem, env(safe-area-inset-bottom));
         margin-top: auto;
         transition: background-color 0.3s ease;
         position: relative;
-        padding-bottom: 0.5% !important;
 	}
 
     .site-footer::before {
@@ -296,8 +297,9 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         opacity: 0.6;
     }
 
+    /* Same text edge as main: its 960px box less its 1rem side padding. */
     .footer-content {
-        max-width: var(--max-width);
+        max-width: calc(var(--max-width) - 2rem);
         margin: 0 auto;
         display: grid;
         grid-template-columns: 2fr 1fr 1fr 1fr;
@@ -311,13 +313,14 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         font-size: var(--text-title);
         font-weight: bold;
         line-height: 1.2;
-        margin-top: 1.5rem;
+        /* Top-aligned with the CONTACT and CONNECT labels. */
+        margin-top: 0;
         margin-bottom: 1rem;
         color: var(--color-accent);
     }
     .footer-col h2 {
         display: block;
-        margin-top: 1.33em;
+        margin-top: 0.4rem;
         padding-bottom: 0;
         border-bottom: none;
         line-height: 1.2;
@@ -383,13 +386,21 @@ const cvHref = CV_URL ? url(CV_URL) : null;
             grid-template-columns: 1fr 1fr;
             gap: 2rem;
         }
+        /* Contact and Connect then share the row under the name. */
+        .footer-spacer {
+            display: none;
+        }
         .brand-col {
             grid-column: span 2;
         }
 	}
     @media (max-width: 600px) {
+        .site-footer {
+            padding-top: 2.5rem;
+        }
         .footer-content {
             grid-template-columns: 1fr;
+            gap: 1.5rem;
             text-align: center;
         }
         .brand-col {
@@ -507,10 +518,12 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         transform: translateY(-2px);
     }
 
+    /* Inside the content column, with room between it and the columns above. */
     .footer-credit {
+        max-width: calc(var(--max-width) - 2rem);
+        margin: 2.5rem auto 0;
         text-align: center;
-        margin-top: 0.25rem;
-        padding-top: 0.5rem;
+        padding-top: 1rem;
         border-top: 1px solid var(--color-border);
         font-size: var(--text-small);
         color: var(--color-text-main);
