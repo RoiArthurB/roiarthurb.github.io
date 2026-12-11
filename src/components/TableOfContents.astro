@@ -91,15 +91,23 @@ const toc = headings.filter(
     }
   }
 
-  .toc-title {
+  /* The label look, the same in the sidebar and in the phone's fold-out:
+     Atkinson, small capitals, no orange section underline. */
+  .toc-title,
+  .toc-mobile-summary {
+    font-family: var(--font-sans);
     font-weight: 700;
     font-size: var(--text-small);
-    margin-top: 0;
-    margin-bottom: 0.45rem;
     color: var(--color-text-main);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    font-family: var(--font-serif);
+  }
+  .toc-title {
+    display: block;
+    margin-top: 0;
+    margin-bottom: 0.45rem;
+    padding: 0;
+    border: 0;
   }
 
   .toc-list {
@@ -164,8 +172,6 @@ const toc = headings.filter(
     align-items: center;
     justify-content: space-between;
     padding: 1rem;
-    font-weight: 700;
-    color: var(--color-text-main);
     cursor: pointer;
     list-style: none;
   }
