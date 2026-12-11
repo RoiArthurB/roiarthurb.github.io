@@ -6,6 +6,7 @@ import Footer from '../../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
 import { url } from '../../utils/paths';
 import { getPublishedPosts } from '../../utils/posts';
+import { tagSlug } from '../../utils/tags';
 
 export async function getStaticPaths() {
 	// Already newest-first, and filtering preserves that order.
@@ -20,16 +21,26 @@ export async function getStaticPaths() {
 		if (group.length > 1) console.warn(`[tags] Near-duplicate tags: ${group.join(', ')}`);
 	}
 
-	return tags.map((tag) => ({
-		params: { tag },
-		props: {
-			posts: posts.filter((post) => post.data.tags?.includes(tag)),
-		},
-	}));
+	// One page per slug (/tags/meta-quest). Tags that share a slug share the page,
+	// titled with the spelling most posts use.
+	const bySlug = Map.groupBy(tags, tagSlug);
+	const pages = [...bySlug].map(([slug, variants]) => {
+		const tagged = posts.filter((post) => post.data.tags?.some((t) => variants.includes(t)));
+		const uses = (v: string) => tagged.filter((post) => post.data.tags?.includes(v)).length;
+		const name = [...variants].sort((a, b) => uses(b) - uses(a))[0];
+		return { params: { tag: slug }, props: { name, posts: tagged, redirectTo: undefined } };
+	});
+
+	// The old addresses (/tags/LLM, /tags/meta%20quest) still lead to the page.
+	const redirects = tags
+		.filter((tag) => tag !== tagSlug(tag) && !bySlug.has(tag))
+		.map((tag) => ({ params: { tag }, props: { name: tag, posts: [], redirectTo: tagSlug(tag) } }));
+
+	return [...pages, ...redirects];
 }
 
-const { tag } = Astro.params;
-const { posts } = Astro.props;
+const { name: tag, posts, redirectTo } = Astro.props;
+if (redirectTo) return Astro.redirect(url(`/tags/${redirectTo}`), 301);
 ---
 
 <!doctype html>

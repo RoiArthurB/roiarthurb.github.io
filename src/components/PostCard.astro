@@ -5,6 +5,7 @@ import AuthorLink from './AuthorLink.astro';
 import FormattedDate from './FormattedDate.astro';
 import LinkIcon from './LinkIcon.astro';
 import { url } from '../utils/paths';
+import { tagHref } from '../utils/tags';
 import { postLink } from '../utils/posts';
 import { languageName, partLang } from '../utils/lang';
 
@@ -43,7 +44,7 @@ const titleLang = partLang(lang);
                     <span class="meta-divider" aria-hidden="true">&bull;</span>
                     <span class="blog-tags">
                         {tags.map((tag) => (
-                            <a href={url(`/tags/${encodeURIComponent(tag)}`)}>#{tag}</a>
+                            <a href={tagHref(tag)}>#{tag}</a>
                         ))}
                     </span>
                 </>

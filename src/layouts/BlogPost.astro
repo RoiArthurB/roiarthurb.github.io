@@ -14,6 +14,7 @@ import CitePost from '../components/CitePost.astro';
 import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
 import { getPostAuthors } from '../utils/authors';
 import { url } from '../utils/paths';
+import { tagHref } from '../utils/tags';
 
 type Props = CollectionEntry<'blog'>['data'] & { id?: string, headings?: { depth: number; slug: string; text: string }[], toc?: boolean, comments?: boolean, readingTime?: number };
 
@@ -585,9 +586,9 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 									</div>
 								)}
 								{tags && tags.length > 0 && (
-									<div class="blog-tags" style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem;">
+									<div class="blog-tags" data-pagefind-ignore style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem;">
 										{tags.map((tag) => (
-											<a href={url(`/tags/${encodeURIComponent(tag)}`)} style="text-decoration: none; font-size: var(--text-small); font-weight: 600; color: var(--color-accent); background: var(--color-bg-offset); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border);">
+											<a href={tagHref(tag)} style="text-decoration: none; font-size: var(--text-small); font-weight: 600; color: var(--color-accent); background: var(--color-bg-offset); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border);">
 												#{tag}
 											</a>
 										))}

@@ -174,7 +174,11 @@ export default defineConfig({
 	base: process.env.BASE_PATH || '/',
 	integrations: [
 		mdx(),
-		sitemap(),
+		sitemap({
+			// Tag addresses that aren't a slug (/tags/LLM/, /tags/meta%20quest/) are only
+			// redirects to the slug page (/tags/llm/), so search engines shouldn't list them.
+			filter: (page) => !/\/tags\/[^/]*[^a-z0-9/-][^/]*\/$/.test(page),
+		}),
 		fetchAvatarsIntegration(),
 	],
 	markdown: {

@@ -1,5 +1,6 @@
 ---
 import "@pagefind/default-ui/css/ui.css";
+import { url } from '../utils/paths';
 ---
 
 <div id="search-overlay" class="search-overlay hidden">
@@ -23,7 +24,12 @@ import "@pagefind/default-ui/css/ui.css";
               </p>
             </div>
           ) : (
-            <div id="pagefind__search" />
+            <>
+              <div id="pagefind__search" />
+              <p id="search-empty-hint" class="search-empty-hint" hidden>
+                Try a shorter or different word, or browse the <a href={url('/archive')}>Archive</a> or the <a href={url('/tags')}>Tags</a>.
+              </p>
+            </>
           )
         }
       </div>
@@ -33,6 +39,10 @@ import "@pagefind/default-ui/css/ui.css";
 
 <script>
   let searchAbort: AbortController | undefined;
+  // The loaded Pagefind UI, kept so a later open can start a search in it.
+  // (triggerSearch exists in Pagefind's UI but is missing from its type definitions.)
+  type SearchUI = { triggerSearch(term: string): void };
+  let pagefindUI: SearchUI | undefined;
 
   function setupSearch() {
     if (searchAbort) searchAbort.abort();
@@ -49,7 +59,9 @@ import "@pagefind/default-ui/css/ui.css";
     let returnFocusTo: Element | null = null;
 
     // Arrow functions, so TypeScript keeps knowing that `overlay` isn't null inside them.
-    const openSearch = () => {
+    // An `open-search` event may carry a query to start with (the 404 page sends one).
+    const openSearch = (event?: Event) => {
+      const query = event instanceof CustomEvent ? String(event.detail?.query ?? "") : "";
       if (!overlay.classList.contains("hidden")) return;
       returnFocusTo = document.activeElement;
       overlay.classList.remove("hidden");
@@ -61,18 +73,32 @@ import "@pagefind/default-ui/css/ui.css";
       if (searchContainer) delete searchContainer.dataset.failed;
 
       if (needsInit && !import.meta.env.DEV) {
+        // A stand-in box, shown and focused at once: what is typed while Pagefind loads
+        // lands here and is handed over, instead of going nowhere.
+        const preload = document.createElement("div");
+        preload.className = "search-preload";
+        preload.innerHTML =
+          '<input class="search-preload__input" type="text" placeholder="Search" aria-label="Search" autocomplete="off" spellcheck="false" />' +
+          '<p class="search-preload__status" role="status">Loading search…</p>';
+        searchContainer.replaceChildren(preload);
+        const preloadInput = preload.querySelector("input");
+        if (preloadInput && query) preloadInput.value = query;
+        preloadInput?.focus();
+
         const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
         onIdle(async () => {
           try {
             const { PagefindUI } = await import("@pagefind/default-ui");
+            const typed = preloadInput?.value ?? "";
             searchContainer.replaceChildren();
-            new PagefindUI({
+            const ui = (pagefindUI = new PagefindUI({
               baseUrl: import.meta.env.BASE_URL,
               bundlePath: import.meta.env.BASE_URL.replace(/\/$/, "") + "/pagefind/",
               element: "#pagefind__search",
               showImages: false,
               showSubResults: true,
-            });
+            }) as unknown as SearchUI);
+            if (typed) ui.triggerSearch(typed);
           } catch {
             // Offline or a dropped connection: say so instead of leaving a blank panel.
             // data-failed makes the next open retry the load.
@@ -85,20 +111,34 @@ import "@pagefind/default-ui/css/ui.css";
             closeBtn?.focus();
             return;
           }
-          const searchInput = overlay.querySelector<HTMLElement>(".pagefind-ui__search-input");
-          if (searchInput) {
+          // Only take focus if the panel is still open.
+          const searchInput = overlay.querySelector<HTMLInputElement>(".pagefind-ui__search-input");
+          if (searchInput && !overlay.classList.contains("hidden")) {
             searchInput.focus();
+            const end = searchInput.value.length;
+            searchInput.setSelectionRange(end, end);
           }
         });
       } else {
+        if (query) pagefindUI?.triggerSearch(query);
         requestAnimationFrame(() => {
-          const searchInput = overlay.querySelector<HTMLElement>(".pagefind-ui__search-input");
+          const searchInput = overlay.querySelector<HTMLElement>(".pagefind-ui__search-input, .search-preload__input");
           if (searchInput) {
             searchInput.focus();
           }
         });
       }
     };
+
+    // "No results" alone is a dead end: show a hint under it, with ways to browse instead.
+    const searchRoot = document.getElementById("pagefind__search");
+    const emptyHint = document.getElementById("search-empty-hint");
+    if (searchRoot && emptyHint) {
+      new MutationObserver(() => {
+        const message = searchRoot.querySelector(".pagefind-ui__message")?.textContent ?? "";
+        emptyHint.hidden = !message.startsWith("No results");
+      }).observe(searchRoot, { childList: true, subtree: true, characterData: true });
+    }
 
     const closeSearch = () => {
       overlay.classList.add("hidden");
@@ -255,6 +295,62 @@ import "@pagefind/default-ui/css/ui.css";
     flex: 1;
     min-height: 0;
   }
+  /* The stand-in box looks like Pagefind's own input, so nothing jumps when it swaps in. */
+  :global(.search-preload) {
+    position: relative;
+  }
+  :global(.search-preload::before) {
+    content: "";
+    position: absolute;
+    top: calc(23px * var(--pagefind-ui-scale));
+    left: calc(20px * var(--pagefind-ui-scale));
+    width: calc(18px * var(--pagefind-ui-scale));
+    height: calc(18px * var(--pagefind-ui-scale));
+    background-color: var(--pagefind-ui-text);
+    opacity: 0.7;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cline x1='21' y1='21' x2='15' y2='15'/%3E%3C/svg%3E") center / 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cline x1='21' y1='21' x2='15' y2='15'/%3E%3C/svg%3E") center / 100% no-repeat;
+    pointer-events: none;
+  }
+  :global(.search-preload__input) {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    height: calc(64px * var(--pagefind-ui-scale));
+    padding: 0 calc(70px * var(--pagefind-ui-scale)) 0 calc(54px * var(--pagefind-ui-scale));
+    border: var(--pagefind-ui-border-width) solid var(--pagefind-ui-border);
+    border-radius: var(--pagefind-ui-border-radius);
+    background-color: var(--color-bg-offset);
+    color: var(--color-text-main);
+    font-family: var(--pagefind-ui-font);
+    font-size: calc(21px * var(--pagefind-ui-scale));
+    font-weight: 700;
+    appearance: none;
+  }
+  :global(.search-preload__input:focus) {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+  :global(.search-preload__input::placeholder) {
+    opacity: 0.2;
+  }
+  :global(.search-preload__status) {
+    margin: 0;
+    padding: calc(20px * var(--pagefind-ui-scale)) 0;
+    font-size: var(--text-ui);
+    color: var(--color-text-muted);
+  }
+  .search-empty-hint {
+    margin: 0;
+    font-size: var(--text-ui);
+    color: var(--color-text-muted);
+  }
+  .search-empty-hint a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+    text-underline-offset: 0.2em;
+  }
+
   .search-dev-msg {
     text-align: center;
     padding: 2rem 0;

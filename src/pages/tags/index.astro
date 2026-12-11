@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
 import { url } from '../../utils/paths';
+import { tagHref } from '../../utils/tags';
 import { getPublishedPosts } from '../../utils/posts';
 
 const posts = await getPublishedPosts();
@@ -54,7 +55,7 @@ const tags = [...counts.entries()].sort(([a, m], [b, n]) => n - m || a.localeCom
             }
         </style>
 	</head>
-	<body>
+	<body data-pagefind-ignore>
 		<Header />
 		<main>
 			<h1>Tags</h1>
@@ -65,7 +66,7 @@ const tags = [...counts.entries()].sort(([a, m], [b, n]) => n - m || a.localeCom
                 <ul class="tags-container">
                     {tags.map(([tag, count]) => (
                         <li>
-                            <a href={url(`/tags/${encodeURIComponent(tag)}`)} class="tag-pill">
+                            <a href={tagHref(tag)} class="tag-pill">
                                 #{tag}<span class="sr-only"> ({count} {count === 1 ? 'post' : 'posts'})</span><span class="tag-count" aria-hidden="true">{count}</span>
                             </a>
                         </li>

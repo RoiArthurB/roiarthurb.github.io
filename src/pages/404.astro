@@ -4,6 +4,15 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE, CV_URL } from '../consts';
 import { url } from '../utils/paths';
+import { getPublishedPosts } from '../utils/posts';
+import { tagSlug } from '../utils/tags';
+
+// Every tag page, by slug: a mistyped tag address (/tags/Linux, /tags/meta_quest) can
+// then point to the right one.
+const tagPages: Record<string, string> = {};
+for (const tag of (await getPublishedPosts()).flatMap((post) => post.data.tags || [])) {
+  tagPages[tagSlug(tag)] ??= tag;
+}
 ---
 
 <!doctype html>
@@ -101,6 +110,15 @@ import { url } from '../utils/paths';
         color: var(--color-text-muted);
         font-size: var(--text-body);
       }
+      /* Shown only when the address is a misspelt tag. */
+      .not-found-hint {
+        margin-top: 0.75rem;
+      }
+      .not-found-hint a {
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+        text-underline-offset: 0.2em;
+      }
 
       .actions {
         margin-top: 1.5rem;
@@ -186,7 +204,7 @@ import { url } from '../utils/paths';
     </style>
   </head>
 
-  <body>
+  <body data-pagefind-ignore>
     <Header />
     <main>
       <section class="not-found-wrap">
@@ -200,6 +218,7 @@ import { url } from '../utils/paths';
               The page you requested does not exist, may have been moved, or the link is outdated.
               Use one of the shortcuts below to continue exploring.
             </p>
+            <p class="desc not-found-hint" hidden>Looking for <a href=""></a>?</p>
 
             <div class="actions">
               <a class="btn" href={url('/')}>Return Home</a>
@@ -223,9 +242,29 @@ import { url } from '../utils/paths';
     </main>
     <Footer />
 
-    <script>
+    <script is:inline define:vars={{ tagPages, base: url('/') }}>
+      // The missing address, without the site's base path and slashes at either end.
+      let raw = location.pathname;
+      try { raw = decodeURIComponent(raw); } catch {}
+      const path = raw.slice(base.length - 1).replace(/^\/+|\/+$/g, '');
+      const slug = (text) =>
+        text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+      // A tag address that only differs in spelling: point to the real page.
+      const tagMatch = path.match(/^tags\/(.+)$/);
+      const tagName = tagMatch && tagPages[slug(tagMatch[1])];
+      const hint = document.querySelector('.not-found-hint');
+      if (tagName && hint) {
+        const link = hint.querySelector('a');
+        link.href = `${base}tags/${slug(tagName)}`;
+        link.textContent = `#${tagName}`;
+        hint.hidden = false;
+      }
+
+      // Search starts with the words of the missing address's last part.
+      const words = (path.split('/').pop() || '').replace(/\.html?$/, '').replace(/[-_+.]+/g, ' ').trim();
       document.querySelector('.not-found-search')?.addEventListener('click', () => {
-        document.dispatchEvent(new CustomEvent('open-search'));
+        document.dispatchEvent(new CustomEvent('open-search', { detail: { query: words } }));
       });
     </script>
   </body>

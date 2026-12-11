@@ -16,7 +16,7 @@ const toc = headings.filter(
 {/* Desktop Sidebar */}
 {
   !mobile && toc.length > 0 && (
-    <nav class="toc-container">
+    <nav class="toc-container" data-pagefind-ignore>
       <div class="toc-inner">
         <h2 class="toc-title">Table of Contents</h2>
         <ul class="toc-list">
@@ -34,7 +34,7 @@ const toc = headings.filter(
 {/* Mobile Inline Details */}
 {
   mobile && toc.length > 0 && (
-    <details class="toc-mobile-details" {...(open ? { open: true } : {})}>
+    <details class="toc-mobile-details" data-pagefind-ignore {...(open ? { open: true } : {})}>
       <summary class="toc-mobile-summary">
         Table of Contents
         <svg
