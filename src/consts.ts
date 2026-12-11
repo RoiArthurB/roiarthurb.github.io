@@ -18,8 +18,11 @@ export const CONTENT_LICENSE = {
   url: 'https://creativecommons.org/licenses/by/4.0/',
 };
 
+// Rogue Scholar archives the posts and gives them DOIs. Owner's profile page there.
+export const ROGUE_SCHOLAR_URL = 'https://rogue-scholar.org/people/0000-0001-7220-449X';
+
 export const CONTACT = {
-  organization: 'Arthur Brugière',
+  organization: 'ACROSS Lab (IRD)',
   addressLines: [
     'Hanoi, Vietnam',
   ],

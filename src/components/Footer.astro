@@ -5,6 +5,7 @@ import {
   CONTENT_LICENSE,
   CV_URL,
   FOOTER_CREDIT,
+  ROGUE_SCHOLAR_URL,
   SITE_DESCRIPTION,
   SITE_TITLE,
   SOCIAL_LINKS,
@@ -36,7 +37,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
                 {SITE_DESCRIPTION}
             </p>
             <div class="copyright">
-                &copy; {today.getFullYear()} {SITE_TITLE}.<br/>Notebook posts under <a href={CONTENT_LICENSE.url} rel="license noopener" target="_blank">{CONTENT_LICENSE.name}<span class="sr-only"> (opens in a new tab)</span></a>.
+                &copy; {today.getFullYear()} {SITE_TITLE}.<br/>Notebook posts under <a href={CONTENT_LICENSE.url} rel="license noopener" target="_blank">{CONTENT_LICENSE.name}<span class="sr-only"> (opens in a new tab)</span></a>, archived with DOIs on <a href={ROGUE_SCHOLAR_URL} target="_blank" rel="noopener">Rogue Scholar<span class="sr-only"> (opens in a new tab)</span></a>.
             </div>
         </div>
 
@@ -65,10 +66,10 @@ const cvHref = CV_URL ? url(CV_URL) : null;
                     </>
                 ))}
             </address>
-            <p style="margin-top: 1rem;">
+            <p class="footer-email">
                 {CONTACT.emails.map((email) => (
                     <>
-                        <a href={`mailto:${email}`} style="text-decoration: underline;">{email}</a><br/>
+                        <a href={`mailto:${email}`}>{email}</a><br/>
                     </>
                 ))}
             </p>
@@ -100,7 +101,7 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         </div>
     </div>
     <div class="footer-credit">
-        Based on <a href={FOOTER_CREDIT.sourceUrl} target="_blank" rel="noopener noreferrer">{FOOTER_CREDIT.designerName} - Astro Scholar<span class="sr-only"> (opens in a new tab)</span></a> design
+        Design based on <a href={FOOTER_CREDIT.sourceUrl} target="_blank" rel="noopener noreferrer">Astro Scholar<span class="sr-only"> (opens in a new tab)</span></a> by <a href={FOOTER_CREDIT.designerUrl} target="_blank" rel="noopener noreferrer">{FOOTER_CREDIT.designerName}<span class="sr-only"> (opens in a new tab)</span></a>
     </div>
     <script is:inline async src="https://gc.zgo.at/count.js" data-goatcounter="https://arthurbrugiere.goatcounter.com/count"></script>
 </footer>
@@ -345,6 +346,14 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         color: inherit;
         text-decoration: underline;
     }
+    .footer-email {
+        margin: 1rem 0 0;
+        font-size: var(--text-ui);
+        line-height: 1.6;
+    }
+    .footer-col .footer-email a {
+        text-decoration: underline;
+    }
     address {
         font-style: normal;
         font-size: var(--text-ui);
@@ -525,15 +534,15 @@ const cvHref = CV_URL ? url(CV_URL) : null;
         padding-top: 1rem;
         border-top: 1px solid var(--color-border);
         font-size: var(--text-small);
-        color: var(--color-text-main);
-        line-height: 1.2;
+        color: var(--color-text-muted);
+        line-height: 1.5;
     }
     .footer-credit a {
         color: var(--color-accent);
         text-decoration: none;
+        white-space: nowrap;
     }
     .footer-credit a:hover {
-        color: var(--color-text-main);
         text-decoration: underline;
     }
     
