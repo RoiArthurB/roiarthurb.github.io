@@ -135,6 +135,7 @@ const titleLang = partLang(lang);
         flex: 1;
         order: 1;
         padding-right: 1rem;
+        container: post-card / inline-size;
     }
     /* Keeps the global h2 orange line, under the title's last line only, from the
        left edge to the last word, so it never runs past the text of a wrapped title. */
@@ -266,25 +267,30 @@ const titleLang = partLang(lang);
             aspect-ratio: 16/9;
             box-shadow: var(--shadow-sm);
         }
+        /* Full width: as a size container it no longer takes its content's width. */
         .blog-content {
+            width: 100%;
             padding-right: 0;
         }
         .blog-title {
             font-size: var(--text-title);
         }
-        /* No "•" on phones, where any of them could be left hanging at the end of a
-           line; the pills and the tags' own row keep the parts apart. Tags go last. */
+        /* Bigger touch targets for the small links. */
+        .blog-tags a,
+        .secondary-link {
+            padding-block: 0.3rem;
+        }
+    }
+    /* When the text column is narrow (phones, and windows under ~1000px), the meta
+       line wraps: drop the "•", which could be left hanging at the end of a line,
+       and give the tags their own row at the end. The pills keep the rest apart. */
+    @container post-card (max-width: 560px) {
         .meta-divider { display: none; }
         .blog-meta { column-gap: 0.75rem; }
         .blog-tags {
             order: 1;
             flex-basis: 100%;
             gap: 0.25rem 0.85rem;
-        }
-        /* Bigger touch targets for the small links. */
-        .blog-tags a,
-        .secondary-link {
-            padding-block: 0.3rem;
         }
     }
     /* On phones a shorter thumbnail (as on Projects) brings the title up. */
