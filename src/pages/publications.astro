@@ -5,10 +5,45 @@ import Footer from '../components/Footer.astro';
 import PublicationEntry from '../components/PublicationEntry.astro';
 import { SITE_TITLE } from '../consts';
 import bibFileRaw from '../data/publications.bib?raw';
+import serviceData from '../data/service.json';
 import { parsePublications, workYear } from '../utils/bibtex';
 import { url } from '../utils/paths';
 
 const publications = parsePublications(bibFileRaw);
+
+/** Committees (src/data/service.json): one entry per event, listed under each of its roles. */
+interface ServiceEntry {
+	event: string;
+	year: number;
+	url: string;
+	roles: string[];
+	/** A word after the event, e.g. "local" for a local organising committee. */
+	note?: string;
+}
+
+// Column order on the card; a column with no entries is left out.
+const serviceRoles: Record<string, string> = {
+	programme: 'Programme committees',
+	organising: 'Organising committees',
+	steering: 'Steering committees',
+};
+
+const service = serviceData as ServiceEntry[];
+for (const entry of service) {
+	for (const role of entry.roles) {
+		if (!(role in serviceRoles)) {
+			throw new Error(`service.json: "${entry.event}" has an unknown role "${role}" (expected ${Object.keys(serviceRoles).join(', ')})`);
+		}
+	}
+}
+const serviceGroups = Object.entries(serviceRoles)
+	.map(([role, label]) => ({
+		label,
+		entries: service.filter((entry) => entry.roles.includes(role)).sort((a, b) => b.year - a.year),
+	}))
+	.filter((group) => group.entries.length > 0);
+// The site is static: an event stops being "upcoming" at the first build after its year.
+const buildYear = new Date().getFullYear();
 
 // Already sorted newest first; entries without a numeric year sort last.
 const yearGroups: { year: string; entries: typeof publications }[] = [];
@@ -47,6 +82,31 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 					{/* Each entry carries COinS data (PublicationEntry.astro). */}
 					<br/><span>Zotero can import every entry from this page.</span>
 				</nav>
+			)}
+
+			{serviceGroups.length > 0 && (
+				<section class="service-card" id="committees" aria-labelledby="committees-title">
+					<h2 id="committees-title">Committees</h2>
+					<div class="service-cols">
+						{serviceGroups.map(({ label, entries }) => (
+							<div>
+								<h3>{label}</h3>
+								<ul>
+									{entries.map((entry) => (
+										<li>
+											<span class="service-year">{entry.year}</span>
+											<span>
+												<a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.event}<span class="sr-only"> (external, opens in a new tab)</span></a>
+												{entry.note && <span class="service-note"> ({entry.note})</span>}
+												{entry.year > buildYear && <span class="service-upcoming">Upcoming</span>}
+											</span>
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</div>
+				</section>
 			)}
 
 			<div class="publication-list">
@@ -121,5 +181,69 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 				});
 			}
 		</script>
+
+		<style>
+			/* Committees: a card above the papers, so it isn't lost under the whole list. */
+			.service-card {
+				margin: -1rem 0 2.5rem;
+				padding: 1.1rem 1.4rem 1.2rem;
+				background: var(--color-bg-offset);
+				border: 1px solid var(--color-border);
+				border-radius: var(--radius);
+			}
+			/* The label look, in place of the page's section-title h2. */
+			.service-card h2 {
+				margin: 0 0 0.8rem;
+				font-family: var(--font-sans);
+				font-size: var(--text-small);
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+			.service-cols {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+				gap: 1rem 2rem;
+			}
+			.service-card h3 {
+				margin: 0 0 0.35rem;
+				font-family: var(--font-sans);
+				font-size: var(--text-label);
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--color-text-muted);
+			}
+			.service-card ul {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+				font-size: var(--text-ui);
+			}
+			.service-card li {
+				display: flex;
+				gap: 0.75rem;
+				padding-block: 0.15rem;
+			}
+			.service-year,
+			.service-note {
+				color: var(--color-text-muted);
+			}
+			.service-year {
+				font-variant-numeric: tabular-nums;
+			}
+			.service-upcoming {
+				margin-left: 0.4rem;
+				padding: 0.1rem 0.4rem;
+				border-radius: 4px;
+				font-size: var(--text-label);
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				white-space: nowrap;
+				color: var(--color-accent-deep);
+				background: var(--color-accent-light);
+			}
+		</style>
 	</body>
 </html>
