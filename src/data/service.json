@@ -1,28 +1,28 @@
 [
   {
-    "event": "MABS 2027",
+    "series": "MABS",
     "year": 2027,
     "end": "2027-05-03",
     "url": "https://mabsworkshop.github.io/organization/",
     "roles": ["organising"]
   },
   {
-    "event": "GAMA Days 2026",
+    "series": "GAMA Days",
     "year": 2026,
     "end": "2026-11-25",
     "url": "https://gama-platform.org/gama-days-2026/committee/",
-    "roles": ["programme", "organising"]
+    "roles": ["steering", "programme"]
   },
   {
-    "event": "GAMA Days 2024",
+    "series": "GAMA Days",
     "year": 2024,
     "url": "https://gama-platform.org/gama.resources/Gama-Days-2024/",
-    "roles": ["programme", "organising"]
+    "roles": ["steering", "programme"]
   },
   {
-    "event": "GAMA Days 2022",
+    "series": "GAMA Days",
     "year": 2022,
     "url": "https://gama-platform.org/gama.resources/Gama-Days-2022/committee.html",
-    "roles": ["steering"]
+    "roles": ["organising"]
   }
 ]

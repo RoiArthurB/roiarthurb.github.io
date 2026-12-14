@@ -11,42 +11,39 @@ import { url } from '../utils/paths';
 
 const publications = parsePublications(bibFileRaw);
 
-/** Committees (src/data/service.json): one entry per event, listed under each of its roles. */
+/** Committees (src/data/service.json): one entry per event, shown as one line per series. */
 interface ServiceEntry {
-	event: string;
+	/** The conference, without the year: events of the same series share a line. */
+	series: string;
 	year: number;
 	url: string;
+	/** Shown after the year, in the order given. */
 	roles: string[];
-	/** A word after the event, e.g. "local" for a local organising committee. */
-	note?: string;
 	/** Last day of the event (YYYY-MM-DD). With it, the entry is marked "Upcoming" until that day is over. */
 	end?: string;
 }
 
-// Column order on the card; a column with no entries is left out.
-const serviceRoles: Record<string, string> = {
-	programme: 'Programme committees',
-	organising: 'Organising committees',
-	steering: 'Steering committees',
-};
+const serviceRoles = ['programme', 'organising', 'steering'];
 
 const service = serviceData as ServiceEntry[];
 for (const entry of service) {
+	const name = `${entry.series} ${entry.year}`;
 	if (entry.end !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(entry.end)) {
-		throw new Error(`service.json: "${entry.event}" has an end date "${entry.end}" that isn't YYYY-MM-DD`);
+		throw new Error(`service.json: "${name}" has an end date "${entry.end}" that isn't YYYY-MM-DD`);
 	}
 	for (const role of entry.roles) {
-		if (!(role in serviceRoles)) {
-			throw new Error(`service.json: "${entry.event}" has an unknown role "${role}" (expected ${Object.keys(serviceRoles).join(', ')})`);
+		if (!serviceRoles.includes(role)) {
+			throw new Error(`service.json: "${name}" has an unknown role "${role}" (expected ${serviceRoles.join(', ')})`);
 		}
 	}
 }
-const serviceGroups = Object.entries(serviceRoles)
-	.map(([role, label]) => ({
-		label,
-		entries: service.filter((entry) => entry.roles.includes(role)).sort((a, b) => b.year - a.year),
+// One line per series, newest event first; the series with the newest event comes first.
+const serviceSeries = [...new Set(service.map((entry) => entry.series))]
+	.map((series) => ({
+		series,
+		events: service.filter((entry) => entry.series === series).sort((a, b) => b.year - a.year),
 	}))
-	.filter((group) => group.entries.length > 0);
+	.sort((a, b) => b.events[0].year - a.events[0].year);
 // The build leaves out the badge of an event that is over; the script at the end of the page
 // removes it in the browser once the day is past, so it goes even if the site isn't rebuilt.
 // ISO dates compare as strings.
@@ -91,28 +88,29 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 				</nav>
 			)}
 
-			{serviceGroups.length > 0 && (
+			{serviceSeries.length > 0 && (
 				<section class="service-card" id="committees" aria-labelledby="committees-title">
 					<h2 id="committees-title">Committees</h2>
-					<div class="service-cols">
-						{serviceGroups.map(({ label, entries }) => (
-							<div>
-								<h3>{label}</h3>
-								<ul>
-									{entries.map((entry) => (
-										<li>
-											<span class="service-year">{entry.year}</span>
-											<span>
-												<a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.event}<span class="sr-only"> (external, opens in a new tab)</span></a>
-												{entry.note && <span class="service-note"> ({entry.note})</span>}
+					<ul>
+						{serviceSeries.map(({ series, events }) => (
+							<li>
+								<span class="service-series">{series}</span>
+								<span>
+									{events.map((entry, i) => (
+										<>
+											<span class="service-event">
+												<a href={entry.url} target="_blank" rel="noopener noreferrer"><span class="sr-only">{series} </span>{entry.year}<span class="sr-only"> (external, opens in a new tab)</span></a>
+												{entry.roles.length > 0 && <span class="service-roles"> ({entry.roles.join(' & ')})</span>}
 												{entry.end && entry.end >= buildDay && <span class="service-upcoming" data-until={entry.end}>Upcoming</span>}
+												{i < events.length - 1 && ','}
 											</span>
-										</li>
+											{i < events.length - 1 && ' '}
+										</>
 									))}
-								</ul>
-							</div>
+								</span>
+							</li>
 						))}
-					</div>
+					</ul>
 				</section>
 			)}
 
@@ -214,37 +212,33 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 				letter-spacing: 0.08em;
 				text-transform: uppercase;
 			}
-			.service-cols {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-				gap: 1rem 2rem;
-			}
-			.service-card h3 {
-				margin: 0 0 0.35rem;
-				font-family: var(--font-sans);
-				font-size: var(--text-label);
-				font-weight: 700;
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-				color: var(--color-text-muted);
-			}
 			.service-card ul {
 				margin: 0;
 				padding: 0;
 				list-style: none;
 				font-size: var(--text-ui);
 			}
+			/* The series name, then its years; on phones the years go under the name. */
 			.service-card li {
-				display: flex;
-				gap: 0.75rem;
-				padding-block: 0.15rem;
+				display: grid;
+				grid-template-columns: 7rem 1fr;
+				gap: 0.1rem 1rem;
+				padding-block: 0.2rem;
 			}
-			.service-year,
-			.service-note {
+			@media (max-width: 30em) {
+				.service-card li {
+					grid-template-columns: 1fr;
+				}
+			}
+			.service-series {
+				font-weight: 700;
+			}
+			/* A year never parts from its role: lines break only between events. */
+			.service-event {
+				white-space: nowrap;
+			}
+			.service-roles {
 				color: var(--color-text-muted);
-			}
-			.service-year {
-				font-variant-numeric: tabular-nums;
 			}
 			.service-upcoming {
 				margin-left: 0.4rem;
