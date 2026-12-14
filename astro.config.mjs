@@ -6,10 +6,19 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { rehypeGithubAlerts } from 'rehype-github-alerts';
 import { visit } from 'unist-util-visit';
+import githubLight from 'shiki/themes/github-light.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
+
+// github-light's orange (parameters, some variables) is 3.5:1 on its white code
+// background, under WCAG AA. A deeper orange of the same hue reaches 5.3:1. The dark
+// theme (Gruvbox) stays as it is: the owner accepted its colours.
+const githubLightAA = {
+	...githubLight,
+	colorReplacements: { '#e36209': '#b54a00' },
+};
 
 /** @type {import('rehype-github-alerts').DefaultBuildType} */
 const calloutBuild = (alertOptions, originalChildren) => {
@@ -211,7 +220,7 @@ export default defineConfig({
 	markdown: {
 		shikiConfig: {
 			themes: {
-				light: 'github-light',
+				light: githubLightAA,
 				dark: 'gruvbox-dark-medium',
 			},
 		},
