@@ -7,7 +7,7 @@ import { defineConfig } from 'astro/config';
 import { rehypeGithubAlerts } from 'rehype-github-alerts';
 import { visit } from 'unist-util-visit';
 import githubLight from 'shiki/themes/github-light.mjs';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -204,6 +204,86 @@ function fetchAvatarsIntegration() {
         }
     };
 }
+/**
+ * A post marked `publish: true` goes out to the feeds, the search index and Rogue Scholar,
+ * which archives it for good. Drafting leftovers must not go with it: `<claude>` notes,
+ * `[TODO…]` markers, and footnote references with no definition (they print as a
+ * literal `[^cpu]`). `astro build` stops on them; `astro dev` only warns, so a draft
+ * can still be previewed. Code blocks and inline code are skipped: a post may show
+ * these as examples.
+ *
+ * @returns {import('astro').AstroIntegration}
+ */
+function unfinishedPostsIntegration() {
+	const PUBLISHED = /^publish:\s*(?:true|True|TRUE)\s*(?:#.*)?$/m;
+	const FENCE = /^\s*(`{3,}|~{3,})/;
+	const INLINE_CODE = /(`+)(?:(?!\1).)+?\1/g;
+	const FOOTNOTE_DEF = /^ {0,3}\[\^([^\]\s]+)\]:/;
+	const FOOTNOTE_REF = /\[\^([^\]\s]+)\](?!:)/g;
+
+	/** @param {string} source @returns {string[]} the problems, one line each */
+	const findProblems = (source) => {
+		const lines = source.replace(/\r\n?/g, '\n').split('\n');
+		if (lines[0]?.trim() !== '---') return [];
+		const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
+		if (end < 0 || !PUBLISHED.test(lines.slice(1, end).join('\n'))) return [];
+
+		/** @type {string[]} */
+		const problems = [];
+		const defined = new Set();
+		/** @type {{ id: string, line: number }[]} */
+		const refs = [];
+		/** @type {string | undefined} the open fence, e.g. "```" */
+		let fence;
+		for (let i = end + 1; i < lines.length; i++) {
+			const raw = lines[i];
+			const fenceMark = raw.match(FENCE)?.[1];
+			if (fence) {
+				if (fenceMark && fenceMark[0] === fence[0] && fenceMark.length >= fence.length && raw.trim() === fenceMark) fence = undefined;
+				continue;
+			}
+			if (fenceMark) { fence = fenceMark; continue; }
+
+			const line = raw.replace(INLINE_CODE, (code) => ' '.repeat(code.length));
+			const n = i + 1;
+			if (/<\/?claude\b/i.test(line)) problems.push(`line ${n}: note for Claude (<claude>)`);
+			if (/\[\s*TODO\b/.test(line)) problems.push(`line ${n}: TODO marker`);
+			const def = line.match(FOOTNOTE_DEF);
+			if (def) defined.add(def[1].toLowerCase());
+			for (const match of line.slice(def ? def[0].length : 0).matchAll(FOOTNOTE_REF)) {
+				refs.push({ id: match[1], line: n });
+			}
+		}
+		for (const { id, line } of refs) {
+			if (!defined.has(id.toLowerCase())) problems.push(`line ${line}: footnote [^${id}] has no definition`);
+		}
+		return problems.sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
+	};
+
+	return {
+		name: 'unfinished-posts',
+		hooks: {
+			'astro:config:setup': async ({ command, logger }) => {
+				if (command !== 'build' && command !== 'dev') return;
+				const blogDir = resolve(process.cwd(), 'src/content/blog');
+				const files = (await readdir(blogDir, { recursive: true }))
+					.filter((file) => /\.mdx?$/.test(file))
+					.sort();
+				/** @type {string[]} */
+				const report = [];
+				for (const file of files) {
+					const problems = findProblems(await readFile(resolve(blogDir, file), 'utf-8'));
+					if (problems.length) report.push(`src/content/blog/${file}`, ...problems.map((p) => `  ${p}`));
+				}
+				if (!report.length) return;
+				const message = `Published posts with drafting leftovers. Fix them, or set \`publish: false\` until they're ready:\n${report.join('\n')}`;
+				if (command === 'build') throw new Error(message);
+				logger.warn(message);
+			},
+		},
+	};
+}
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://arthurbrugiere.fr',
@@ -216,6 +296,7 @@ export default defineConfig({
 			filter: (page) => !/\/tags\/[^/]*[^a-z0-9/-][^/]*\/$/.test(page),
 		}),
 		fetchAvatarsIntegration(),
+		unfinishedPostsIntegration(),
 	],
 	markdown: {
 		shikiConfig: {
