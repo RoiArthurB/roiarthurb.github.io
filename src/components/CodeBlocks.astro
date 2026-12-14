@@ -348,6 +348,7 @@
 			let resetTimer;
 			copyButton.addEventListener('click', async () => {
 				window.clearTimeout(resetTimer);
+				copyHint.hidden = false;
 				const status = getCopyStatus();
 				try {
 					await writeToClipboard(code.innerText || '');
@@ -355,16 +356,29 @@
 					copyLabel.textContent = 'Copied';
 					status.textContent = 'Code copied.';
 				} catch (error) {
+					// Select the code, so Ctrl+C (or the phone's copy menu) works straight away.
+					const selection = window.getSelection();
+					if (selection) {
+						const range = document.createRange();
+						range.selectNodeContents(code);
+						selection.removeAllRanges();
+						selection.addRange(range);
+					}
 					copyButton.dataset.state = 'failed';
-					copyLabel.textContent = 'Copy failed';
-					status.textContent = 'Copy failed. Select the code and copy it by hand.';
+					copyLabel.textContent = 'Selected: copy by hand';
+					// Not "Selected: copy by hand YAML code": the label already says it all.
+					copyHint.hidden = true;
+					status.textContent = 'Copy failed. The code is selected: copy it by hand.';
 					console.error('Failed to copy code block', error);
 				}
+				// Longer after a failure: time to read the hint (as the BibTeX copy on /publications).
+				const failed = copyButton.dataset.state === 'failed';
 				resetTimer = window.setTimeout(() => {
 					delete copyButton.dataset.state;
 					copyLabel.textContent = 'Copy';
+					copyHint.hidden = false;
 					status.textContent = '';
-				}, 1600);
+				}, failed ? 5000 : 1600);
 			});
 
 			wrapper.appendChild(label);
