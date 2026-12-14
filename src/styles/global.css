@@ -372,7 +372,7 @@ button.author-link {
 /* The site's own author in an author list: plain semibold ink, so a reader finds
    Arthur's position at a glance. It still opens the dialog; the dotted line shows on hover. */
 .author-link--self {
-	font-weight: 600;
+	font-weight: 600 !important;
 	border-bottom-color: transparent;
 }
 .author-link--self:is(:hover, :focus-visible) {
