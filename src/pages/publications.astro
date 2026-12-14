@@ -19,6 +19,8 @@ interface ServiceEntry {
 	roles: string[];
 	/** A word after the event, e.g. "local" for a local organising committee. */
 	note?: string;
+	/** Last day of the event (YYYY-MM-DD). With it, the entry is marked "Upcoming" until that day is over. */
+	end?: string;
 }
 
 // Column order on the card; a column with no entries is left out.
@@ -30,6 +32,9 @@ const serviceRoles: Record<string, string> = {
 
 const service = serviceData as ServiceEntry[];
 for (const entry of service) {
+	if (entry.end !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(entry.end)) {
+		throw new Error(`service.json: "${entry.event}" has an end date "${entry.end}" that isn't YYYY-MM-DD`);
+	}
 	for (const role of entry.roles) {
 		if (!(role in serviceRoles)) {
 			throw new Error(`service.json: "${entry.event}" has an unknown role "${role}" (expected ${Object.keys(serviceRoles).join(', ')})`);
@@ -42,8 +47,10 @@ const serviceGroups = Object.entries(serviceRoles)
 		entries: service.filter((entry) => entry.roles.includes(role)).sort((a, b) => b.year - a.year),
 	}))
 	.filter((group) => group.entries.length > 0);
-// The site is static: an event stops being "upcoming" at the first build after its year.
-const buildYear = new Date().getFullYear();
+// The build leaves out the badge of an event that is over; the script at the end of the page
+// removes it in the browser once the day is past, so it goes even if the site isn't rebuilt.
+// ISO dates compare as strings.
+const buildDay = new Date().toISOString().slice(0, 10);
 
 // Already sorted newest first; entries without a numeric year sort last.
 const yearGroups: { year: string; entries: typeof publications }[] = [];
@@ -98,7 +105,7 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 											<span>
 												<a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.event}<span class="sr-only"> (external, opens in a new tab)</span></a>
 												{entry.note && <span class="service-note"> ({entry.note})</span>}
-												{entry.year > buildYear && <span class="service-upcoming">Upcoming</span>}
+												{entry.end && entry.end >= buildDay && <span class="service-upcoming" data-until={entry.end}>Upcoming</span>}
 											</span>
 										</li>
 									))}
@@ -126,6 +133,13 @@ const yearId = (year: string) => `year-${year.toLowerCase()}`;
 		<Footer />
 
 		<script>
+			// An "Upcoming" badge stays until its event's last day is over, in the reader's time zone.
+			// 'en-CA' formats the date as YYYY-MM-DD, which compares with data-until as a string.
+			const today = new Date().toLocaleDateString('en-CA');
+			for (const badge of document.querySelectorAll<HTMLElement>('.service-upcoming[data-until]')) {
+				if ((badge.dataset.until ?? '') < today) badge.remove();
+			}
+
 			const RESET_AFTER_MS = 1600;
 			// Longer after a failure: time to read the hint and copy by hand.
 			const RESET_AFTER_FAILURE_MS = 5000;
