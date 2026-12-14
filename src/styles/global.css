@@ -51,6 +51,9 @@
 	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
 	--shadow-md: 0 4px 6px rgba(0, 0, 0, 0.08);
 	--shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+	/* Project and software cards: two faint layers, the same in both themes (not raised
+	   to 0.5 in dark mode like the steps above), so the cards stay quiet. */
+	--shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 	/* Dims the page behind the search panel and the author dialog, in both themes. */
 	--color-scrim: rgba(0, 0, 0, 0.6);
 }
