@@ -39,6 +39,33 @@ function rehypeTargetBlank() {
 	};
 }
 
+/** @param {import('hast').ElementContent} node */
+const hasContent = (node) =>
+	node.type === 'element' || (node.type === 'text' && node.value.trim() !== '');
+
+// A Markdown table often leaves its top-left header cell blank (a row-label column).
+// An empty <th> is announced as a blank header by screen readers, so it becomes a plain
+// <td>: still in the header row, and styled like the headers (BlogPost.astro). A header
+// row that is blank everywhere is left alone: the layout hides it.
+function rehypeEmptyHeaderCells() {
+	/** @param {import('hast').Root} tree */
+	return (tree) => {
+		visit(tree, 'element', (node) => {
+			if (node.tagName !== 'thead') return;
+			for (const row of node.children) {
+				if (row.type !== 'element' || row.tagName !== 'tr') continue;
+				const cells = row.children.filter(
+					/** @returns {cell is import('hast').Element} */
+					(cell) => cell.type === 'element' && cell.tagName === 'th',
+				);
+				const isEmpty = (/** @type {import('hast').Element} */ cell) => !cell.children.some(hasContent);
+				if (cells.every(isEmpty)) continue;
+				for (const cell of cells) if (isEmpty(cell)) cell.tagName = 'td';
+			}
+		});
+	};
+}
+
 /**
  * Inline code that is one short token (`github-light`, `rehype-github-alerts`) gets a
  * class so CSS can keep it on one line: otherwise the browser breaks it after a hyphen
@@ -194,6 +221,7 @@ export default defineConfig({
 			rehypePlugins: [
 				[rehypeGithubAlerts, { build: calloutBuild }],
 				rehypeTargetBlank,
+				rehypeEmptyHeaderCells,
 				rehypeInlineCodeTokens,
 				rehypeLocalImages,
 			],

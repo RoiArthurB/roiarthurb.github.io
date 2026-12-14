@@ -302,7 +302,9 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				/* Figures of equal width, so numbers line up down a column. */
 				font-variant-numeric: tabular-nums;
 			}
-			.prose :global(th) {
+			/* thead td: a blank corner cell (made a <td> by rehypeEmptyHeaderCells) keeps the header look. */
+			.prose :global(th),
+			.prose :global(thead td) {
 				background: var(--color-accent-light);
 				color: var(--color-text-main);
 				border-bottom: 2px solid var(--color-accent);
