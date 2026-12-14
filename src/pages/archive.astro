@@ -30,17 +30,28 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
 	<head>
 		<BaseHead title={`Archive | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
         <style>
+            .archive-container {
+                /* Below the sticky site header, as the year headings on Publications. */
+                --archive-year-top: 4.5rem;
+            }
             /* Same year heading as Publications: muted Epical with a hairline to the edge. */
             .archive-year {
                 display: flex;
                 align-items: center;
                 gap: 1rem;
-                margin-top: 3rem;
-                margin-bottom: 1rem;
-                padding-bottom: 0;
                 font-size: var(--text-title);
                 color: var(--color-text-muted);
                 border-bottom: none;
+                /* Stays under the header while its year scrolls by, as on Publications, on the
+                   page's own background. The padding gives the posts sliding under it some
+                   room; the margins (3rem, 1rem before) are cut by as much, so nothing moves. */
+                position: sticky;
+                top: var(--archive-year-top);
+                /* Above the month labels: a month leaving the screen slides under its year. */
+                z-index: 2;
+                padding-block: 0.4rem;
+                background: var(--color-bg);
+                margin: 2.6rem 0 0.6rem;
             }
             .archive-year::after {
                 content: "";
@@ -50,14 +61,26 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
             }
             /* Months in the label look, a step below the posts they hold. */
             .archive-month {
-                margin-top: 1.5rem;
-                margin-bottom: 0.75rem;
+                /* Sticks just under its year (the year's line box plus its padding) while the
+                   month's posts scroll by; margins (1.5rem, 0.75rem before) cut by the padding. */
+                position: sticky;
+                top: calc(var(--archive-year-top) + var(--text-title) * 1.2 + 0.8rem);
+                z-index: 1;
+                padding-block: 0.25rem;
+                background: var(--color-bg);
+                margin-top: 1.25rem;
+                margin-bottom: 0.5rem;
                 font-family: var(--font-sans);
                 font-size: var(--text-small);
                 font-weight: 700;
                 text-transform: uppercase;
                 letter-spacing: 0.05em;
                 color: var(--color-text-muted);
+            }
+            /* The first month's margin merges with the year's, but the year's padding doesn't:
+               take it off here too, so the gap under the year stays 1.5rem. */
+            .archive-year + .month-section .archive-month {
+                margin-top: 0.85rem;
             }
             .archive-list {
                 list-style: none;
