@@ -225,6 +225,9 @@ h2 {
 	border-bottom: 2px solid var(--color-accent);
 	padding-bottom: 0.5rem;
 	display: inline-block;
+	/* An inline-block grows to fit its longest word: a long identifier in a heading
+	   would push the page sideways on phones. Capped, the word breaks instead. */
+	max-width: 100%;
 	font-family: var(--font-serif-fancy);
 }
 

@@ -77,6 +77,10 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
                 min-width: 6rem;
             }
             .archive-link {
+                /* A flex item won't shrink below its longest word: let a long title wrap
+                   inside the row (and the column on phones) instead of widening the page. */
+                min-width: 0;
+                max-width: 100%;
                 color: var(--color-text-main);
                 text-decoration: none;
                 font-size: var(--text-body);

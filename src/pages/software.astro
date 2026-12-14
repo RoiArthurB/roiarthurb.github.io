@@ -101,6 +101,8 @@ const codeLabel = (href: string) => codeHosts[new URL(href).hostname.replace(/^w
 			/* Keeps the global h2 orange underline, sized to the text (start, not stretched). */
 			.software-title {
 				justify-self: start;
+				/* A long single word breaks inside the column instead of overflowing the card. */
+				max-width: 100%;
 				font-family: var(--font-serif);
 				font-size: var(--text-title);
 				margin: 0 0 0.4rem;
