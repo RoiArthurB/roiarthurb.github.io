@@ -151,7 +151,7 @@ I wrote a small script so I wouldn't have to redo these by hand. I checked four 
 
 (1) Solo decode at *15.05 tok/s* is what Ollama gave a request running alone, so, as expected, this "new runner" costs me nothing per request: same engine, same Vulkan backend.
 
-(2) The scaling column is the point of the whole exercise: flat around 15 tok/s aggregate in Ollama  as it didn't have any concurrency, 28.4 here with three requests running. It's still climbing from two to three (+23%).[^3]
+(2) The scaling column is the point of the whole exercise: flat around 15 tok/s aggregate in Ollama  as it didn't have any concurrency, 28.4 here with three requests running. It's still climbing from two to three (+23%).
 
 <figure>
     <img src="/images/2026/08/llama-server-lfm-parallel-contention.webp" alt="Ollama flat at ~15 aggregate tok/s for 1, 2 or 3 concurrent requests; llama-server climbs to 14.4 / 23.1 / 28.4." />
