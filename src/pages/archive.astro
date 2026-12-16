@@ -82,6 +82,14 @@ const years = Object.keys(groupedPosts).map(Number).sort((a, b) => b - a);
             .archive-year + .month-section .archive-month {
                 margin-top: 0.85rem;
             }
+            /* On a short screen the header no longer sticks (Header.astro), and neither do
+               the year and month: together they would cover half of a page zoomed to 400%. */
+            @media (max-height: 30em) {
+                .archive-year,
+                .archive-month {
+                    position: static;
+                }
+            }
             .archive-list {
                 list-style: none;
                 padding: 0;

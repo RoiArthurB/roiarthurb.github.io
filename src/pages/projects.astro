@@ -109,6 +109,12 @@ const groupedProjects = statusOrder.map(status => ({
 				/* /projects/#escape lands below the sticky header. */
 				scroll-margin-top: 6rem;
 			}
+			/* On a short screen the header doesn't stick (Header.astro): no room to keep clear. */
+			@media (max-height: 30em) {
+				.project-card {
+					scroll-margin-top: 1rem;
+				}
+			}
 			/* A linked project gets the faint orange ring publications use for a linked paper. */
 			.project-card:target {
 				border-color: var(--color-accent);

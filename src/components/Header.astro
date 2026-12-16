@@ -485,6 +485,15 @@ const isHome = current(url('/')) === 'page';
 		outline: none;
 	}
 
+	/* On a short screen (a phone held sideways, a page zoomed to 200% or more) the bar
+	   would take a fifth to a half of the height while sticking: it scrolls away with the
+	   page instead. Relative, not static, so the Blog dropdown and phone menu stay on it. */
+	@media (max-height: 30em) {
+		header {
+			position: relative;
+		}
+	}
+
 	/* Without JavaScript the search, theme and menu buttons can do nothing:
 	   hide them, and on phones show the links themselves under the name. */
 	@media (scripting: none) {

@@ -487,6 +487,18 @@ button.author-link {
 	scroll-margin-top: 9rem;
 }
 
+/* On a short screen nothing sticks (see Header.astro): the year scrolls with its
+   papers, and an anchor only keeps a little air above its target. */
+@media (max-height: 30em) {
+	.pub-year {
+		position: static;
+	}
+	.pub-year,
+	.pub-title {
+		scroll-margin-top: 1rem;
+	}
+}
+
 /* The entry an anchor points to: a faint orange tint, drawn outside its box so nothing moves. */
 .publication-item:has(> .pub-title:target) {
 	border-radius: 12px;

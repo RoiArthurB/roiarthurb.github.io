@@ -78,6 +78,12 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			html {
 				scroll-padding-top: 5.5rem; /* Account for sticky header height when scrolling to anchors */
 			}
+			/* On a short screen the header doesn't stick (Header.astro): no room to keep clear. */
+			@media (max-height: 30em) {
+				html {
+					scroll-padding-top: 1rem;
+				}
+			}
             .prose :global(h2) {
                 font-family: var(--font-serif) !important;
             }

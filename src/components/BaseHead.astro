@@ -181,6 +181,10 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 		height: 4.5rem;
 	}
 	.site-header { background-color: var(--color-bg-header); }
+	/* Short screens: the header scrolls away with the page (see Header.astro). */
+	@media (max-height: 30em) {
+		.site-header { position: relative; }
+	}
 	/* Critical card backgrounds — prevents white flash in dark mode */
 	.project-card, .person-card {
 		background-color: var(--color-bg-offset);
