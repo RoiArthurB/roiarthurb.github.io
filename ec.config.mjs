@@ -39,6 +39,11 @@ export default defineEcConfig({
 		codePaddingInline: '1.35rem',
 		uiFontFamily: 'var(--font-sans)',
 		focusBorder: 'var(--color-accent)',
+		// Marked lines ({6} after the language) in the site's amber, not the default blue.
+		// Only the hue: Expressive Code still picks lightness and opacity for each theme.
+		textMarkers: {
+			markHue: '70',
+		},
 		frames: {
 			frameBoxShadowCssValue: ({ theme }) =>
 				theme.type === 'dark' ? '0 20px 45px rgba(2, 6, 23, 0.4)' : '0 20px 45px rgba(15, 23, 42, 0.14)',
