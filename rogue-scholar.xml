@@ -21,7 +21,7 @@
 		<category term="crawlers" />
 		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
 		<rights>CC BY 4.0</rights>
-		<summary type="html">A swarm of headless Chromes on home IPs was crushing the little Atom box hosting my forge. No Anubis, no Cloudflare, just Caddy. Here&apos;s every attempt until the bots got nothing but a 401.</summary>
+		<summary type="html">A swarm of headless Chromes on home IPs was crushing the little Atom box hosting my forge. No Anubis, no Cloudflare, just Caddy. Here's every attempt until the bots got nothing but a 401.</summary>
 		<content type="html"><![CDATA[<p>My personal <a href="https://forgejo.org/" rel="noopener noreferrer" target="_blank">Forgejo</a> instance was being crawled to death (like <a href="https://people.kernel.org/monsieuricon/creepy-crawlies" rel="noopener noreferrer" target="_blank">every</a> <a href="https://drolosoft.com/blog/ddos-by-ai-crawlers.html" rel="noopener noreferrer" target="_blank">other</a> <a href="https://codeberg.org/forgejo/discussions/issues/320" rel="noopener noreferrer" target="_blank">public</a> <a href="https://erwanleboucher.dev/blog/under-attack/" rel="noopener noreferrer" target="_blank">forge</a>). Thousands of home IPs, each asking for some file at some old commit and then disappearing, at 5 to 10 requests per second, on an old <a href="https://www.intel.com/content/www/us/en/products/sku/58917/intel-atom-processor-n2800-1m-cache-1-86-ghz/specifications.html" rel="noopener noreferrer" target="_blank">Intel Atom N2800 (2 cores / 4 threads, 1.86 GHz)</a> with a spinning hard drive. This had the side effect of making my server really unresponsive at best, and fully broken at worst.</p>
 <p>Spoiler: I didn’t make the forge private and I didn’t want to put <a href="https://github.com/TecharoHQ/anubis" rel="noopener noreferrer" target="_blank">Anubis</a> or Cloudflare in front of it. All I did was add a couple of lines of <a href="https://caddyserver.com/" rel="noopener noreferrer" target="_blank">Caddy</a> config, which now block anonymous requests for the expensive pages before Forgejo even hears about them, and Forgejo went from <em>118 % CPU</em> to its normal <em>0.3 %</em>.</p>
 <div class="callout" data-callout="note"><p><a href="https://caddyserver.com/" target="_blank" rel="noopener noreferrer"><img src="https://arthurbrugiere.fr/images/2026/11/keeping-my-forgejo-public-against-ai-crawlers-with-caddy-logo.svg" alt="Caddy logo" style="box-shadow: none;" loading="lazy" decoding="async"></a></p>
@@ -265,7 +265,7 @@
 	</entry>
 	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/11/small-coding-model-arc-igpu/</id>
-		<title>Tuning small LLMs on my ThinkPad&apos;s Arc iGPU: from backend, to fast(-ish) long context</title>
+		<title>Tuning small LLMs on my ThinkPad's Arc iGPU: from backend, to fast(-ish) long context</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/11/small-coding-model-arc-igpu/" />
 		<published>2026-11-09T00:00:00.000Z</published>
 		<updated>2026-11-09T00:00:00.000Z</updated>
@@ -769,7 +769,7 @@
 	</entry>
 	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/11/trying-openvino-arc-igpu/</id>
-		<title>Trying OpenVINO on my ThinkPad&apos;s Arc iGPU</title>
+		<title>Trying OpenVINO on my ThinkPad's Arc iGPU</title>
 		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/11/trying-openvino-arc-igpu/" />
 		<published>2026-11-09T00:00:00.000Z</published>
 		<updated>2026-11-09T00:00:00.000Z</updated>
@@ -780,7 +780,7 @@
 		<category term="openvino" />
 		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
 		<rights>CC BY 4.0</rights>
-		<summary type="html">Intel&apos;s own AI toolkit on Intel&apos;s own laptop chip should be a perfect match. I tried three ways in, here&apos;s why I went back to SYCL.</summary>
+		<summary type="html">Intel's own AI toolkit on Intel's own laptop chip should be a perfect match. I tried three ways in, here's why I went back to SYCL.</summary>
 		<content type="html"><![CDATA[<p>Intel makes the chip in my laptop, and Intel makes <a href="https://docs.openvino.ai/" rel="noopener noreferrer" target="_blank"><em>OpenVINO</em></a>, a toolkit to run AI models on Intel hardware: CPU, GPU and NPU from one runtime. On paper, it’s the obvious way to run a small LLM on my ThinkPad. In practice, I struggled. A lot. Several times over the full month of October 2026: crashes, one silent fallback to the CPU, some requantization shenanigans before I got anything useful.</p>
 <p>No suspense: on an empty context, OpenVINO reads prompts nearly <em>three times faster</em> than <a href="https://arthurbrugiere.fr/blog/2026/11/small-coding-model-arc-igpu/" rel="noopener noreferrer" target="_blank">my llama.cpp SYCL setup</a>. But that number needs an asterisk, and past 8k tokens the advantage is gone. Here’s my journey, every wall I hit, and why I stayed on SYCL.</p>
 <figure>
@@ -2219,7 +2219,7 @@ On regular Android that’s not too much of an issue, but Meta hates that (they 
 		<category term="network" />
 		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
 		<rights>CC BY 4.0</rights>
-		<summary type="html">When IPv6 is the future, but you can&apos;t connect to it</summary>
+		<summary type="html">When IPv6 is the future, but you can't connect to it</summary>
 		<content type="html"><![CDATA[<p>I needed a <a href="https://en.wikipedia.org/wiki/Network-attached_storage" rel="noopener noreferrer" target="_blank"><em>Network Attached Storage</em></a> (<em>NAS</em>) for my lab. I had a Dell Vostro 3888 sitting around, an i3-10100 with 20GB RAM, one SSD, and two 1TB HDDs. <a href="https://www.openmediavault.org" rel="noopener noreferrer" target="_blank">OpenMediaVault</a> (<em>OMV</em>) seemed like the obvious choice. The install should have taken twenty minutes. It took most of an afternoon, because I had no IPv6, and other issues.</p>
 <p>Here is every issue I ran into, in order, so you don’t have to repeat my mistakes.</p>
 <div class="callout" data-callout="note"><p>This <em>“guide”</em> is describing the struggle I had to install <strong>OMV 8.0.7 (stable)</strong> on a machine in a network with IPv6 disabled.</p>
@@ -2405,7 +2405,7 @@ On regular Android that’s not too much of an issue, but Meta hates that (they 
 		<category term="network" />
 		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
 		<rights>CC BY 4.0</rights>
-		<summary type="html">How I&apos;ve been able to use a MacBook Air as a router without internet connection.</summary>
+		<summary type="html">How I've been able to use a MacBook Air as a router without internet connection.</summary>
 		<content type="html"><![CDATA[<h2 id="the-problem">The Problem</h2>
 <p>I needed my MacBook Air M2 (Sonoma) to broadcast its own WiFi network, being a WiFi server instead of a client. Not to share an internet connection, just to create a local wireless network so other devices could connect to it and talk to each other. Think local development and setting up a private LAN without carrying a router.</p>
 <p>macOS has a built-in <strong>Internet Sharing</strong> feature (<a href="https://support.apple.com/en-vn/guide/mac-help/mchlp1540/mac" rel="noopener noreferrer" target="_blank">documentation</a>), but it’s designed to share an existing internet connection (like Ethernet or Bluetooth tethering) over another network (such as WiFi).</p>
@@ -2481,7 +2481,7 @@ On regular Android that’s not too much of an issue, but Meta hates that (they 
 		<category term="network" />
 		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
 		<rights>CC BY 4.0</rights>
-		<summary type="html">How I&apos;ve been able to enable ADB Wireless without user interaction.</summary>
+		<summary type="html">How I've been able to enable ADB Wireless without user interaction.</summary>
 		<content type="html"><![CDATA[<p>Meta Quest headsets have a nasty habit of forgetting your wireless ADB trust relationship every time they reboot. For a research project deploying ten headsets to a classroom of teachers who’ve never touched a terminal, <em>“just run <code><span class="code-token">adb</span> <span class="code-token">tcpip</span> <span class="code-token">5555</span></code> again”</em> isn’t a solution, it’s a support ticket generator at best. I spent weeks trying to automate the “Allow wireless debugging?” popup out of existence. The path involved dead ends, Android security walls, and finally a brute-force accessibility hack that actually works.</p>
 <figure>
     <img src="https://arthurbrugiere.fr/images/2026/05/mq3-wireless-adb.webp" alt="ADB Wireless Popup visible in a Meta Quest 3 headset" loading="lazy" decoding="async" width="1715" height="1295">
