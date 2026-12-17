@@ -144,15 +144,14 @@
 		font-style: normal !important;
 		background-color: transparent !important;
 	}
-	span.code-block-label,
-	button.copy-code-button,
+	.expressive-code .copy,
 	button[data-cite-copy] {
 		display: none !important;
 	}
 
 	/* keep code blocks on a single page (long tables stay breakable via the table rule below) */
 	pre,
-	.blog-container .code-block-frame {
+	.expressive-code {
 		break-inside: avoid;
 		page-break-inside: avoid;
 	}
