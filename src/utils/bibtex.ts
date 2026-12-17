@@ -1,3 +1,6 @@
+import { type CSL, type CSLName, plugins } from '@citation-js/core';
+import '@citation-js/plugin-bibtex';
+
 export interface Author {
 	first: string;
 	last: string;
@@ -24,55 +27,59 @@ function entryBodyLength(body: string): number {
 	return body.length;
 }
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The entry exactly as written in the .bib file, found by its type and key. */
+function rawEntry(input: string, type: string, key: string): string {
+	const start = input.match(new RegExp(`@\\s*${escapeRegExp(type)}\\s*\\{\\s*${escapeRegExp(key)}\\s*,`, 'i'));
+	if (start?.index === undefined) return '';
+	const open = start.index + start[0].indexOf('{') + 1;
+	return input.slice(start.index, open + entryBodyLength(input.slice(open)));
+}
+
+/** "van der Berg, Jan" is first "Jan", last "van der Berg"; an organisation is all last name. */
+const toAuthor = (name: CSLName): Author => {
+	if (name.literal) return { first: '', last: name.literal };
+	const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' ');
+	return { first: join(name.given, name['dropping-particle']), last: join(name['non-dropping-particle'], name.family) };
+};
+
+/**
+ * Reads a .bib file with citation-js, which handles what BibTeX allows: braces at any
+ * depth, `@string` abbreviations, `#` concatenation, month macros, `@comment`, and LaTeX
+ * accents (`{\\'e}` is "é"). The displayed text fields (title, venue, publisher, keywords)
+ * and the author names come decoded; identifiers and links (url, pdf, doi, eprint) keep
+ * the file's text, which `linkOf` cleans up.
+ */
 export function parseBibTeX(input: string): BibEntry[] {
-	const entries: BibEntry[] = [];
-	const rawEntries = input.split(/@(\w+)\s*\{/g).slice(1);
+	// The first step resolves `@string`, `#` and months; the second decodes into CSL-JSON
+	// (its type declaration says otherwise, but it returns CSL items).
+	const parsed = plugins.input.data(input, '@biblatex/text');
+	const csl = plugins.input.data(parsed, '@biblatex/entries+list') as unknown as CSL[];
+	const decodedByKey = new Map(csl.map((item) => [item['citation-key'], item]));
 
-	for (let i = 0; i < rawEntries.length; i += 2) {
-		const type = rawEntries[i].trim();
-		const rest = rawEntries[i + 1];
-		if (!rest) continue;
-		// Cut at the entry's own closing brace, so text between entries stays out.
-		const body = rest.slice(0, entryBodyLength(rest));
-		const raw = `@${type}{${body}`;
-
-		const keyMatch = body.match(/^\s*([^,]+),/);
-		const key = keyMatch ? keyMatch[1].trim() : 'unknown';
-
+	return parsed.map(({ type, label: key, properties }) => {
+		const decoded = decodedByKey.get(key);
 		const fields: Record<string, string> = { title: 'Untitled', year: '0000' };
-		const fieldRegex = /(\w+)\s*=\s*(?:\{((?:[^{}]|{[^{}]*})*)\}|"((?:[^"]|\\")*)"|(\d+))/g;
-
-		let match;
-		while ((match = fieldRegex.exec(body)) !== null) {
-			const fieldKey = match[1].toLowerCase();
-			const val = match[2] || match[3] || match[4] || '';
-			fields[fieldKey] = val.replace(/\s+/g, ' ').trim();
+		for (const [name, value] of Object.entries(properties)) {
+			fields[name.toLowerCase()] = String(value).replace(/\s+/g, ' ').trim();
 		}
-
-		let authors: Author[] = [];
-		let etAl = false;
-		if (fields.author) {
-			authors = fields.author.split(/\s+and\s+/i).map((str) => {
-				const parts = str.split(',');
-				if (parts.length > 1) {
-					return { first: parts[1].trim(), last: parts[0].trim() };
-				}
-				const names = str.trim().split(' ');
-				const last = names.pop() || '';
-				const first = names.join(' ');
-				return { first, last };
-			});
+		if (decoded?.title) fields.title = decoded.title;
+		for (const name of ['journal', 'booktitle'] as const) {
+			if (fields[name] && decoded?.['container-title']) fields[name] = decoded['container-title'];
 		}
-
-		if (authors.at(-1)?.last.toLowerCase() === 'others' && !authors.at(-1)?.first) {
-			authors.pop();
-			etAl = true;
+		for (const name of ['publisher', 'school'] as const) {
+			if (fields[name] && decoded?.publisher) fields[name] = decoded.publisher;
 		}
+		if (decoded?.keyword) fields.keywords = decoded.keyword;
 
-		entries.push({ type, key, fields, authors, etAl, raw });
-	}
+		const authors = (decoded?.author ?? []).map(toAuthor);
+		// "and others" in the .bib: print "et al." after the names.
+		const etAl = authors.at(-1)?.last.toLowerCase() === 'others' && !authors.at(-1)?.first;
+		if (etAl) authors.pop();
 
-	return entries;
+		return { type, key, fields, authors, etAl, raw: rawEntry(input, type, key) };
+	});
 }
 
 /**
@@ -98,27 +105,10 @@ export function arxivId(entry: BibEntry): string | undefined {
 	return text.match(/arXiv:\s*((?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(?:v\d+)?)/i)?.[1];
 }
 
-/**
- * BibTeX text as a reader should see it: braces dropped, escaped characters
- * and dashes turned into the real ones. The copied BibTeX keeps the original.
- */
-export function decodeLatex(text: string): string {
-	return text
-		.replace(/\\([&%#_$])/g, '$1')
-		.replace(/---/g, '—')
-		.replace(/--/g, '–')
-		.replace(/[{}]/g, '')
-		.replace(/\s+/g, ' ')
-		.trim()
-		// After the whitespace collapse: `\s` matches a no-break space too.
-		.replace(/~/g, '\u00a0');
-}
-
-/** Where the entry appeared, decoded; undefined when the .bib names nowhere. */
+/** Where the entry appeared; undefined when the .bib names nowhere. */
 export function venueOf(entry: BibEntry): string | undefined {
 	const { journal, booktitle, publisher, school } = entry.fields;
-	const venue = journal || booktitle || publisher || school;
-	return venue ? decodeLatex(venue) : undefined;
+	return journal || booktitle || publisher || school || undefined;
 }
 
 /** A short label for what kind of publication this is. `override` comes from publication-links.json. */
@@ -162,7 +152,8 @@ export const formatAuthor = (auth: Author) =>
  */
 export function coinsOf(entry: BibEntry): string {
 	const f = entry.fields;
-	const text = (value: string | undefined) => (value ? decodeLatex(value).replace(/ /g, ' ') : undefined);
+	// No-break spaces (`~` in the .bib) become plain ones: a reference manager reads the words.
+	const text = (value: string | undefined) => value?.replace(/\u00a0/g, ' ') || undefined;
 	const title = text(f.title);
 	const kind = entry.type.toLowerCase();
 
