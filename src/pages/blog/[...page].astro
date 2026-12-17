@@ -1,4 +1,5 @@
 ---
+import type { GetStaticPathsOptions } from 'astro';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
@@ -7,33 +8,14 @@ import { SITE_TITLE } from '../../consts';
 import { url } from '../../utils/paths';
 import { getPublishedPosts } from '../../utils/posts';
 
-export async function getStaticPaths() {
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
     const posts = await getPublishedPosts();
-
-    const pageSize = 6;
-    const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
-    const oldest = posts.at(-1)?.data.pubDate;
-    const paths = [];
-
-    for (let i = 1; i <= totalPages; i++) {
-        paths.push({
-            params: { page: i === 1 ? undefined : String(i) },
-            props: {
-                posts: posts.slice((i - 1) * pageSize, i * pageSize),
-                currentPage: i,
-                totalPages,
-                nextPage: i < totalPages ? i + 1 : null,
-                prevPage: i > 1 ? i - 1 : null,
-                totalPosts: posts.length,
-                oldest,
-            },
-        });
-    }
-
-    return paths;
+    // /blog, then /blog/2, /blog/3…; `oldest` dates the whole list, not one page.
+    return paginate(posts, { pageSize: 6, props: { oldest: posts.at(-1)?.data.pubDate } });
 }
 
-const { posts, currentPage, totalPages, nextPage, prevPage, totalPosts, oldest } = Astro.props;
+const { page, oldest } = Astro.props;
+const { data: posts, currentPage, lastPage: totalPages, total: totalPosts } = page;
 
 const monthYear = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 const shortMonth = (date: Date) => date.toLocaleDateString('en-US', { month: 'short' });
@@ -154,12 +136,12 @@ const pageSpan = (() => {
 
             {totalPages > 1 && (
                 <nav class="pager" aria-label="Notebook pages">
-                    {prevPage ? (
-                        <a class="btn btn-outline pager__prev" href={url(prevPage === 1 ? '/blog' : `/blog/${prevPage}`)} rel="prev"><span aria-hidden="true">&larr; </span>Previous<span class="sr-only"> page</span></a>
+                    {page.url.prev ? (
+                        <a class="btn btn-outline pager__prev" href={page.url.prev} rel="prev"><span aria-hidden="true">&larr; </span>Previous<span class="sr-only"> page</span></a>
                     ) : <span />}
                     <span class="pager__status">Page {currentPage} of {totalPages}</span>
-                    {nextPage ? (
-                        <a class="btn btn-outline pager__next" href={url(`/blog/${nextPage}`)} rel="next">Next<span class="sr-only"> page</span><span aria-hidden="true"> &rarr;</span></a>
+                    {page.url.next ? (
+                        <a class="btn btn-outline pager__next" href={page.url.next} rel="next">Next<span class="sr-only"> page</span><span aria-hidden="true"> &rarr;</span></a>
                     ) : <span />}
                 </nav>
             )}
