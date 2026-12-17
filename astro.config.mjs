@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import rehypeExternalLinks from 'rehype-external-links';
 import { rehypeGithubAlerts } from 'rehype-github-alerts';
 import { visit } from 'unist-util-visit';
 import githubLight from 'shiki/themes/github-light.mjs';
@@ -32,21 +33,6 @@ const calloutBuild = (alertOptions, originalChildren) => {
         children: originalChildren,
     };
 };
-
-function rehypeTargetBlank() {
-	/** @param {import('hast').Root} tree */
-	return (tree) => {
-		visit(tree, 'element', (node) => {
-			if (node.tagName === 'a') {
-				const href = node.properties?.href;
-				if (typeof href === 'string' && !href.startsWith('#') && !node.properties?.target) {
-					node.properties.target = '_blank';
-					node.properties.rel = ['noopener', 'noreferrer'];
-				}
-			}
-		});
-	};
-}
 
 /** @param {import('hast').ElementContent} node */
 const hasContent = (node) =>
@@ -342,7 +328,14 @@ export default defineConfig({
 		processor: unified({
 			rehypePlugins: [
 				[rehypeGithubAlerts, { build: calloutBuild }],
-				rehypeTargetBlank,
+				// Links to other sites open in a new tab, and say so to screen readers.
+				// Links within the site, anchors and mailto: stay in the same tab. The hidden
+				// text is kept out of search excerpts.
+				[rehypeExternalLinks, {
+					target: '_blank',
+					rel: ['noopener', 'noreferrer'],
+					content: { type: 'element', tagName: 'span', properties: { className: ['sr-only'], dataPagefindIgnore: '' }, children: [{ type: 'text', value: ' (opens in a new tab)' }] },
+				}],
 				rehypeEmptyHeaderCells,
 				rehypeInlineCodeTokens,
 				rehypeLocalImages,
