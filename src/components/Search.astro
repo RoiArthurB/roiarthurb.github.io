@@ -3,39 +3,34 @@ import "@pagefind/default-ui/css/ui.css";
 import { url } from '../utils/paths';
 ---
 
-<div id="search-overlay" class="search-overlay hidden" data-pagefind-ignore="all">
-  <div id="search-backdrop" class="search-backdrop"></div>
-  <div class="search-panel-wrapper">
-    <div id="search-panel" class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
-      <div class="search-panel-header">
-        <span class="search-title">Search</span>
-        <button id="search-close-btn" class="search-close-btn" aria-label="Close search" title="Close (Esc)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-          <span class="search-close-hint" aria-hidden="true">Esc</span>
-        </button>
-      </div>
-      <div class="search-panel-content">
-        {
-          import.meta.env.DEV ? (
-            <div class="search-dev-msg">
-              <p>
-                Search is only available in production builds. <br />
-                Try building and previewing the site to test it out locally.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div id="pagefind__search" />
-              <p id="search-empty-hint" class="search-empty-hint" hidden>
-                Try a shorter or different word, or browse the <a href={url('/archive')}>Archive</a> or the <a href={url('/tags')}>Tags</a>.
-              </p>
-            </>
-          )
-        }
-      </div>
-    </div>
+<dialog id="search-panel" class="search-panel" aria-label="Search" data-pagefind-ignore="all">
+  <div class="search-panel-header">
+    <span class="search-title">Search</span>
+    <button id="search-close-btn" class="search-close-btn" aria-label="Close search" title="Close (Esc)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      <span class="search-close-hint" aria-hidden="true">Esc</span>
+    </button>
   </div>
-</div>
+  <div class="search-panel-content">
+    {
+      import.meta.env.DEV ? (
+        <div class="search-dev-msg">
+          <p>
+            Search is only available in production builds. <br />
+            Try building and previewing the site to test it out locally.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div id="pagefind__search" />
+          <p id="search-empty-hint" class="search-empty-hint" hidden>
+            Try a shorter or different word, or browse the <a href={url('/archive')}>Archive</a> or the <a href={url('/tags')}>Tags</a>.
+          </p>
+        </>
+      )
+    }
+  </div>
+</dialog>
 
 <script>
   // The loaded Pagefind UI, kept so a later open can start a search in it.
@@ -44,23 +39,17 @@ import { url } from '../utils/paths';
   let pagefindUI: SearchUI | undefined;
 
   function setupSearch() {
-    const overlay = document.getElementById("search-overlay");
-    const backdrop = document.getElementById("search-backdrop");
+    const dialog = document.querySelector<HTMLDialogElement>("#search-panel");
     const closeBtn = document.getElementById("search-close-btn");
-    
-    if (!overlay) return;
 
-    // Element focused before the overlay opened, so focus can go back to it.
-    let returnFocusTo: Element | null = null;
+    if (!dialog) return;
 
-    // Arrow functions, so TypeScript keeps knowing that `overlay` isn't null inside them.
+    // Arrow functions, so TypeScript keeps knowing that `dialog` isn't null inside them.
     // An `open-search` event may carry a query to start with (the 404 page sends one).
     const openSearch = (event?: Event) => {
       const query = event instanceof CustomEvent ? String(event.detail?.query ?? "") : "";
-      if (!overlay.classList.contains("hidden")) return;
-      returnFocusTo = document.activeElement;
-      overlay.classList.remove("hidden");
-      document.body.style.overflow = "hidden";
+      if (dialog.open) return;
+      dialog.showModal();
 
       const searchContainer = document.getElementById("pagefind__search");
       const needsInit =
@@ -114,8 +103,8 @@ import { url } from '../utils/paths';
             return;
           }
           // Only take focus if the panel is still open.
-          const searchInput = overlay.querySelector<HTMLInputElement>(".pagefind-ui__search-input");
-          if (searchInput && !overlay.classList.contains("hidden")) {
+          const searchInput = dialog.querySelector<HTMLInputElement>(".pagefind-ui__search-input");
+          if (searchInput && dialog.open) {
             searchInput.focus();
             const end = searchInput.value.length;
             searchInput.setSelectionRange(end, end);
@@ -124,7 +113,7 @@ import { url } from '../utils/paths';
       } else {
         if (query) pagefindUI?.triggerSearch(query);
         requestAnimationFrame(() => {
-          const searchInput = overlay.querySelector<HTMLElement>(".pagefind-ui__search-input, .search-preload__input");
+          const searchInput = dialog.querySelector<HTMLElement>(".pagefind-ui__search-input, .search-preload__input");
           if (searchInput) {
             searchInput.focus();
           }
@@ -148,108 +137,58 @@ import { url } from '../utils/paths';
       }).observe(searchRoot, { childList: true, subtree: true, characterData: true });
     }
 
-    const closeSearch = () => {
-      overlay.classList.add("hidden");
-      document.body.style.overflow = "";
-      if (returnFocusTo instanceof HTMLElement) returnFocusTo.focus();
-      returnFocusTo = null;
-    };
-
     document.addEventListener("open-search", openSearch);
+    closeBtn?.addEventListener("click", () => dialog.close());
+    // A click on the dialog itself, not on anything in it, lands on the backdrop.
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
 
-    backdrop?.addEventListener("click", closeSearch);
-    closeBtn?.addEventListener("click", closeSearch);
-
-    window.addEventListener(
-      "keydown",
-      (e) => {
-        // Keep Tab inside the open panel (it is announced as a modal dialog).
-        if (e.key === "Tab" && !overlay.classList.contains("hidden")) {
-          const panel = document.getElementById("search-panel");
-          const focusables = panel
-            ? [...panel.querySelectorAll("button, [href], input, [tabindex]:not([tabindex='-1'])")].filter(
-                (el): el is HTMLElement => el instanceof HTMLElement && el.offsetParent !== null
-              )
-            : [];
-          if (panel && focusables.length) {
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
-              last.focus();
-              e.preventDefault();
-            } else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
-              first.focus();
-              e.preventDefault();
-            }
-          }
-        }
-        if (e.key === "Escape" && !overlay.classList.contains("hidden")) {
-          closeSearch();
-          e.preventDefault();
-        }
-        if (e.key === "/" && overlay.classList.contains("hidden")) {
-          const active = document.activeElement;
-          const isInput = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement;
-          if (!isInput) {
-            openSearch();
-            e.preventDefault();
-          }
-        }
-      },
-    );
+    // "/" opens search from anywhere but a text field.
+    window.addEventListener("keydown", (e) => {
+      const active = document.activeElement;
+      const typing = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement;
+      if (e.key === "/" && !dialog.open && !typing) {
+        openSearch();
+        e.preventDefault();
+      }
+    });
   }
 
   setupSearch();
 </script>
 
 <style>
-  .search-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 1000;
-  }
-  .search-overlay.hidden {
-    display: none;
-  }
   :global(.search-error) {
     margin: 1rem 0;
     color: var(--color-text-main);
   }
-  .search-backdrop {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--color-scrim);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-  }
-  .search-panel-wrapper {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding-top: 10vh;
-    padding-left: 1rem;
-    padding-right: 1rem;
-    height: 100%;
-    pointer-events: none;
-  }
+  /* A modal <dialog>: the browser keeps focus inside, closes it on Esc and gives focus
+     back to what opened it. Placed 10vh from the top, 1rem clear of the sides. */
   .search-panel {
-    pointer-events: auto;
-    width: 100%;
+    margin: 10vh auto auto;
+    padding: 0;
+    width: calc(100% - 2rem);
     max-width: 42rem;
     max-height: 80vh;
+    color: var(--color-text-main);
     background-color: var(--color-bg);
     border: 1px solid var(--color-border);
     border-radius: 12px;
     box-shadow: var(--shadow-lg);
-    display: flex;
     flex-direction: column;
+    overflow: hidden;
+  }
+  .search-panel[open] {
+    display: flex;
+  }
+  .search-panel::backdrop {
+    background-color: var(--color-scrim);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  /* The page behind doesn't scroll while search is open. */
+  :global(body:has(.search-panel[open])) {
     overflow: hidden;
   }
   .search-panel-header {
