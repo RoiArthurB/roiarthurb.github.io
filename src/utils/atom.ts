@@ -3,14 +3,10 @@ import { CONTENT_LICENSE, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { authorUri, getPostAuthors } from './authors';
 import { renderEntryHtml } from './feed';
 import { url } from './paths';
+import { escapeMarkup } from './text';
 
-const escapeXml = (value: string) =>
-	value
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&apos;');
+// Every attribute below is double-quoted, so apostrophes need no escaping.
+const escapeXml = escapeMarkup;
 
 // Wrap rendered HTML in CDATA, splitting any literal `]]>` a code block might contain.
 const cdata = (html: string) => `<![CDATA[${html.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;

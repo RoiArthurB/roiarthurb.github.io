@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { url } from './paths';
+import { escapeMarkup } from './text';
 
 // Matches root-relative src="/…" / href="/…", but not protocol-relative "//host".
 const ROOT_RELATIVE_ATTR = /(\s(?:src|href)=")(\/(?!\/)[^"]*)"/g;
@@ -13,9 +14,6 @@ const PAGE_ONLY = [
 	/<link\b[^>]*\brel="stylesheet"[^>]*>/g,
 	/<div class="copy">[\s\S]*?<\/button><\/div>/g,
 ];
-
-const escapeHtml = (value: string) =>
-	value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * Feed-ready HTML for a post: the HTML Astro already rendered for the page, through the
@@ -40,5 +38,5 @@ export function renderPostHtml(post: CollectionEntry<'blog'>, origin: URL): stri
 export function renderEntryHtml(post: CollectionEntry<'blog'>, origin: URL): string {
 	const { url: href, publisher, description } = post.data;
 	if (!href) return renderPostHtml(post, origin);
-	return `<p>${escapeHtml(description)}</p>\n<p><a href="${escapeHtml(href)}">Read on ${escapeHtml(publisher ?? 'the publisher’s site')} ↗</a></p>`;
+	return `<p>${escapeMarkup(description)}</p>\n<p><a href="${escapeMarkup(href)}">Read on ${escapeMarkup(publisher ?? 'the publisher’s site')} ↗</a></p>`;
 }
