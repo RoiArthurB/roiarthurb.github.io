@@ -13,7 +13,7 @@
  * off but copying still works. Check against .impeccable/reference/ after an update.
  */
 import { definePlugin, getCssVarName } from 'astro-expressive-code';
-import { addClassName, getClassNames, h } from 'astro-expressive-code/hast';
+import { addClassName, getClassNames, h, select, selectAll } from 'astro-expressive-code/hast';
 
 /** Pill text for a fence language. Others print the language id in capitals. */
 /** @type {Record<string, string>} */
@@ -275,23 +275,6 @@ const commandsToCopy = (lines, kinds) =>
 		.filter((line) => line.trim() !== '')
 		.join('\n');
 
-/**
- * The first element under `node` whose tag is `tagName` and that has property `prop`.
- * @param {import('astro-expressive-code/hast').Element} node
- * @param {string} tagName
- * @param {string} prop
- * @returns {import('astro-expressive-code/hast').Element | undefined}
- */
-const findElement = (node, tagName, prop) => {
-	for (const child of node.children) {
-		if (child.type !== 'element') continue;
-		if (child.tagName === tagName && prop in child.properties) return child;
-		const found = findElement(child, tagName, prop);
-		if (found) return found;
-	}
-	return undefined;
-};
-
 /** @type {WeakMap<object, ReturnType<typeof terminalLineKinds>>} */
 const kindsByBlock = new WeakMap();
 /** @param {import('astro-expressive-code').ExpressiveCodeBlock} codeBlock */
@@ -300,19 +283,6 @@ const kindsOf = (codeBlock) => {
 		kindsByBlock.set(codeBlock, terminalLineKinds(codeBlock.getLines().map((line) => line.text)));
 	}
 	return kindsByBlock.get(codeBlock);
-};
-
-/**
- * Drop the token colours (inline `--0:…;--1:…` styles, one value per theme) under a node,
- * so its text takes the block's plain text colour in every theme.
- * @param {import('astro-expressive-code/hast').Element} node
- */
-const dropTokenColours = (node) => {
-	for (const child of node.children) {
-		if (child.type !== 'element') continue;
-		if (String(child.properties.style ?? '').startsWith('--')) delete child.properties.style;
-		dropTokenColours(child);
-	}
 };
 
 export function pluginSiteStyle() {
@@ -326,7 +296,7 @@ export function pluginSiteStyle() {
 				// that element, e.g. a publication's title, so a list of blocks with one Copy
 				// each says what each one copies.
 				const describedBy = codeBlock.metaOptions.getString('copy-describedby');
-				const copyButton = findElement(frame, 'button', 'dataCode');
+				const copyButton = select('button[data-code]', frame);
 				if (describedBy && copyButton) copyButton.properties.ariaDescribedBy = [describedBy];
 				if (getClassNames(frame).includes('is-terminal')) {
 					// Copy gives the commands alone. Expressive Code keeps the text to copy in the
@@ -348,7 +318,9 @@ export function pluginSiteStyle() {
 				// Bash colours make output look like code: show it as plain text.
 				if (kindsOf(codeBlock)?.[lineIndex] === 'output') {
 					addClassName(renderData.lineAst, 'site-output');
-					dropTokenColours(renderData.lineAst);
+					// Token colours are inline `--0:…;--1:…` styles, one value per theme: without
+					// them the text takes the block's plain colour in every theme.
+					for (const token of selectAll('[style^="--"]', renderData.lineAst)) delete token.properties.style;
 				}
 			},
 		},
