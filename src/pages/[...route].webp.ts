@@ -4,7 +4,8 @@ import { getCollection } from "astro:content";
 import sharp from "sharp";
 import { generateOgImage, type OgOptions } from "../utils/generateOgImage";
 import { fetchExternalThumbnail } from "../utils/externalThumbnail";
-import { SITE_TITLE, SITE_DESCRIPTION, PROJECT_THUMB_WIDTH } from "../consts";
+import { SITE_TITLE, PROJECT_THUMB_WIDTH } from "../consts";
+import { SECTION_CARDS } from "../utils/ogCards";
 import projectsData from "../data/projects.json";
 
 function resolveProjectImage(imagePath: string): string {
@@ -18,22 +19,25 @@ function resolveBlogHeroImage(src: string): string | undefined {
     return undefined;
 }
 
+/** What a card shows: generateOgImage's options, plus where a thumbnail comes from. */
+type CardProps = OgOptions & {
+    title: string;
+    subtitle: string;
+    /** An external post: use the remote article's own image when it has one. */
+    externalUrl?: string;
+    /** Shrunk to this width (the /projects thumbnails). */
+    thumbWidth?: number;
+};
+
 export async function getStaticPaths() {
     const posts = await getCollection('blog');
 
-    // Base static pages
-    const staticPages = [
-        { params: { route: 'og' }, props: { title: SITE_TITLE, subtitle: 'EXPLORE', author: SITE_TITLE } },
-        { params: { route: 'about' }, props: { title: 'About', subtitle: 'EXPLORE', author: SITE_TITLE } },
-        { params: { route: 'projects' }, props: { title: 'Projects', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'flask' } },
-        { params: { route: 'publications' }, props: { title: 'Publications', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'book' } },
-        { params: { route: 'software' }, props: { title: 'Software', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'code' } },
-        { params: { route: 'team' }, props: { title: 'People I work with', subtitle: 'EXPLORE', author: SITE_TITLE } },
-        { params: { route: 'blog' }, props: { title: 'Blog', subtitle: 'EXPLORE', author: SITE_TITLE, icon: 'book' } },
-    ];
+    const sectionCards = Object.entries(SECTION_CARDS).map(([path, { title, icon }]) => ({
+        params: { route: path || 'og' },
+        props: { title, subtitle: 'EXPLORE', author: SITE_TITLE, icon } satisfies CardProps,
+    }));
 
-    // Dynamic blog posts
-    const blogPages = posts.map((post) => ({
+    const postCards = posts.map((post) => ({
         params: { route: `blog/${post.id}` },
         props: {
             title: post.data.title,
@@ -44,12 +48,12 @@ export async function getStaticPaths() {
             seed: post.id,
             // External posts without their own hero borrow the remote article's image.
             externalUrl: post.data.heroImage ? undefined : post.data.url,
-        },
+        } satisfies CardProps,
     }));
 
     // Projects have no page of their own: this image is only the /projects card thumbnail,
     // so it carries the project's name alone, without the social card's badge, byline and icon.
-    const projectPages = (projectsData as any[]).map((project) => ({
+    const projectCards = projectsData.map((project) => ({
         params: { route: `projects/${project.id}` },
         props: {
             title: project.ogLabel ?? project.title,
@@ -60,28 +64,19 @@ export async function getStaticPaths() {
             // An empty label means the image carries the name (a logo); if that image
             // can't be read, the thumbnail shows the title instead of no name at all.
             fallbackTitle: project.title,
-        },
+        } satisfies CardProps,
     }));
 
-    return [...staticPages, ...blogPages, ...projectPages];
+    return [...sectionCards, ...postCards, ...projectCards];
 }
 
-export const GET: APIRoute = async ({ props }) => {
-    const external = props.externalUrl && await fetchExternalThumbnail(props.externalUrl as string);
-    if (external) {
-        return new Response(new Uint8Array(external), { headers: { "Content-Type": "image/webp" } });
-    }
+const webp = (data: Uint8Array) => new Response(new Uint8Array(data), { headers: { "Content-Type": "image/webp" } });
 
-    const safeTitle = (props.title as string).replace(/&/g, 'and');
-    let image = await generateOgImage(safeTitle, props.subtitle as string, {
-        author: props.author as string | undefined,
-        icon: props.icon as OgOptions['icon'],
-        bgImage: props.bgImage as string | undefined,
-        seed: props.seed as string | undefined,
-        fallbackTitle: (props.fallbackTitle as string | undefined)?.replace(/&/g, 'and'),
-    });
-    if (props.thumbWidth) {
-        image = await sharp(image).resize({ width: props.thumbWidth as number }).webp({ quality: 85 }).toBuffer();
-    }
-    return new Response(new Uint8Array(image), { headers: { "Content-Type": "image/webp" } });
+export const GET: APIRoute<CardProps> = async ({ props }) => {
+    const { title, subtitle, externalUrl, thumbWidth, ...options } = props;
+    const external = externalUrl && await fetchExternalThumbnail(externalUrl);
+    if (external) return webp(external);
+
+    const image = await generateOgImage(title, subtitle, options);
+    return webp(thumbWidth ? await sharp(image).resize({ width: thumbWidth }).webp({ quality: 85 }).toBuffer() : image);
 };

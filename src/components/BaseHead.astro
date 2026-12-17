@@ -1,35 +1,27 @@
 ---
 import '../styles/global.css';
-import type { ImageMetadata } from 'astro';
 import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
+import { sectionCard } from '../utils/ogCards';
 import { url } from '../utils/paths';
 
 interface Props {
 	title: string;
 	description: string;
-	image?: string | ImageMetadata;
+	/** The page's social card, from the site root. Defaults to its section's card, else /og.webp. */
+	image?: string;
+	/** Shared as an article, so app previews (Slack, Signal) show its dates. */
+	article?: boolean;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-let defaultImg = '/og.webp';
-const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-let currentPath = Astro.url.pathname;
-if (currentPath.startsWith(basePath)) {
-    currentPath = currentPath.substring(basePath.length);
-}
-currentPath = currentPath.replace(/^\/|\/$/g, '');
-
-if (currentPath === '') {
-    defaultImg = '/og.webp';
-} else {
-    defaultImg = `/${currentPath}.webp`;
-}
-
-const { title, description, image = defaultImg } = Astro.props;
+// The page's path without the base path and slashes: "" for the home page, "blog/2".
+const path = Astro.url.pathname.slice(url('/').length).replace(/\/$/, '');
+const { title, description, image = sectionCard(path) ?? '/og.webp', article = false } = Astro.props;
+const imageUrl = new URL(url(image), Astro.site);
 
 // — JSON-LD structured data for Person + WebSite schema (SEO rich results)
-const siteUrl = import.meta.env.SITE || 'https://arthurbrugiere.fr';
+const siteUrl = String(Astro.site).replace(/\/$/, '');
 const jsonLdPerson: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@graph": [
@@ -91,19 +83,6 @@ const plexMonoFaces = plexMonoStyles
 	)
 	.join('');
 
-const resolveImage = (img: string) => {
-    if (img.startsWith('http')) return img;
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
-    if (img.startsWith(base)) return img;
-    return `${base}${img.replace(/^\//, '')}`;
-};
-
-const imageUrl = typeof image === 'string'
-	? new URL(resolveImage(image), Astro.url)
-	: new URL(image.src, Astro.url);
-
-// Blog posts share as articles so app previews (Slack/Signal) can show the dates.
-const isArticle = /blog\/.+[^/]$/.test(currentPath);
 ---
 
 <meta charset="utf-8" />
@@ -285,7 +264,7 @@ const isArticle = /blog\/.+[^/]$/.test(currentPath);
 <meta name="author" content={`${SITE_TITLE}`} />
 <meta name="description" content={description} />
 
-<meta property="og:type" content={isArticle ? 'article' : 'website'} />
+<meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
