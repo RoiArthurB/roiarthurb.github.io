@@ -1,23 +1,24 @@
 import type { CollectionEntry } from 'astro:content';
-import MarkdownIt from 'markdown-it';
 import { url } from './paths';
-
-// `html: true` preserves the raw <figure>/<img> blocks used throughout the posts.
-// Without it markdown-it escapes them and subscribers see literal angle brackets.
-const md = new MarkdownIt({ html: true });
 
 // Matches root-relative src="/…" / href="/…", but not protocol-relative "//host".
 const ROOT_RELATIVE_ATTR = /(\s(?:src|href)=")(\/(?!\/)[^"]*)"/g;
+// Screen-reader-only text, such as "(opens in a new tab)": feed readers don't hide it.
+const SR_ONLY = /<span class="sr-only"[^>]*>[^<]*<\/span>/g;
+
+const escapeHtml = (value: string) =>
+	value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * Renders a post body to feed-ready HTML.
+ * Feed-ready HTML for a post: the HTML Astro already rendered for the page, through the
+ * same Markdown plugins (footnotes, callouts, image sizes), so the feed matches the site.
  *
  * Feed readers don't reliably resolve root-relative paths against the site, so
  * every in-content link and image is rewritten to an absolute URL.
  */
-export function renderPostHtml(body: string | undefined, origin: URL): string {
-	return md
-		.render(body ?? '')
+export function renderPostHtml(post: CollectionEntry<'blog'>, origin: URL): string {
+	return (post.rendered?.html ?? '')
+		.replace(SR_ONLY, '')
 		.replace(
 			ROOT_RELATIVE_ATTR,
 			(_match, attr: string, path: string) => `${attr}${new URL(url(path), origin).href}"`,
@@ -30,6 +31,6 @@ export function renderPostHtml(body: string | undefined, origin: URL): string {
  */
 export function renderEntryHtml(post: CollectionEntry<'blog'>, origin: URL): string {
 	const { url: href, publisher, description } = post.data;
-	if (!href) return renderPostHtml(post.body, origin);
-	return md.render(`${description}\n\n[Read on ${publisher} ↗](${href})`);
+	if (!href) return renderPostHtml(post, origin);
+	return `<p>${escapeHtml(description)}</p>\n<p><a href="${escapeHtml(href)}">Read on ${escapeHtml(publisher ?? 'the publisher’s site')} ↗</a></p>`;
 }
