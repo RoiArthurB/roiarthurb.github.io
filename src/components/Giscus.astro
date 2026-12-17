@@ -9,46 +9,46 @@ import { GISCUS } from '../consts';
 	<p class="giscus-fallback">
 		Comments live in the site's <a href={`https://github.com/${GISCUS.repo}/discussions`} target="_blank" rel="noopener noreferrer">GitHub Discussions<span class="sr-only"> (opens in a new tab)</span></a>. If they don't appear here, you can read and join them there.
 	</p>
-	{/* The giscus script is built here so it starts in the site's theme (set in <head>),
-	    not the OS one: a dark site on a light OS used to show a white comment box. */}
-	<script is:inline define:vars={{ giscus: GISCUS }}>
-		const attrs = {
-			repo: giscus.repo,
-			'repo-id': giscus.repoId,
-			category: giscus.category,
-			'category-id': giscus.categoryId,
-			mapping: giscus.mapping,
-			strict: giscus.strict,
-			'reactions-enabled': giscus.reactionsEnabled,
-			'emit-metadata': giscus.emitMetadata,
-			'input-position': giscus.inputPosition,
-			theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
-			lang: giscus.lang,
-			loading: 'lazy',
-		};
-		const script = document.createElement('script');
-		script.src = 'https://giscus.app/client.js';
-		script.crossOrigin = 'anonymous';
-		script.async = true;
-		for (const [key, value] of Object.entries(attrs)) script.setAttribute(`data-${key}`, value);
-		document.currentScript.after(script);
-	</script>
+	{/* Giscus' own web component (npm `giscus`). The theme is set by the script below,
+	    from the site's toggle rather than the OS, before the element starts. */}
+	<giscus-widget
+		repo={GISCUS.repo}
+		repoid={GISCUS.repoId}
+		category={GISCUS.category}
+		categoryid={GISCUS.categoryId}
+		mapping={GISCUS.mapping}
+		strict={GISCUS.strict}
+		reactionsenabled={GISCUS.reactionsEnabled}
+		emitmetadata={GISCUS.emitMetadata}
+		inputposition={GISCUS.inputPosition}
+		lang={GISCUS.lang}
+		loading="lazy"
+	></giscus-widget>
 </section>
 
-<script is:inline data-astro-rerun>
-	function syncGiscusTheme() {
-		const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-		const iframe = document.querySelector('iframe.giscus-frame');
-		if (iframe) {
-			iframe.contentWindow?.postMessage(
-				{ giscus: { setConfig: { theme } } },
-				'https://giscus.app'
-			);
-		}
+<script>
+	const root = document.documentElement;
+	const wrapper = document.querySelector('.giscus-wrapper');
+	const widget = document.querySelector('giscus-widget');
+	if (wrapper && widget) {
+		const siteTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+		// Set before the element is defined, so the comments open in the site's theme. The
+		// element passes later changes on to its frame itself.
+		widget.setAttribute('theme', siteTheme());
+		new MutationObserver(() => widget.setAttribute('theme', siteTheme())).observe(root, {
+			attributes: true,
+			attributeFilter: ['data-theme'],
+		});
+		// The comment frame messages the page once it runs (to size itself): from then on,
+		// the "comments live on GitHub" text is redundant. Blocked or offline, it stays.
+		const loaded = (event: MessageEvent) => {
+			if (event.origin !== 'https://giscus.app' || !event.data?.giscus) return;
+			wrapper.classList.add('is-loaded');
+			window.removeEventListener('message', loaded);
+		};
+		window.addEventListener('message', loaded);
+		import('giscus');
 	}
-
-	const observer = new MutationObserver(syncGiscusTheme);
-	observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 </script>
 
 <style>
@@ -77,7 +77,7 @@ import { GISCUS } from '../consts';
 		text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 		text-underline-offset: 0.2em;
 	}
-	.giscus-wrapper:has(iframe.giscus-frame) .giscus-fallback {
+	.giscus-wrapper.is-loaded .giscus-fallback {
 		display: none;
 	}
 </style>
