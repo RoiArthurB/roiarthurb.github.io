@@ -105,10 +105,16 @@ const updated = updatedDate ? new Date(updatedDate) : undefined;
 			.slash-prose :global(:not(pre) > code) {
 				font-family: var(--font-mono);
 				font-size: 0.92em;
-				background: var(--color-accent-light);
+				background: var(--color-code-inline-bg);
+				color: var(--color-code-inline-text);
+				/* A hairline that doesn't change the chip's size or the line height. */
+				box-shadow: inset 0 0 0 1px var(--color-code-inline-border);
 				padding: 0.15rem 0.35rem;
 				border-radius: 4px;
 				hyphens: none;
+			}
+			.slash-prose :global(a code) {
+				color: inherit;
 			}
 			.slash-back {
 				text-decoration: none;

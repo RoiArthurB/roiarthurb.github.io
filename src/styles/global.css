@@ -45,6 +45,14 @@
 	--color-table-border: #ddd8cd;
 	--color-table-stripe: #f3f0e9;
 
+	/* Inline code and table headers take the warm sand and terracotta of the light code
+	   theme (vitesse-light, ec.config.mjs), so prose and code blocks share one palette. */
+	--color-code-inline-bg: #f2ede3;
+	--color-code-inline-border: #e3dccd;
+	--color-code-inline-text: #8c4a3c;  /* 5.7:1 on its background */
+	--color-th-bg: #efe8db;             /* a step deeper than the row stripe */
+	--color-th-border: #b56959;         /* 3.9:1 on paper: enough for a rule */
+
 	/* Spacing & UI */
 	--max-width: 960px;
 	--radius: 8px;
@@ -76,6 +84,13 @@
     /* #242424 is nearly invisible on the #1f1f1e page — tables get their own. */
     --color-table-border: #3d3b37;
     --color-table-stripe: #272625;
+
+    /* Dark keeps its amber tint for inline code and table headers. */
+    --color-code-inline-bg: var(--color-accent-light);
+    --color-code-inline-border: transparent;
+    --color-code-inline-text: currentColor;
+    --color-th-bg: var(--color-accent-light);
+    --color-th-border: var(--color-accent);
 
 	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
 	--shadow-md: 0 4px 6px rgba(0, 0, 0, 0.5);
