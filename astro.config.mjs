@@ -31,6 +31,19 @@ const calloutBuild = (alertOptions, originalChildren) => {
 const hasContent = (node) =>
 	node.type === 'element' || (node.type === 'text' && node.value.trim() !== '');
 
+// A code fence's meta string (the `{6}` in ```desktop {6}, which marks line 6) is kept
+// in node.data, which rehype-raw drops when it rebuilds the tree. Expressive Code also
+// reads it from a `metastring` attribute, which survives: copy it there first.
+function rehypeKeepCodeMeta() {
+	/** @param {import('hast').Root} tree */
+	return (tree) => {
+		visit(tree, 'element', (node) => {
+			const meta = /** @type {{ meta?: string } | undefined} */ (node.data)?.meta;
+			if (node.tagName === 'code' && meta) node.properties.metastring = meta;
+		});
+	};
+}
+
 // A Markdown table often leaves its top-left header cell blank (a row-label column).
 // An empty <th> is announced as a blank header by screen readers, so it becomes a plain
 // <td>: still in the header row, and styled like the headers (BlogPost.astro). A header
@@ -292,6 +305,7 @@ export default defineConfig({
 			rehypePlugins: [
 				// Raw HTML in posts (<figure>, <img>) becomes elements first, so the plugins
 				// below see it like the Markdown around it.
+				rehypeKeepCodeMeta,
 				rehypeRaw,
 				[rehypeGithubAlerts, { build: calloutBuild }],
 				// Links to other sites open in a new tab, and say so to screen readers.
