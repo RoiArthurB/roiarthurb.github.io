@@ -8,7 +8,11 @@ import { defineConfig } from 'astro/config';
 import rehypeExternalLinks from 'rehype-external-links';
 import rehypeRaw from 'rehype-raw';
 import { rehypeGithubAlerts } from 'rehype-github-alerts';
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import { unified as unifiedProcessor } from 'unified';
 import { visit } from 'unist-util-visit';
+import { parse as parseYaml } from 'yaml';
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -206,55 +210,55 @@ function fetchAvatarsIntegration() {
  * which archives it for good. Drafting leftovers must not go with it: `<claude>` notes,
  * `[TODO…]` markers, and footnote references with no definition (they print as a
  * literal `[^cpu]`). `astro build` stops on them; `astro dev` only warns, so a draft
- * can still be previewed. Code blocks and inline code are skipped: a post may show
- * these as examples.
+ * can still be previewed.
+ *
+ * The post is read with the same Markdown parser as the site (remark, with GitHub's
+ * extensions), so code blocks and inline code, where a post may show these as examples,
+ * are skipped by construction. An undefined footnote reference is exactly what that
+ * parser leaves as literal `[^id]` text.
  *
  * @returns {import('astro').AstroIntegration}
  */
 function unfinishedPostsIntegration() {
-	const PUBLISHED = /^publish:\s*(?:true|True|TRUE)\s*(?:#.*)?$/m;
-	const FENCE = /^\s*(`{3,}|~{3,})/;
-	const INLINE_CODE = /(`+)(?:(?!\1).)+?\1/g;
-	const FOOTNOTE_DEF = /^ {0,3}\[\^([^\]\s]+)\]:/;
-	const FOOTNOTE_REF = /\[\^([^\]\s]+)\](?!:)/g;
+	const markdown = unifiedProcessor().use(remarkParse).use(remarkGfm);
 
 	/** @param {string} source @returns {string[]} the problems, one line each */
 	const findProblems = (source) => {
 		const lines = source.replace(/\r\n?/g, '\n').split('\n');
 		if (lines[0]?.trim() !== '---') return [];
 		const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
-		if (end < 0 || !PUBLISHED.test(lines.slice(1, end).join('\n'))) return [];
-
-		/** @type {string[]} */
-		const problems = [];
-		const defined = new Set();
-		/** @type {{ id: string, line: number }[]} */
-		const refs = [];
-		/** @type {string | undefined} the open fence, e.g. "```" */
-		let fence;
-		for (let i = end + 1; i < lines.length; i++) {
-			const raw = lines[i];
-			const fenceMark = raw.match(FENCE)?.[1];
-			if (fence) {
-				if (fenceMark && fenceMark[0] === fence[0] && fenceMark.length >= fence.length && raw.trim() === fenceMark) fence = undefined;
-				continue;
-			}
-			if (fenceMark) { fence = fenceMark; continue; }
-
-			const line = raw.replace(INLINE_CODE, (code) => ' '.repeat(code.length));
-			const n = i + 1;
-			if (/<\/?claude\b/i.test(line)) problems.push(`line ${n}: note for Claude (<claude>)`);
-			if (/\[\s*TODO\b/.test(line)) problems.push(`line ${n}: TODO marker`);
-			const def = line.match(FOOTNOTE_DEF);
-			if (def) defined.add(def[1].toLowerCase());
-			for (const match of line.slice(def ? def[0].length : 0).matchAll(FOOTNOTE_REF)) {
-				refs.push({ id: match[1], line: n });
-			}
+		if (end < 0) return [];
+		/** @type {unknown} */
+		let data;
+		try {
+			data = parseYaml(lines.slice(1, end).join('\n'));
+		} catch {
+			return []; // Astro reports broken frontmatter itself.
 		}
-		for (const { id, line } of refs) {
-			if (!defined.has(id.toLowerCase())) problems.push(`line ${line}: footnote [^${id}] has no definition`);
-		}
-		return problems.sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
+		if (!data || typeof data !== 'object' || /** @type {{ publish?: unknown }} */ (data).publish !== true) return [];
+
+		// The frontmatter becomes blank lines, so line numbers stay the file's own.
+		const body = '\n'.repeat(end + 1) + lines.slice(end + 1).join('\n');
+		/** @type {Map<string, number>} each problem, at its first line */
+		const problems = new Map();
+		/** @param {number | undefined} line @param {string} problem */
+		const report = (line, problem) => {
+			const key = `line ${line ?? '?'}: ${problem}`;
+			if (!problems.has(key)) problems.set(key, line ?? 0);
+		};
+		visit(markdown.parse(body), (node) => {
+			const line = node.position?.start.line;
+			if (node.type === 'html' && /<\/?claude\b/i.test(node.value)) report(line, 'note for Claude (<claude>)');
+			if (node.type !== 'text' || line === undefined) return;
+			// A text node can run over several lines of a paragraph: count to the match.
+			/** @param {number} index */
+			const lineAt = (index) => line + (node.value.slice(0, index).match(/\n/g)?.length ?? 0);
+			for (const match of node.value.matchAll(/\[\s*TODO\b/g)) report(lineAt(match.index), 'TODO marker');
+			for (const match of node.value.matchAll(/\[\^([^\]\s]+)\]/g)) {
+				report(lineAt(match.index), `footnote [^${match[1]}] has no definition`);
+			}
+		});
+		return [...problems].sort((a, b) => a[1] - b[1]).map(([problem]) => problem);
 	};
 
 	return {
