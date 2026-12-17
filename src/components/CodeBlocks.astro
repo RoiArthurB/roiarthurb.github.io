@@ -10,6 +10,14 @@
 		margin: 1.75rem 0;
 		overflow-x: auto;
 		line-height: 1.1;
+		/* Tab-indented files (Caddyfiles, Makefiles): the browser's 8 columns push nested
+		   lines far right. 2 on phones. */
+		tab-size: 4;
+	}
+	@media (max-width: 45em) {
+		:is(.prose, .slash-prose) pre {
+			tab-size: 2;
+		}
 	}
 	:is(.prose, .slash-prose) pre code {
 		display: block;
@@ -232,16 +240,15 @@
 		const labels = {
 			astro: 'Astro',
 			bash: 'Bash',
+			caddyfile: 'Caddyfile',
 			css: 'CSS',
 			diff: 'Diff',
 			html: 'HTML',
 			js: 'JavaScript',
 			json: 'JSON',
 			md: 'Markdown',
-			plaintext: 'Code',
 			sh: 'Shell',
 			shell: 'Shell',
-			text: 'Code',
 			toml: 'TOML',
 			ts: 'TypeScript',
 			tsx: 'TSX',
@@ -249,7 +256,8 @@
 			yml: 'YAML',
 		};
 
-		if (!normalized) return 'Code';
+		// No language (or plain text): no label, as a generic "Code" says nothing.
+		if (!normalized || ['plaintext', 'text', 'txt', 'plain'].includes(normalized)) return '';
 		return labels[normalized] || normalized.toUpperCase();
 	}
 
@@ -342,7 +350,7 @@
 			copyLabel.textContent = 'Copy';
 			const copyHint = document.createElement('span');
 			copyHint.className = 'sr-only';
-			copyHint.textContent = ` ${label.textContent} code`;
+			copyHint.textContent = label.textContent ? ` ${label.textContent} code` : ' code';
 			copyButton.append(copyLabel, copyHint);
 
 			let resetTimer;
@@ -381,7 +389,7 @@
 				}, failed ? 5000 : 1600);
 			});
 
-			wrapper.appendChild(label);
+			if (label.textContent) wrapper.appendChild(label);
 			wrapper.appendChild(copyButton);
 			addScrollFades(wrapper, pre);
 		}
