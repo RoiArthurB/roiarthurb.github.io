@@ -14,6 +14,11 @@ for (const tag of posts.flatMap((post) => post.data.tags || [])) {
     counts.set(tag, (counts.get(tag) ?? 0) + 1);
 }
 const tags = [...counts.entries()].sort(([a, m], [b, n]) => n - m || a.localeCompare(b));
+// Tags on two posts or more are the topics, shown as pills (a size up from 4 posts).
+// Tags used once follow as one plain line, so the topics stand out.
+const mainTags = tags.filter(([, count]) => count > 1);
+const otherTags = tags.filter(([, count]) => count === 1);
+const postLabel = (count: number) => `${count} ${count === 1 ? 'post' : 'posts'}`;
 ---
 
 <!doctype html>
@@ -48,10 +53,49 @@ const tags = [...counts.entries()].sort(([a, m], [b, n]) => n - m || a.localeCom
                 border-color: var(--color-accent);
                 text-decoration: none;
             }
+            .tag-pill--top {
+                font-size: var(--text-body);
+            }
             .tag-count {
                 color: var(--color-text-muted);
                 font-weight: 500;
                 font-variant-numeric: tabular-nums;
+            }
+            /* "Also": the tags used once, as a plain line of links under the pills. */
+            .tags-also {
+                margin-top: 2.5rem;
+            }
+            .tags-also h2 {
+                display: block;
+                margin: 0 0 0.75rem;
+                padding: 0;
+                border: 0;
+                font-family: var(--font-sans);
+                font-size: var(--text-small);
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--color-text-muted);
+            }
+            .tags-also ul {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.4rem 1.1rem;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+                font-size: var(--text-ui);
+            }
+            .tags-also a {
+                /* 24px tall: a touch target, though the line reads as plain text. */
+                display: inline-block;
+                padding-block: 0.15rem;
+                color: var(--color-accent);
+                text-decoration: none;
+            }
+            .tags-also a:hover {
+                text-decoration: underline;
+                text-underline-offset: 0.2em;
             }
         </style>
 	</head>
@@ -63,15 +107,29 @@ const tags = [...counts.entries()].sort(([a, m], [b, n]) => n - m || a.localeCom
                 Browse posts by topic, the most used first.
             </p>
             {tags.length > 0 ? (
-                <ul class="tags-container">
-                    {tags.map(([tag, count]) => (
-                        <li>
-                            <a href={tagHref(tag)} class="tag-pill">
-                                #{tag}<span class="sr-only"> ({count} {count === 1 ? 'post' : 'posts'})</span><span class="tag-count" aria-hidden="true">{count}</span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
+                <>
+                    {mainTags.length > 0 && (
+                        <ul class="tags-container">
+                            {mainTags.map(([tag, count]) => (
+                                <li>
+                                    <a href={tagHref(tag)} class:list={['tag-pill', { 'tag-pill--top': count >= 4 }]}>
+                                        #{tag}<span class="sr-only"> ({postLabel(count)})</span><span class="tag-count" aria-hidden="true">{count}</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {otherTags.length > 0 && (
+                        <section class="tags-also" aria-labelledby="tags-also-title">
+                            <h2 id="tags-also-title">Also, one post each</h2>
+                            <ul>
+                                {otherTags.map(([tag]) => (
+                                    <li><a href={tagHref(tag)}>#{tag}</a></li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                </>
             ) : (
                 <p>No tags yet.</p>
             )}
