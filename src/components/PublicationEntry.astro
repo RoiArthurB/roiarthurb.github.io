@@ -1,5 +1,5 @@
 ---
-import { Code } from 'astro:components';
+import { Code } from 'astro-expressive-code/components';
 import { getEntry } from 'astro:content';
 import AuthorLink from './AuthorLink.astro';
 import LinkIcon from './LinkIcon.astro';
@@ -51,14 +51,6 @@ const urlLabel = /^https?:\/\/([\w-]+\.)*(hal\.science|archives-ouvertes\.fr)\//
 // differs (an `origdate` entry). Never when the venue already says it ("GAMA Days 2026").
 const year = entry.fields.year;
 const showYear = !!year && (compact || year !== workYear(entry)) && !venue?.includes(year);
-
-// Shiki makes code blocks focusable so they can be scrolled by keyboard.
-// These wrap and never scroll, so that would only add a tab stop per entry.
-const notFocusable = {
-	pre(node: import('hast').Element) {
-		delete node.properties.tabindex;
-	},
-};
 ---
 
 <li class:list={['publication-item', { 'publication-item--compact': compact }]}>
@@ -130,12 +122,10 @@ const notFocusable = {
 			<details name="bibtex" class="pub-bibtex">
 				<summary aria-describedby={entry.key}>BibTeX</summary>
 				<div class="pub-bibtex__frame">
-					{/* Before the code, so Tab reaches it in the order it's seen. Shown by the
-					    publications page's script: without JavaScript there is nothing to copy with. */}
-					<button type="button" class="pub-bibtex__copy" data-bibtex={entry.raw} aria-describedby={entry.key} hidden>
-						<span data-copy-label>Copy</span><span class="sr-only" data-copy-suffix> BibTeX</span>
-					</button>
-					<Code code={entry.raw} lang="bibtex" wrap transformers={[notFocusable]} themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
+					{/* The post code blocks' frame, themes and Copy pill (ec.config.mjs). A wrapped
+					    field line hangs under its own value, like a bibliography entry. The meta
+					    option has Copy name the publication it copies (expressiveCodeSiteStyle.mjs). */}
+					<Code code={entry.raw} lang="bibtex" wrap hangingIndent={2} meta={`copy-describedby=${entry.key}`} />
 				</div>
 			</details>
 		</div>

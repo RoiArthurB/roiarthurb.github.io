@@ -322,14 +322,19 @@ export function pluginSiteStyle() {
 		hooks: {
 			postprocessRenderedBlock: ({ codeBlock, renderData }) => {
 				const frame = renderData.blockAst;
+				// `copy-describedby=<id>` in the meta string: the Copy button is described by
+				// that element, e.g. a publication's title, so a list of blocks with one Copy
+				// each says what each one copies.
+				const describedBy = codeBlock.metaOptions.getString('copy-describedby');
+				const copyButton = findElement(frame, 'button', 'dataCode');
+				if (describedBy && copyButton) copyButton.properties.ariaDescribedBy = [describedBy];
 				if (getClassNames(frame).includes('is-terminal')) {
 					// Copy gives the commands alone. Expressive Code keeps the text to copy in the
 					// button's data-code, with \x7F for line breaks; its frames plugin runs first.
 					const kinds = kindsOf(codeBlock);
-					const button = findElement(frame, 'button', 'dataCode');
-					if (kinds && button) {
+					if (kinds && copyButton) {
 						const lines = codeBlock.getLines().map((line) => line.text);
-						button.properties.dataCode = commandsToCopy(lines, kinds).replace(/\n/g, '\x7F');
+						copyButton.properties.dataCode = commandsToCopy(lines, kinds).replace(/\n/g, '\x7F');
 					}
 					// A terminal window says what it is already: no pill.
 					return;
