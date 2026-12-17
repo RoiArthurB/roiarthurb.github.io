@@ -38,17 +38,12 @@ import { url } from '../utils/paths';
 </div>
 
 <script>
-  let searchAbort: AbortController | undefined;
   // The loaded Pagefind UI, kept so a later open can start a search in it.
   // (triggerSearch exists in Pagefind's UI but is missing from its type definitions.)
   type SearchUI = { triggerSearch(term: string): void };
   let pagefindUI: SearchUI | undefined;
 
   function setupSearch() {
-    if (searchAbort) searchAbort.abort();
-    searchAbort = new AbortController();
-    const { signal } = searchAbort;
-
     const overlay = document.getElementById("search-overlay");
     const backdrop = document.getElementById("search-backdrop");
     const closeBtn = document.getElementById("search-close-btn");
@@ -160,10 +155,10 @@ import { url } from '../utils/paths';
       returnFocusTo = null;
     };
 
-    document.addEventListener("open-search", openSearch, { signal });
+    document.addEventListener("open-search", openSearch);
 
-    backdrop?.addEventListener("click", closeSearch, { signal });
-    closeBtn?.addEventListener("click", closeSearch, { signal });
+    backdrop?.addEventListener("click", closeSearch);
+    closeBtn?.addEventListener("click", closeSearch);
 
     window.addEventListener(
       "keydown",
@@ -201,12 +196,10 @@ import { url } from '../utils/paths';
           }
         }
       },
-      { signal }
     );
   }
 
   setupSearch();
-  document.addEventListener("astro:after-swap", setupSearch);
 </script>
 
 <style>

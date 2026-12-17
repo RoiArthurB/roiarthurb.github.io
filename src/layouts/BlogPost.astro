@@ -655,12 +655,11 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 		</main>
 		<ImageLightbox />
 		<Footer />
-		<script is:inline data-astro-rerun>
+		<script is:inline>
 
 			// Added here rather than at build time, so feeds and search results don't carry the links.
 			function addHeadingAnchors() {
 				for (const heading of document.querySelectorAll('.prose > :is(h2, h3)[id]')) {
-					if (heading.querySelector('.heading-link')) continue;
 					const link = document.createElement('a');
 					link.className = 'heading-link';
 					link.href = `#${heading.id}`;
@@ -684,16 +683,11 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			// Web fonts change text widths once they arrive: check again then.
 			document.fonts?.ready.then(markScrollingTables);
 
-			if (!window.__academicPortfolioHeadingListener) {
-				document.addEventListener('astro:after-swap', addHeadingAnchors);
-				document.addEventListener('astro:after-swap', markScrollingTables);
-				let resizeFrame = 0;
-				window.addEventListener('resize', () => {
-					cancelAnimationFrame(resizeFrame);
-					resizeFrame = requestAnimationFrame(markScrollingTables);
-				});
-				window.__academicPortfolioHeadingListener = true;
-			}
+			let resizeFrame = 0;
+			window.addEventListener('resize', () => {
+				cancelAnimationFrame(resizeFrame);
+				resizeFrame = requestAnimationFrame(markScrollingTables);
+			});
 		</script>
 	</body>
 </html>

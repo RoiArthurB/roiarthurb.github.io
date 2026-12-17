@@ -176,8 +176,6 @@ const cvHref = CV_URL ? url(CV_URL) : null;
     const initModals = () => {
         const triggers = document.querySelectorAll<HTMLElement>('.author-modal-trigger');
         triggers.forEach(card => {
-            if(card.hasAttribute('data-modal-initialized')) return;
-            card.setAttribute('data-modal-initialized', 'true');
             // Team cards are divs with role="button": give them the keys a real button has.
             if (card.tagName !== 'BUTTON') {
                 card.addEventListener('keydown', (e) => {

@@ -251,8 +251,6 @@ const toc = headings.filter(
 </style>
 
 <script>
-  let observer: IntersectionObserver | undefined;
-
   // The sidebar list scrolls on its own when it is taller than the window.
   // Mark the edges that hide entries, for the fades in the styles above.
   function markEdges(box: Element) {
@@ -277,12 +275,6 @@ const toc = headings.filter(
   }
 
   function initTOC() {
-    // 1. Disconnect previous observer to avoid leaks/duplicates
-    if (observer) {
-      observer.disconnect();
-    }
-
-    // 2. Define callback
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
       entries.forEach((entry) => {
         const id = entry.target.getAttribute("id");
@@ -313,19 +305,11 @@ const toc = headings.filter(
       });
     };
 
-    // 3. Define options
-    const observerOptions = {
-      root: null,
+    // A heading counts as current from 100px below the top of the window down to 40%.
+    const observer = new IntersectionObserver(observerCallback, {
       rootMargin: "-100px 0px -60% 0px",
-      threshold: 0,
-    };
-
-    // 4. Create and observe
-    observer = new IntersectionObserver(observerCallback, observerOptions);
-
-    document.querySelectorAll("h2, h3").forEach((heading) => {
-      observer?.observe(heading);
     });
+    document.querySelectorAll("h2, h3").forEach((heading) => observer.observe(heading));
 
     const box = document.querySelector(".toc-container");
     if (box) {
@@ -335,17 +319,10 @@ const toc = headings.filter(
   }
 
   // The list's height follows the window's.
-  if (!(window as any).__tocEdgesResize) {
-    (window as any).__tocEdgesResize = true;
-    window.addEventListener("resize", () => {
-      const box = document.querySelector(".toc-container");
-      if (box) markEdges(box);
-    });
-  }
+  window.addEventListener("resize", () => {
+    const box = document.querySelector(".toc-container");
+    if (box) markEdges(box);
+  });
 
-  // Run immediately (initial load)
   initTOC();
-
-  // Run after view transition (page swap)
-  document.addEventListener("astro:after-swap", initTOC);
 </script>

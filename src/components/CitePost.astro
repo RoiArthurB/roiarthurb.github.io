@@ -81,9 +81,8 @@ const bibtex = bibtexCitation(citation);
 			const status = block.querySelector<HTMLElement>('[data-cite-status]');
 			const textEl = block.querySelector<HTMLElement>('[data-cite-text]');
 			const suffix = block.querySelector<HTMLElement>('[data-cite-suffix]');
-			if (!button || !label || !status || !textEl || button.dataset.ready) continue;
+			if (!button || !label || !status || !textEl) continue;
 
-			button.dataset.ready = 'true';
 			button.hidden = false;
 			let timer: number | undefined;
 
@@ -115,7 +114,6 @@ const bibtex = bibtexCitation(citation);
 	}
 
 	setUpCiteBlocks();
-	document.addEventListener('astro:after-swap', setUpCiteBlocks);
 </script>
 
 <style>
