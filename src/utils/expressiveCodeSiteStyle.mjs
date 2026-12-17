@@ -3,7 +3,9 @@
  * The site's own look for Expressive Code blocks, as an Expressive Code plugin:
  * - a language pill on the block's top edge ("YAML", "Caddyfile"),
  * - the Copy button as a visible "Copy" / "Copied" pill on the same edge,
- * - fades at the edges of a long line while there is more to scroll to.
+ * - fades at the edges of a long line while there is more to scroll to,
+ * - in a terminal window that uses `$ ` prompts, output lines in the plain text colour, and
+ *   a Copy button that copies the commands alone, without their `$`.
  *
  * Built on the plugin API (definePlugin, a render hook, baseStyles) so the copy logic,
  * frames and themes stay Expressive Code's. The CSS below the pill styles targets two of
@@ -11,7 +13,7 @@
  * off but copying still works. Check against .impeccable/reference/ after an update.
  */
 import { definePlugin, getCssVarName } from 'astro-expressive-code';
-import { getClassNames, h } from 'astro-expressive-code/hast';
+import { addClassName, getClassNames, h } from 'astro-expressive-code/hast';
 
 /** Pill text for a fence language. Others print the language id in capitals. */
 /** @type {Record<string, string>} */
@@ -239,6 +241,80 @@ const baseStyles = `
 	}
 `;
 
+/** A `$` prompt opening a line: `$ cmd`, or a bare `$`. */
+const PROMPT = /^\$(\s|$)/;
+
+/**
+ * Sorts the lines of a terminal session. In a block with at least one `$` prompt, a line
+ * is a command (`$ …`, or the continuation of one ending in `\`), a `#` comment, or
+ * output. Without a prompt the whole block is commands and comments: no output.
+ * @param {string[]} lines
+ * @returns {('command' | 'comment' | 'output')[] | undefined} undefined without a prompt
+ */
+export const terminalLineKinds = (lines) => {
+	if (!lines.some((line) => PROMPT.test(line))) return undefined;
+	let continued = false;
+	return lines.map((line) => {
+		const isCommand = continued || PROMPT.test(line);
+		continued = isCommand && /\\\s*$/.test(line);
+		if (isCommand) return 'command';
+		return /^\s*#/.test(line) ? 'comment' : 'output';
+	});
+};
+
+/**
+ * What Copy puts on the clipboard for a session with prompts: the commands only,
+ * without their `$`, so the paste runs as is.
+ * @param {string[]} lines
+ * @param {('command' | 'comment' | 'output')[]} kinds
+ */
+const commandsToCopy = (lines, kinds) =>
+	lines
+		.filter((_, i) => kinds[i] === 'command')
+		.map((line) => line.replace(PROMPT, ''))
+		.filter((line) => line.trim() !== '')
+		.join('\n');
+
+/**
+ * The first element under `node` whose tag is `tagName` and that has property `prop`.
+ * @param {import('astro-expressive-code/hast').Element} node
+ * @param {string} tagName
+ * @param {string} prop
+ * @returns {import('astro-expressive-code/hast').Element | undefined}
+ */
+const findElement = (node, tagName, prop) => {
+	for (const child of node.children) {
+		if (child.type !== 'element') continue;
+		if (child.tagName === tagName && prop in child.properties) return child;
+		const found = findElement(child, tagName, prop);
+		if (found) return found;
+	}
+	return undefined;
+};
+
+/** @type {WeakMap<object, ReturnType<typeof terminalLineKinds>>} */
+const kindsByBlock = new WeakMap();
+/** @param {import('astro-expressive-code').ExpressiveCodeBlock} codeBlock */
+const kindsOf = (codeBlock) => {
+	if (!kindsByBlock.has(codeBlock)) {
+		kindsByBlock.set(codeBlock, terminalLineKinds(codeBlock.getLines().map((line) => line.text)));
+	}
+	return kindsByBlock.get(codeBlock);
+};
+
+/**
+ * Drop the token colours (inline `--0:…;--1:…` styles, one value per theme) under a node,
+ * so its text takes the block's plain text colour in every theme.
+ * @param {import('astro-expressive-code/hast').Element} node
+ */
+const dropTokenColours = (node) => {
+	for (const child of node.children) {
+		if (child.type !== 'element') continue;
+		if (String(child.properties.style ?? '').startsWith('--')) delete child.properties.style;
+		dropTokenColours(child);
+	}
+};
+
 export function pluginSiteStyle() {
 	return definePlugin({
 		name: 'Site style',
@@ -246,11 +322,29 @@ export function pluginSiteStyle() {
 		hooks: {
 			postprocessRenderedBlock: ({ codeBlock, renderData }) => {
 				const frame = renderData.blockAst;
-				// A terminal window says what it is already.
-				if (getClassNames(frame).includes('is-terminal')) return;
+				if (getClassNames(frame).includes('is-terminal')) {
+					// Copy gives the commands alone. Expressive Code keeps the text to copy in the
+					// button's data-code, with \x7F for line breaks; its frames plugin runs first.
+					const kinds = kindsOf(codeBlock);
+					const button = findElement(frame, 'button', 'dataCode');
+					if (kinds && button) {
+						const lines = codeBlock.getLines().map((line) => line.text);
+						button.properties.dataCode = commandsToCopy(lines, kinds).replace(/\n/g, '\x7F');
+					}
+					// A terminal window says what it is already: no pill.
+					return;
+				}
 				const label = labelFor(codeBlock.language);
 				// First in the frame, so a screen reader hears the language before the code.
 				frame.children.unshift(h('span.site-code-label', label));
+			},
+			postprocessRenderedLine: ({ codeBlock, lineIndex, renderData }) => {
+				if (codeBlock.props.frame !== 'terminal') return;
+				// Bash colours make output look like code: show it as plain text.
+				if (kindsOf(codeBlock)?.[lineIndex] === 'output') {
+					addClassName(renderData.lineAst, 'site-output');
+					dropTokenColours(renderData.lineAst);
+				}
 			},
 		},
 	});
