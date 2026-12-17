@@ -1,4 +1,5 @@
 import type { Author } from './authors';
+import { asciiKey } from './text';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const BIBTEX_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -55,20 +56,13 @@ export const apaCitation = ({ authors, title, pubDate, siteName, link }: Citatio
 // BibTeX treats these as commands or comment starts unless escaped.
 const escapeBibtex = (value: string) => value.replace(/([&%$#_])/g, '\\$1');
 
-// Plain ASCII for the citation key: "Brugière" becomes "brugiere".
-const keyPart = (value: string) =>
-	value
-		.normalize('NFD')
-		.replace(/[̀-ͯ]/g, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]/g, '');
-
 /** A @misc entry: plain BibTeX styles and biblatex both accept it. */
 export const bibtexCitation = ({ authors, title, pubDate, siteName, link, doi }: CitationInput) => {
 	const year = pubDate.getUTCFullYear();
 	const firstFamily = splitName(authors[0]?.name ?? siteName).family;
-	const firstWord = title.split(/\s+/).map(keyPart).find((word) => word.length > 3) ?? '';
-	const key = `${keyPart(firstFamily)}${year}${firstWord}`;
+	const firstWord = title.split(/\s+/).map(asciiKey).find((word) => word.length > 3) ?? '';
+	// Plain ASCII: "Brugière" becomes "brugiere".
+	const key = `${asciiKey(firstFamily)}${year}${firstWord}`;
 
 	const fields: [string, string][] = [
 		['author', `{${authors.map(({ name }) => {

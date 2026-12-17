@@ -218,7 +218,7 @@ for (const tag of (await getPublishedPosts()).flatMap((post) => post.data.tags |
               The page you requested does not exist, may have been moved, or the link is outdated.
               Use one of the shortcuts below to continue exploring.
             </p>
-            <p class="desc not-found-hint" hidden>Looking for <a href=""></a>?</p>
+            <p class="desc not-found-hint" hidden data-tag-pages={JSON.stringify(tagPages)}>Looking for <a href=""></a>?</p>
 
             <div class="actions">
               <a class="btn" href={url('/')}>Return Home</a>
@@ -241,21 +241,23 @@ for (const tag of (await getPublishedPosts()).flatMap((post) => post.data.tags |
     </main>
     <Footer />
 
-    <script is:inline define:vars={{ tagPages, base: url('/') }}>
+    <script>
+      import { url } from '../utils/paths';
+      import { tagHref, tagSlug } from '../utils/tags';
+
       // The missing address, without the site's base path and slashes at either end.
       let raw = location.pathname;
       try { raw = decodeURIComponent(raw); } catch {}
-      const path = raw.slice(base.length - 1).replace(/^\/+|\/+$/g, '');
-      const slug = (text) =>
-        text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      const path = raw.slice(url('/').length - 1).replace(/^\/+|\/+$/g, '');
 
       // A tag address that only differs in spelling: point to the real page.
+      const hint = document.querySelector<HTMLElement>('.not-found-hint');
+      const tagPages: Record<string, string> = JSON.parse(hint?.dataset.tagPages ?? '{}');
       const tagMatch = path.match(/^tags\/(.+)$/);
-      const tagName = tagMatch && tagPages[slug(tagMatch[1])];
-      const hint = document.querySelector('.not-found-hint');
-      if (tagName && hint) {
-        const link = hint.querySelector('a');
-        link.href = `${base}tags/${slug(tagName)}`;
+      const tagName = tagMatch && tagPages[tagSlug(tagMatch[1])];
+      const link = hint?.querySelector('a');
+      if (tagName && hint && link) {
+        link.href = tagHref(tagName);
         link.textContent = `#${tagName}`;
         hint.hidden = false;
       }

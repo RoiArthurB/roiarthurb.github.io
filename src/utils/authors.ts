@@ -1,26 +1,22 @@
 import { SITE_AUTHOR_ID } from '../consts';
 import authorsData from '../data/authors.json';
+import { asciiKey } from './text';
 
 export type Author = { name: string; orcid?: string; website?: string };
 
-// Accent- and punctuation-insensitive, so "Léo Biré" and "leo-bire" compare equal.
-const normalize = (value: string) =>
-	value
-		.normalize('NFD')
-		.replace(/[̀-ͯ]/g, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]/g, '');
+/** An authors.json entry, with its id and every field the author pop-up shows. */
+export type AuthorRecord = (typeof authorsData)[number];
 
 /**
  * Looks an author up by id or by full name. Exact matches only, unlike AuthorLink's
  * loose one: a wrong match here would publish someone else's ORCID iD.
  */
-export const getAuthor = (idOrName: string): Author | undefined => {
-	const target = normalize(idOrName);
+export const getAuthor = (idOrName: string): AuthorRecord | undefined => {
+	const target = asciiKey(idOrName);
 	return (
 		authorsData.find((author) => author.id === idOrName) ??
 		authorsData.find(
-			(author) => normalize(author.id) === target || normalize(author.name) === target,
+			(author) => asciiKey(author.id) === target || asciiKey(author.name) === target,
 		)
 	);
 };
