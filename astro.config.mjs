@@ -311,7 +311,8 @@ export default defineConfig({
 				[rehypeExternalLinks, {
 					target: '_blank',
 					rel: ['noopener', 'noreferrer'],
-					content: { type: 'element', tagName: 'span', properties: { className: ['sr-only'], dataPagefindIgnore: '' }, children: [{ type: 'text', value: ' (opens in a new tab)' }] },
+					content: { type: 'text', value: ' (opens in a new tab)' },
+					contentProperties: { className: ['sr-only'], dataPagefindIgnore: '' },
 				}],
 				rehypeEmptyHeaderCells,
 				rehypeInlineCodeTokens,
