@@ -5,6 +5,14 @@ import { url } from './paths';
 const ROOT_RELATIVE_ATTR = /(\s(?:src|href)=")(\/(?!\/)[^"]*)"/g;
 // Screen-reader-only text, such as "(opens in a new tab)": feed readers don't hide it.
 const SR_ONLY = /<span class="sr-only"[^>]*>[^<]*<\/span>/g;
+// What Expressive Code adds for the page around each code block: its script and
+// stylesheet, and the Copy button (which holds a second copy of the code). Feed readers
+// run no scripts, so they only show the code itself.
+const PAGE_ONLY = [
+	/<script\b[^>]*>[\s\S]*?<\/script>/g,
+	/<link\b[^>]*\brel="stylesheet"[^>]*>/g,
+	/<div class="copy">[\s\S]*?<\/button><\/div>/g,
+];
 
 const escapeHtml = (value: string) =>
 	value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -17,7 +25,7 @@ const escapeHtml = (value: string) =>
  * every in-content link and image is rewritten to an absolute URL.
  */
 export function renderPostHtml(post: CollectionEntry<'blog'>, origin: URL): string {
-	return (post.rendered?.html ?? '')
+	return PAGE_ONLY.reduce((html, pattern) => html.replace(pattern, ''), post.rendered?.html ?? '')
 		.replace(SR_ONLY, '')
 		.replace(
 			ROOT_RELATIVE_ATTR,

@@ -6,7 +6,6 @@ import AuthorLink from '../components/AuthorLink.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import CodeBlocks from '../components/CodeBlocks.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import Giscus from '../components/Giscus.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
@@ -284,7 +283,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				border: 0;
 				border-top: 1px solid var(--color-border);
 			}
-			/* Inline code only: code blocks are styled in CodeBlocks.astro. */
+			/* Inline code only: Expressive Code styles the code blocks (ec.config.mjs). */
 			.prose :global(:not(pre) > code) {
 				font-family: var(--font-mono);
 				font-size: 0.92em;
@@ -338,7 +337,8 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				border-radius: 12px;
 				box-shadow: var(--shadow-sm);
 			}
-			.prose :global(figure) {
+			/* Image figures. Code blocks are figures too (Expressive Code): they keep their own styles. */
+			.prose :global(figure:not(.expressive-code *)) {
 				margin: 1.75rem 0;
 				text-align: center;
 			}
@@ -347,7 +347,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				margin: 0 auto;
 				display: block;
 			}
-			.prose :global(figcaption) {
+			.prose :global(figcaption:not(.expressive-code *)) {
 				margin-top: 0.5rem;
 				font-size: var(--text-small);
 				color: var(--color-text-muted);
@@ -647,7 +647,6 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			</article>
 		</main>
 		<ImageLightbox />
-		<CodeBlocks />
 		<Footer />
 		<script is:inline data-astro-rerun>
 

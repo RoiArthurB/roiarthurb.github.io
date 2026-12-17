@@ -1,5 +1,5 @@
 ---
-import { Code } from 'astro:components';
+import { Code } from 'astro-expressive-code/components';
 import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
 import type { Author } from '../utils/authors';
 import { apaCitation, bibtexCitation } from '../utils/citation';
@@ -32,8 +32,8 @@ const bibtex = bibtexCitation(citation);
 	</div>
 	<details class="cite__bibtex">
 		<summary>BibTeX</summary>
-		{/* Same Shiki themes as the Markdown code blocks (astro.config), so it gets their frame and Copy button. */}
-		<Code code={bibtex} lang="bibtex" themes={{ light: 'github-light', dark: 'gruvbox-dark-medium' }} />
+		{/* Expressive Code's component: the same frame, themes and Copy button as the post's code blocks. */}
+		<Code code={bibtex} lang="bibtex" />
 	</details>
 	<p class="cite__license">
 		This post is licensed under <a href={CONTENT_LICENSE.url} rel="license noopener" target="_blank">{CONTENT_LICENSE.name}</a>.

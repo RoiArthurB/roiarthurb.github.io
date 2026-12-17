@@ -1,6 +1,7 @@
 // @ts-check
 
 import mdx from '@astrojs/mdx';
+import expressiveCode from 'astro-expressive-code';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
@@ -8,19 +9,10 @@ import rehypeExternalLinks from 'rehype-external-links';
 import rehypeRaw from 'rehype-raw';
 import { rehypeGithubAlerts } from 'rehype-github-alerts';
 import { visit } from 'unist-util-visit';
-import githubLight from 'shiki/themes/github-light.mjs';
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-
-// github-light's orange (parameters, some variables) is 3.5:1 on its white code
-// background, under WCAG AA. A deeper orange of the same hue reaches 5.3:1. The dark
-// theme (Gruvbox) stays as it is: the owner accepted its colours.
-const githubLightAA = {
-	...githubLight,
-	colorReplacements: { '#e36209': '#b54a00' },
-};
 
 /** @type {import('rehype-github-alerts').DefaultBuildType} */
 const calloutBuild = (alertOptions, originalChildren) => {
@@ -281,6 +273,9 @@ export default defineConfig({
 	site: 'https://arthurbrugiere.fr',
 	base: process.env.BASE_PATH || '/',
 	integrations: [
+		// Code blocks: frames, labels and the Copy button are built into the HTML at build
+		// time. It must come before mdx(). Options in ec.config.mjs.
+		expressiveCode(),
 		mdx(),
 		sitemap({
 			// Tag addresses that aren't a slug (/tags/LLM/, /tags/meta%20quest/) are only
@@ -291,12 +286,6 @@ export default defineConfig({
 		unfinishedPostsIntegration(),
 	],
 	markdown: {
-		shikiConfig: {
-			themes: {
-				light: githubLightAA,
-				dark: 'gruvbox-dark-medium',
-			},
-		},
 		// Astro 7.4 made Sätteri the default Markdown processor; it can't run rehype plugins,
 		// so posts keep going through the remark/rehype one.
 		processor: unified({

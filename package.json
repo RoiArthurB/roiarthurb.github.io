@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "postbuild": "pagefind --site dist",
+    "postbuild": "pagefind --site dist --exclude-selectors \".expressive-code .sr-only\"",
     "preview": "astro preview --host",
     "typecheck": "astro check",
     "doi": "node scripts/fetch-dois.mjs",
@@ -20,6 +20,7 @@
     "@citation-js/plugin-bibtex": "^0.9.0",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.14",
+    "astro-expressive-code": "^0.44.4",
     "photoswipe": "^5.4.4",
     "rehype-external-links": "^3.0.0",
     "rehype-github-alerts": "^4.2.0",
