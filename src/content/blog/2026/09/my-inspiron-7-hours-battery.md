@@ -122,9 +122,9 @@ This is the part you can reproduce. Plain Debian + standard tooling, nothing dis
 
 Debian doesn't propose Budgie in its installer, so you install Debian without any GUI then install the desktop environment (one package which pulls everything as dependencies):
 
-```bash
-apt install -y budgie-desktop-environment
-reboot
+```terminal
+$ apt install -y budgie-desktop-environment
+$ reboot
 ```
 
 And now you'll be greeted with Budgie's GUI !
@@ -173,10 +173,10 @@ As it's a travel laptop, having good battery is great, but having a laptop not b
 
 To do so, I install [`thermald`](https://wiki.debian.org/thermald) : 
 
-```bash
-sudo apt install -y thermald && sudo systemctl enable --now thermald
+```terminal
+$ sudo apt install -y thermald && sudo systemctl enable --now thermald
 # Check that it's running
-systemctl status thermald
+$ systemctl status thermald
 ```
 
 [thermald](https://wiki.debian.org/thermald) is Intel's thermal daemon: it reads the CPU/GPU thermal sensors and adjusts cooling policy *before* you hit hard throttling. On sustained video decode that matters. Without a proper thermal policy, the GPU oscillates between "too hot" and "thermal throttle", which is both noisier and less efficient than staying in a stable state.
@@ -189,10 +189,10 @@ So I replaced it with [TLP](https://linrunner.de/en/tlp/docs/tlp-home.html) whic
 
 One thing worth knowing about TLP: it has no auto-tune mode, so it needs to be configured manually. But its defaults already implement *powertop*'s recommendations out of the box (so "install and leave it" is a legitimate baseline), and it supports per-machine drop-in configs in `/etc/tlp.d/`.
 
-```bash
-sudo apt install tlp tlp-rdw
-sudo systemctl enable --now tlp
-tlp-stat -s   # sanity check
+```terminal
+$ sudo apt install tlp tlp-rdw
+$ sudo systemctl enable --now tlp
+$ tlp-stat -s   # sanity check
 ```
 
 > [!NOTE]

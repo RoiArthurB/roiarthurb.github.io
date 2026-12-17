@@ -69,14 +69,16 @@ Linux has two kernel drivers for Intel GPUs: the old [`i915`](https://docs.kerne
 ```bash
 # /etc/default/grub, appended to GRUB_CMDLINE_LINUX_DEFAULT
 i915.force_probe=!* xe.force_probe=*
+```
 
+```terminal
 $ sudo grub-mkconfig -o /boot/grub/grub.cfg
 $ sudo sbctl sign-all    # I use Secure Boot with sbctl
 ```
 
 After a reboot, `inxi -G` should say `driver: xe` instead of `driver: i915`.
 
-```bash
+```terminal
 $ inxi -G
 Graphics:
   Device-1: Intel Arrow Lake-P [Arc Pro 130T/140T] driver: xe v: kernel <== HERE
@@ -222,8 +224,8 @@ On Ling, the logs showed 64-token drafts with only 15.6% accepted (10 out of 64,
 
 openbmb ships a small *draft* model made for MiniCPM5: [MiniCPM5-2B-DSpark](https://huggingface.co/openbmb/MiniCPM5-2B-DSpark-GGUF) (a 653 MB BF16 file). The idea is to run a super cheap (small) model to draft guesses, and let the bigger model (MiniCPM5) check/validate them. The model card's recipe for llama-server:
 
-```bash
-llama-server -m Sharp-MiniCPM5-2B-Q6_K_XL.gguf \
+```terminal
+$ llama-server -m Sharp-MiniCPM5-2B-Q6_K_XL.gguf \
   -md MiniCPM5-2.6B-DSpark.gguf \
   --spec-type draft-dspark --spec-draft-n-max 7 \
   -ngl 99 -ngld 99
@@ -285,8 +287,8 @@ Speculative decoding only pays if a round costs less than the tokens it gives ba
 
 ## Where it landed
 
-```bash
-llama-server \
+```terminal
+$ llama-server \
   -m Sharp-MiniCPM5-2B-Q6_K_XL.gguf \
   --jinja -ngl 99 -fa on \
   -c 32768 -np 1 \

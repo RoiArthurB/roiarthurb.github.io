@@ -46,9 +46,9 @@ To start testing this new model on my machine, I first started naively and used 
 
 So I built a bigger/realistic prompt: the first 12,000 characters of the `tcp` man page, stripped of formatting, followed by a request for a 100-word summary. That comes to *~3,000 tokens*, which is more representative of what an agent actually sends: a wall of retrieved text with a short instruction tacked on at the end. The reply is capped at 100 tokens so the decode figure comes from a consistent amount of generation.
 
-```bash
-TEXT=$(man tcp | col -b | head -c 12000)
-jq -n --arg p "$TEXT
+```terminal
+$ TEXT=$(man tcp | col -b | head -c 12000)
+$ jq -n --arg p "$TEXT
 
 Summarise the above in 100 words." \
  '{model:"hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",prompt:$p,stream:false,options:{num_predict:100}}' 
@@ -73,13 +73,13 @@ Intel's own path to its i/GPUs is [SYCL](https://en.wikipedia.org/wiki/SYCL). [S
 
 Luckily for me, [Vulkan](https://en.wikipedia.org/wiki/Vulkan) avoids all of that. It's a generic GPU API that Mesa implements for Intel graphics, it's already in mainline Ollama, and it needs no Intel-specific runtime. The host just needs the Mesa drivers:
 
-```bash
-sudo apt install mesa-vulkan-drivers vulkan-tools
+```terminal
+$ sudo apt install mesa-vulkan-drivers vulkan-tools
 ```
 
 Then I checked what Vulkan can actually see:
 
-```txt
+```terminal
 $ vulkaninfo --summary
 'DISPLAY' environment variable not set... skipping surface info
 WARNING: [../src/intel/vulkan/anv_physical_device.c:2420] Code 0 : Unable to open device /dev/dri/renderD128: Permission denied (VK_ERROR_INCOMPATIBLE_DRIVER)
@@ -114,7 +114,7 @@ Three things in that output matter:
 
 Here we have my real Iris Xe iGPU available:
 
-```txt
+```terminal
 $ sudo vulkaninfo --summary
 
 [...]
@@ -159,7 +159,7 @@ environment:
 
 To my surprise, after setting Ollama to use the iGPU, it produced no speedup at all. And then this line appeared in `docker logs ollama`:
 
-```
+```log
 level=INFO source=runner.go:405 msg="dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1"
   id=0 library=Vulkan compute=0.0 name=Vulkan0
   description="Intel(R) Iris(R) Xe Graphics (TGL GT2)" pci_id=0000:00:02.0
@@ -209,7 +209,7 @@ The gap widens because "remembering" a long conversation, for an LLM, is mathema
 
 Ollama's logs report the placement of every part of the model at load time:
 
-```
+```log
 load_tensors: offloaded 31/31 layers to GPU
 load_tensors:   CPU_Mapped model buffer size =   205.08 MiB
 load_tensors:      Vulkan0 model buffer size =  1589.03 MiB

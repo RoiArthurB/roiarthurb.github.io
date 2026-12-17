@@ -33,7 +33,7 @@ Under Ollama those jobs didn't fail or get rejected; they queued. My requests an
 
 Ollama's log made it clear:
 
-```bash
+```terminal
 $ docker logs docker-ollama-1 2>&1 | grep 'new prompt' | tail -3
 slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 32768, ...
 slot   operator(): id  0 | task 1805 | new prompt, ...
@@ -44,7 +44,7 @@ Every request carried `id 0`. Mine and OpenWebUI's. One slot means everything se
 
 But my config had `OLLAMA_NUM_PARALLEL=3` set; 3 jobs can run in parallel, so I assumed a bug. To check whether this was policy or accident, I pulled another small transformer model as a canary[^1] and loaded it on the same server with the same config.
 
-```bash
+```terminal
 $ docker exec docker-ollama-1 ollama pull qwen3:0.6b
 $ curl -s http://localhost:11434/api/generate -d '{"model":"qwen3:0.6b","prompt":"hi","stream":false}' >/dev/null
 $ docker logs docker-ollama-1 2>&1 | grep -E 'n_slots' | tail -2
@@ -56,7 +56,7 @@ Ollama prints one of those lines each time it loads a model. The first is LFM2.5
 
 Checking Ollama's log again:
 
-```txt
+```log
 time=2026-08-19T08:38:35.338Z level=WARN source=sched.go:509 msg="model architecture does not currently support parallel requests" architecture=lfm2
 ```
 
@@ -78,8 +78,8 @@ Ollama is built on top of [llama.cpp](https://github.com/ggml-org/llama.cpp) for
 
 Same Docker shape as part one: `/dev/dri` passed through, the render group's GID added, Mesa device selection pinned to the Iris Xe so llvmpipe can't sneak in. New are the image and its arguments:
 
-```bash
-docker run -d --restart unless-stopped --name llama-lfm \
+```terminal
+$ docker run -d --restart unless-stopped --name llama-lfm \
   --device /dev/dri:/dev/dri --group-add 992 \
   -p 11435:8080 \
   -v /home/gru/docker/open-webui/ollama/models/blobs:/blobs:ro \
@@ -125,7 +125,7 @@ The rest is tuning I'll account for in a minute: `-ub 1024 -b 2048` controls the
 
 As announced, it has more tuning options than Ollama. Now let's load the model and see if it can run several slots in parallel:
 
-```bash
+```terminal
 $ docker logs llama-lfm 2>&1 | grep -E 'n_slots|model loaded'
 srv    load_model: initializing, n_slots = 3, n_ctx_slot = 32768, kv_unified = 'false'
 llama_server: model loaded

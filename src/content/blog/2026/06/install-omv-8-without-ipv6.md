@@ -41,7 +41,7 @@ The likely cause: the Debian installer tried DHCPv6 after getting an IPv4 addres
 
 To do so, at the GRUB boot menu, press `e` to edit the current entry. Find the `linux` line and append `ipv6.disable=1` to the end:
 
-```
+```txt
 linux /install/vmlinuz vga=normal quiet file=/cdrom/preseed.cfg ipv6.disable=1
 ```
 
@@ -58,15 +58,15 @@ OMV installs, reboots, and the WiFi interface (`wlp2s0` in my case) has no IPv4 
 
 After this, nothing is magically working yet. I had to manually bring the WiFi up with a few commands:
 
-```bash
+```terminal
 # Generate WPA config
-wpa_passphrase "YourSSID" "YourPassword" > /etc/wpa_supplicant/wpa_supplicant.conf
+$ wpa_passphrase "YourSSID" "YourPassword" > /etc/wpa_supplicant/wpa_supplicant.conf
 
 # Connect my wifi interface using the generated config
-wpa_supplicant -B -i wlp2s0 -c /etc/wpa_supplicant/wpa_supplicant.conf
+$ wpa_supplicant -B -i wlp2s0 -c /etc/wpa_supplicant/wpa_supplicant.conf
 
 # Request an IPv4 address to the network's DHCP.
-dhcpcd wlp2s0
+$ dhcpcd wlp2s0
 ```
 
 You should now have an IPv4 address and be able to ping the machine, but you won't be able to reach the web UI at `http://<machine-ip>` yet...
@@ -88,14 +88,14 @@ The reason: OMV's nginx config binds to `[::]:80` (the IPv6 wildcard) by default
 
 **The fix:** Edit the nginx site config to remove the IPv6 listen directive:
 
-```bash
-nano /etc/nginx/sites-enabled/openmediavault-webgui
+```terminal
+$ nano /etc/nginx/sites-enabled/openmediavault-webgui
 ```
 
 Comment out the line `listen [::]:80;` (but keep the `listen 80;` line used for IPv4). Then restart nginx:
 
-```bash
-systemctl restart nginx
+```terminal
+$ systemctl restart nginx
 ```
 
 The web UI comes up. Log in, with the default credentials (`admin` / `openmediavault`), go to Network → Interfaces, configure your WiFi interface (me `wlp2s0`) with your WiFi credentials, set the IPv4 as DHCP and the IPv6 as Disabled, save and apply. On the next reboot the web UI starts without trouble, because the saved network config no longer uses the faulty IPv6.
@@ -132,7 +132,7 @@ After that, create a shared folder on the volume and enable SMB, NFS and other n
 
 One thing to not forget to ease the management of the NAS is to set up a regular (monthly) scrub to catch silent data corruption. OMV 8 doesn't expose this in the UI, so use a scheduled task:
 
-```
+```txt
 System → Scheduled Tasks → Add
 Schedule: Monthly (0 2 1 * * for 2am on the 1st)
 Command: btrfs scrub start /srv/dev-disk-by-uuid-XXXX

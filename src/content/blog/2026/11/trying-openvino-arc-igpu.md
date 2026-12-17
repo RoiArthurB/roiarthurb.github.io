@@ -80,7 +80,7 @@ From what I understand, OpenVINO pre-compiles the model into a fixed execution g
 
 Some time later, the AUR had a package: `llama.cpp-openvino-bin` (build 11552). Simple to install with all the dependencies pre-configured, drop-in replacement for my running `llama.cpp-sycl-bin` (using SYCL backend), same llama-bench command. First result:
 
-```bash
+```terminal
 $ /usr/lib/llama.cpp-openvino/llama-bench -m Sharp-MiniCPM5-2B-Q6_K_XL.gguf -ngl 99 -fa on -t 6 -b 1024 -ub 256 -p 512 -n 256 -d 0,8192,16384,32768 -r 3 -o md
 OpenVINO: using device CPU
 [...]
@@ -91,7 +91,7 @@ OpenVINO: using device CPU
 
 The catch is in the second line: `using device CPU`. With this backend, `-ngl 99` doesn't pick the best device automatically. Instead, I have to use an environment variable to choose where to run the model, and the default is the CPU. The device list confirms the GPU and the NPU are detected and supported, just not selected:
 
-```bash
+```terminal
 $ /usr/lib/llama.cpp-openvino/llama-cli --list-devices
 Available devices:
   OPENVINO0: GGML_OPENVINO_DEVICE=CPU (selected) - Intel(R) Core(TM) Ultra 7 255H (47071 MiB, 47071 MiB free)
@@ -103,7 +103,7 @@ Available devices:
 
 Two variables to set. One picks the GPU, the other turns on *stateful execution*, which keeps the KV cache (the model's memory of the context) inside OpenVINO's compiled model instead of passing it back and forth:
 
-```bash
+```terminal
 GGML_OPENVINO_DEVICE=GPU \
 GGML_OPENVINO_STATEFUL_EXECUTION=1 \
 llama-bench -m Sharp-MiniCPM5-2B-Q6_K_XL.gguf -ngl 99 -fa 1 -t 6 -b 1024 -ub 256 \
@@ -175,15 +175,15 @@ If llama.cpp's backend is a wrapper, maybe Intel's own runtime does better. [Ope
 
 It doesn't read GGUF files for this model, so the path is: install it in a Python virtual environment, export the original model from Hugging Face to OpenVINO's own format (*IR*), then run it.
 
-```bash
+```terminal
 # Isolated environment for OpenVINO GenAI
-python -m venv ./venvs
-source ./venvs/bin/activate
-pip install openvino-genai
-pip install "transformers>=5.6" "optimum-intel[openvino] @ git+https://github.com/huggingface/optimum-intel.git"
+$ python -m venv ./venvs
+$ source ./venvs/bin/activate
+$ (venv) pip install openvino-genai
+$ (venv) pip install "transformers>=5.6" "optimum-intel[openvino] @ git+https://github.com/huggingface/optimum-intel.git"
 
 # Export MiniCPM5-2B to OpenVINO IR, in FP16 (no 4-bit compression)
-optimum-cli export openvino --model openbmb/MiniCPM5-2B --weight-format fp16 ~/models/ov-minicpm5-2b-fp16
+$ (venv) optimum-cli export openvino --model openbmb/MiniCPM5-2B --weight-format fp16 ~/models/ov-minicpm5-2b-fp16
 ```
 
 OpenVINO 2026.4 saw all three devices (`['CPU', 'GPU', 'NPU']`), the export downloaded about 5 GB and went through, and I ran a small coding prompt on the GPU with `ov_genai.LLMPipeline(model_dir, "GPU")`. The library's own metrics:

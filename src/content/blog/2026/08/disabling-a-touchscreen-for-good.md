@@ -61,7 +61,7 @@ As said, this laptop is using *Cinnamon*, which runs on X11, so on this machine 
 
 The X server reads files in `/etc/X11/xorg.conf.d/` at its own startup, before any session loads, so a rule there applies from the first frame:
 
-```
+```txt
 Section "InputClass"
     Identifier      "Disable ELAN touchscreen"
     MatchProduct    "ELAN Touchscreen"
@@ -74,7 +74,7 @@ EndSection
 
 Matching on the product name plus `MatchIsTouchscreen` leaves the Synaptics touchpad and my other pointers untouched. `Option "Ignore" "on"` makes X drop the device before anything can use it, which covers all the event nodes the touchscreen exposes without having to name them.
 
-```bash
+```terminal
 $ sudo cp 99-disable-touchscreen.conf /etc/X11/xorg.conf.d/
 $ xinput list | grep -i elan   # after a reboot or a display manager restart: nothing
 ```
@@ -97,7 +97,7 @@ The kernel exposes the touchscreen as an *event node*, `udev` enumerates it and 
 
 A `udev` rule setting `LIBINPUT_IGNORE_DEVICE=1` makes `libinput` hand back nothing for that device, so my Cinnamon session never sees it. The rule keys on the USB ID, `04f3:036e`:
 
-```
+```txt
 # Permanently disable the ELAN Touchscreen (USB 04f3:036e).
 # Compatible Wayland compositor AND X11 when it uses the xf86-input-libinput driver. 
 # Applied at device enumeration on every boot and hotplug -- no session hook required.
@@ -108,7 +108,7 @@ The `04f3:036e` is the USB *vendor:product ID* baked into the touchscreen hardwa
 
 Once written, the rule goes in the `udev` rules folder, and a quick `udevadm control --reload-rules && udevadm trigger` applies it without rebooting.
 
-```bash
+```terminal
 $ sudo cp 99-disable-touchscreen.rules /etc/udev/rules.d/
 # Apply new rule without rebooting
 $ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=input --action=change
@@ -116,7 +116,7 @@ $ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=
 
 Verify on either session type:
 
-```bash
+```terminal
 $ xinput list | grep -i elan                 # X11
 # Nothing
 $ sudo libinput list-devices | grep -i elan  # X11 and Wayland

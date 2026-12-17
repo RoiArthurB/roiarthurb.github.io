@@ -54,13 +54,13 @@ Looking more closely at what eduVPN is doing, I see that the connection is a Wir
 
 More precisely, the client validates my institute's SSO login and hands its connection (i.e. a WireGuard configuration) to NetworkManager, so the config is in there somewhere[^1]. Let's inspect this new connection with NetworkManager's utility `nmcli`. By default, `nmcli` hides the private key (`wireguard.private-key: <hidden>`), which is needed to rebuild a config file, but not if you ask nicely:
 
-```bash
-sudo nmcli --show-secrets -g wireguard.private-key connection show eduVPN
+```terminal
+$ sudo nmcli --show-secrets -g wireguard.private-key connection show eduVPN
 ```
 
 There, I got everything and rebuilt an `eduvpn0.conf` by hand with one nice twist: `AllowedIPs` set to the mail server's IP only, instead of the default wildcard (`0.0.0.0/0`). That makes it a *split tunnel* by itself: only the mail server goes through the VPN and not the rest of my traffic, and it would even remove the need for Docker. I brought it up with the client disconnected:
 
-```bash
+```terminal
 $ sudo wg show
 interface: eduvpn0
   listening port: 47821
@@ -92,7 +92,7 @@ The reason showed up when I compared my notes: every time I connect and disconne
 
 If I can't have my own config, I can still tweak my laptop: I'll use the client's connection and change its routing afterwards. How does the client send everything into the tunnel? By having NetworkManager set up the appropriate policy rules:
 
-```bash
+```terminal
 $ ip rule show
 0:      from all lookup local
 1:      from all to <tunnel-ip>/21 lookup 51860 suppress_prefixlength 0 proto static
@@ -108,15 +108,15 @@ $ ip rule show
 
 In words: the rule at priority 3 sends everything through routing table `51860`, whose default route is the tunnel. The WireGuard packets themselves carry a mark (`0xca94`[^2]) that lets them skip the rule and reach the server through the normal network. Delete the rule, and the catch-all is gone. Then add back a route for what I actually want:
 
-```bash
-sudo ip rule del priority 3     # Removing IPv4 catch-all rule
-sudo ip -6 rule del priority 3  # Removing IPv6 catch-all rule
-sudo ip route replace <mail-ip>/32 dev eduVPN # Adding mail server IP to use eduVPN interface
+```terminal
+$ sudo ip rule del priority 3     # Removing IPv4 catch-all rule
+$ sudo ip -6 rule del priority 3  # Removing IPv6 catch-all rule
+$ sudo ip route replace <mail-ip>/32 dev eduVPN # Adding mail server IP to use eduVPN interface
 ```
 
 Testing:
 
-```bash
+```terminal
 $ ip route get 1.1.1.1
 1.1.1.1 via <gateway> dev wlan0 src <laptop-ip> uid 1000
 $ ip route get <mail-ip>
@@ -150,7 +150,7 @@ Mail works. But I also wanted to reach a couple of institute web services that s
 
 What does work is routing a whole IP block. `whois` on one of the institute's addresses:
 
-```txt
+```terminal
 $ whois <ird-address> | grep -iE 'inetnum|netname|route|descr'
 inetnum:        91.203.32.0 - 91.203.35.255
 netname:        IRD-NET
@@ -228,7 +228,7 @@ What each step does:
 
 The check after connecting:
 
-```bash
+```terminal
 $ cat /tmp/eduvpn-split.log
 == 2026-10-20 14:31:12 eduVPN up
 endpoint <endpoint> pinned: via <gateway> dev wlan0

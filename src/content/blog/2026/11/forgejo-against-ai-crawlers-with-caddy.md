@@ -75,7 +75,8 @@ services:
 
 `docker stats` just before:
 
-```txt
+```terminal
+$ docker stats
 NAME               CPU %     MEM USAGE / LIMIT     MEM %
 docker-forgejo-1   118.63%   416.1MiB / 512MiB     81.28%
 ```
@@ -116,7 +117,7 @@ So the idea is: block the commit-pinned paths in Caddy, and let a request throug
 >
 > When you open a file from a commit (even the latest one), Forgejo links to it through `/src/commit/<sha>/…`. Hence the cookie version:
 
-```plaintext
+```caddyfile
 # My reverse-proxied forge URL, please don't crawl
 git.arthurbrugiere.fr {
 	# Heavy page and no cookie? Set one and reload
@@ -155,7 +156,7 @@ GET /gama-platform/gama.old/rss/branch/GAMA_MPI/msi.gama.models/models/Toy%20Mod
 
 That's Forgejo building a tarball of *one sub-folder at one commit* (2 to 4 seconds each) plus RSS feeds of single files on old branches. The archives also get cached on disk:
 
-```bash
+```terminal
 $ du -sh ./forgejo/gitea/repo-archive
 2.7G    ./forgejo/gitea/repo-archive
 ```
@@ -191,7 +192,7 @@ That leaves one thing the bots can't fake: an account on my forge. [Gitea](https
 
 The trick comes from [tusooa's post on the same crawlers](https://blog.tusooa.xyz/2026/07/09/Stop-crawling-my-code-repositories/): ask Forgejo for a cheap page that needs a login. `/user/settings` returns `200` if you're logged in and a `303` redirect to the login page if not. Caddy's [`forward_auth`](https://caddyserver.com/docs/caddyfile/directives/forward_auth) does exactly that: before proxying a request, it sends a copy to another URL (with the same visitor identity, i.e. cookies) and only continues on a `2xx`. Anything else goes straight back to the client:
 
-```plaintext
+```caddyfile
 	# Long list of all the expensive pages
 	@heavy path_regexp ^/[^/]+/[^/]+/(src/commit|src/tag|raw/commit|blame|commits|commit|archive|rss|atom|compare|graph|activity)(/|$)
 	handle @heavy {
@@ -223,14 +224,14 @@ What it means: the `/user/settings` line is Caddy's check (logged with the bot's
 
 13 ms at 10 requests per second is fine, but it still meant work on my machine. So I looked at what cookies Forgejo sets for an anonymous visitor:
 
-```bash
+```terminal
 $ curl -sI https://git.arthurbrugiere.fr/ | grep -i set-cookie
 $
 ```
 
 Nothing. Forgejo only gives you a session cookie once you log in. This means that a request without one can't come from a logged-in user, so Caddy can identify them without asking Forgejo and answer them alone, with a small 401 page and a login link that brings you back to the file you wanted:
 
-```plaintext
+```caddyfile
 	@heavy_anonymous {
 		path_regexp ^/[^/]+/[^/]+/(src/commit|src/tag|raw/commit|blame|commits|commit|archive|rss|atom|compare|graph|activity)(/|$)
 		# Forgejo's session cookie, and the "remember me" one
@@ -262,7 +263,7 @@ Two more things went in along the way. Neither did anything against the resident
 
 Testing that the abort works (it looks like an error, which is the point):
 
-```bash
+```terminal
 $ curl -A GPTBot https://git.arthurbrugiere.fr/
 curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
 ```
@@ -321,7 +322,7 @@ And the weekly cron:
 
 Here's the final Forgejo site block that I'm using:
 
-```plaintext
+```caddyfile
 import blocklist.caddy   # defines (block_scrapers)
 
 git.arthurbrugiere.fr {

@@ -44,7 +44,7 @@ So the real problem isn't enabling ADB (by automation or from within some java c
 
 Android's `input` command can simulate key events. From a PC, `adb shell input keyevent 66` (Enter) dismisses the popup instantly. Running the same command from inside the app, however, throws:
 
-```txt
+```log
 Targeted input event injection from pid 3266 was not directed at a window owned by uid 10168
 ```
 

@@ -117,7 +117,7 @@ When you remove a Quest headset, a proximity sensor detects the gap and blacks o
 
 SIMPLE disable this behavior by sending a broadcast on each headset's boot:
 
-```txt
+```terminal
 am broadcast -a com.oculus.vrpowermanager.prox_close
 ```
 
@@ -138,7 +138,7 @@ ota_disable_automatic_update: 1
 
 A system update downloading during a session, or worse, forcing an unexpected reboot, can end a demo. This stops [Android's OTA](https://en.wikipedia.org/wiki/Over-the-air_update) updates from triggering automatically.
 
-```txt
+```terminal
 am set-standby-bucket com.oculus.updater restricted
 am set-standby-bucket com.oculus.nux.ota restricted
 cmd appops set com.oculus.updater RUN_ANY_IN_BACKGROUND deny

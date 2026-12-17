@@ -45,7 +45,7 @@ The trick is to create a new network service on the loopback interface (`lo0`). 
 
 The gist provides the exact commands to run in Terminal:
 
-```bash
+```terminal
 curl -L https://gist.github.com/zhuhuilin/01656866b3e73a677a434c21183b40d2/raw/setup-adhoc-network.sh | bash
 ```
 

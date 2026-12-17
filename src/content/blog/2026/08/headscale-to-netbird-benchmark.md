@@ -94,10 +94,10 @@ The main difference is the level the WireGuard tunnel runs at, kernel or userspa
 
 500 samples at 50 ms intervals, with a raw LAN baseline to anchor the two overlays:
 
-```bash
-ping -c 500 -i 0.05 nuc.local          # LAN, no overlay
-ping -c 500 -i 0.05 nuc.ts.internal    # Tailscale
-ping -c 500 -i 0.05 nuc.nb.internal    # NetBird
+```terminal
+$ ping -c 500 -i 0.05 nuc.local          # LAN, no overlay
+$ ping -c 500 -i 0.05 nuc.ts.internal    # Tailscale
+$ ping -c 500 -i 0.05 nuc.nb.internal    # NetBird
 ```
 
 | Path | avg | overhead vs LAN |
