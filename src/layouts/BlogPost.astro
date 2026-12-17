@@ -575,7 +575,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 	<body>
 		<Header />
 		<main>
-			<article>
+			<article data-pagefind-meta="kind:Post">
 				<div class="hero-image">
 					{heroImage ? (
 						<Image width={1020} height={510} src={heroImage} alt={title} loading="eager" fetchpriority="high" />
@@ -588,7 +588,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 						<div class="prose">
 							<div class="title">
 								<div class="date">
-									<FormattedDate date={pubDate} lang={lang} />
+									<FormattedDate date={pubDate} lang={lang} pagefindMeta="date" />
 									{readingTime && <span class="reading-time"> · {readingTime} min read</span>}
 									{
 										updatedDate && (

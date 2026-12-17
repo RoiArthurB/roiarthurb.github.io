@@ -3,15 +3,19 @@ interface Props {
 	date: Date;
 	/** The page's language (a post's `lang`), so a French post shows "30 nov. 2026". */
 	lang?: string;
+	/** Leave the year out ("Dec 18") where a heading already gives it, as in /archive. */
+	year?: boolean;
+	/** A Pagefind meta key: the date then shows under the page's search result. */
+	pagefindMeta?: string;
 }
 
-const { date, lang = 'en-us' } = Astro.props;
+const { date, lang = 'en-us', year = true, pagefindMeta } = Astro.props;
 ---
 
-<time datetime={date.toISOString()}>
+<time datetime={date.toISOString()} data-pagefind-meta={pagefindMeta}>
 	{
 		date.toLocaleDateString(lang, {
-			year: 'numeric',
+			year: year ? 'numeric' : undefined,
 			month: 'short',
 			day: 'numeric',
 		})

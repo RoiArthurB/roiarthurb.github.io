@@ -97,6 +97,13 @@ import { url } from '../utils/paths';
               element: "#pagefind__search",
               showImages: false,
               showSubResults: true,
+              // Posts carry a kind and a date (BlogPost.astro): join them into one
+              // "Post · Nov 30, 2026" line under the result's title.
+              processResult: (result: { meta?: Record<string, string> }) => {
+                const { kind, date, ...meta } = result.meta ?? {};
+                if (kind) meta.kind = date ? `${kind} · ${date.trim()}` : kind;
+                return { ...result, meta };
+              },
             }) as unknown as SearchUI);
             if (typed) ui.triggerSearch(typed);
           } catch {
@@ -137,6 +144,12 @@ import { url } from '../utils/paths';
       new MutationObserver(() => {
         const message = searchRoot.querySelector(".pagefind-ui__message")?.textContent ?? "";
         emptyHint.hidden = !message.startsWith("No results");
+        // Pagefind writes a meta line as "Kind: Post · Nov 30, 2026": keep the value only.
+        // Each result is a fresh element (keyed by id), so it's rewritten once.
+        for (const tag of searchRoot.querySelectorAll<HTMLElement>('.pagefind-ui__result-tag[data-pagefind-ui-meta="kind"]:not([data-kind-line])')) {
+          tag.dataset.kindLine = "";
+          tag.textContent = (tag.textContent ?? "").replace(/^\s*Kind:\s*/, "");
+        }
       }).observe(searchRoot, { childList: true, subtree: true, characterData: true });
     }
 
@@ -394,23 +407,56 @@ import { url } from '../utils/paths';
     background-color: transparent;
     overflow: hidden;
   }
-  :global(#pagefind__search .pagefind-ui__search-clear:focus) {
-    outline: 1px solid var(--color-accent);
+  :global(#pagefind__search .pagefind-ui__search-clear:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -6px;
   }
   :global(#pagefind__search .pagefind-ui__search-clear::before) {
     content: "";
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='currentColor' %3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 18L18 6M6 6l12 12'%3E%3C/path%3E%3C/svg%3E")
-      center / 60% no-repeat;
+      center / calc(18px * var(--pagefind-ui-scale)) no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='currentColor' %3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 18L18 6M6 6l12 12'%3E%3C/path%3E%3C/svg%3E")
-      center / 60% no-repeat;
-    background-color: var(--color-accent);
+      center / calc(18px * var(--pagefind-ui-scale)) no-repeat;
+    /* Muted and small: the "Esc" button above is the way out; this only empties the field. */
+    background-color: var(--color-text-muted);
     display: block;
     width: 100%;
     height: 100%;
+    transition: background-color 0.2s ease;
+  }
+  :global(#pagefind__search .pagefind-ui__search-clear:hover::before) {
+    background-color: var(--color-text-main);
   }
 
   :global(#pagefind__search .pagefind-ui__result) {
     border: 0;
+  }
+  /* Less air between "1 result for caddy" and the first result. */
+  :global(#pagefind__search .pagefind-ui__result:first-of-type) {
+    padding-top: calc(10px * var(--pagefind-ui-scale));
+  }
+  :global(#pagefind__search .pagefind-ui__result-inner) {
+    margin-top: 0;
+  }
+  /* A page's title in Agina, as in the post lists; its sections stay in Atkinson. */
+  :global(#pagefind__search .pagefind-ui__result-inner > .pagefind-ui__result-title) {
+    order: -2;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: var(--text-title);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  /* The "Post · Nov 30, 2026" line, straight under the title. */
+  :global(#pagefind__search .pagefind-ui__result-inner > .pagefind-ui__result-tags) {
+    order: -1;
+    margin: 0.3rem 0 0.4rem;
+  }
+  :global(#pagefind__search .pagefind-ui__result-tag) {
+    padding: 0;
+    background: none;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
   }
 
   :global(#pagefind__search .pagefind-ui__result-link) {
