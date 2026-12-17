@@ -5,6 +5,7 @@ import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import rehypeExternalLinks from 'rehype-external-links';
+import rehypeRaw from 'rehype-raw';
 import { rehypeGithubAlerts } from 'rehype-github-alerts';
 import { visit } from 'unist-util-visit';
 import githubLight from 'shiki/themes/github-light.mjs';
@@ -116,9 +117,7 @@ function rehypeInlineCodeTokens() {
  * Give each local one its real size, so the browser reserves its space before
  * it arrives, and let it load only when the reader gets near it.
  * Sizes already written in the post are kept; SVGs keep their own sizing.
- *
- * Most posts write images as raw HTML <img> tags. Astro only parses raw HTML
- * after every plugin has run, so those tags are edited as text here.
+ * Runs after rehype-raw, so the raw HTML <img> tags most posts use are elements here too.
  */
 function rehypeLocalImages() {
 	/** @typedef {{ width: number, height: number } | null} Size */
@@ -140,43 +139,18 @@ function rehypeLocalImages() {
 		return size;
 	};
 
-	const IMG_TAG = /<img\b[^>]*>/gi;
-	const SRC_ATTR = /\ssrc\s*=\s*(["'])(.*?)\1/i;
-	/** @param {string} tag @param {string} name */
-	const hasAttr = (tag, name) => new RegExp(`\\s${name}\\s*=`, 'i').test(tag);
-	/** @param {string} tag */
-	const editTag = async (tag) => {
-		const src = tag.match(SRC_ATTR)?.[2];
-		if (!isLocal(src)) return tag;
-		const add = [];
-		if (!hasAttr(tag, 'width') && !hasAttr(tag, 'height')) {
-			const size = await readSize(src);
-			if (size) add.push(`width="${size.width}"`, `height="${size.height}"`);
-		}
-		if (!hasAttr(tag, 'loading')) add.push('loading="lazy"');
-		if (!hasAttr(tag, 'decoding')) add.push('decoding="async"');
-		return add.length ? tag.replace(/^<img\b/i, `<img ${add.join(' ')}`) : tag;
-	};
-
-	/** @param {any} tree hast tree, including the `raw` HTML nodes left by Markdown */
+	/** @param {import('hast').Root} tree */
 	return async (tree) => {
 		/** @type {Promise<unknown>[]} */
 		const jobs = [];
-		visit(tree, (node) => {
-			if (node.type === 'element' && node.tagName === 'img' && isLocal(node.properties?.src)) {
-				const props = node.properties;
-				props.loading ??= 'lazy';
-				props.decoding ??= 'async';
-				if (props.width == null && props.height == null) {
-					jobs.push(readSize(props.src).then((/** @type {Size} */ size) => size && Object.assign(props, size)));
-				}
-			} else if (node.type === 'raw' && IMG_TAG.test(node.value)) {
-				IMG_TAG.lastIndex = 0;
-				const tags = node.value.match(IMG_TAG) ?? [];
-				jobs.push(Promise.all(tags.map(editTag)).then((/** @type {string[]} */ edited) => {
-					let i = 0;
-					node.value = node.value.replace(IMG_TAG, () => edited[i++]);
-				}));
+		visit(tree, 'element', (node) => {
+			const props = node.properties;
+			const src = props.src;
+			if (node.tagName !== 'img' || !isLocal(src)) return;
+			props.loading ??= 'lazy';
+			props.decoding ??= 'async';
+			if (props.width == null && props.height == null) {
+				jobs.push(readSize(src).then((size) => size && Object.assign(props, size)));
 			}
 		});
 		await Promise.all(jobs);
@@ -327,6 +301,9 @@ export default defineConfig({
 		// so posts keep going through the remark/rehype one.
 		processor: unified({
 			rehypePlugins: [
+				// Raw HTML in posts (<figure>, <img>) becomes elements first, so the plugins
+				// below see it like the Markdown around it.
+				rehypeRaw,
 				[rehypeGithubAlerts, { build: calloutBuild }],
 				// Links to other sites open in a new tab, and say so to screen readers.
 				// Links within the site, anchors and mailto: stay in the same tab. The hidden
