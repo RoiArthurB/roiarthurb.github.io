@@ -147,25 +147,26 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				max-width: 100%;
 				margin: 0;
 			}
+			/* The banner spans the post's row (text column plus contents list), inset by
+			   the prose padding so its left edge is the text's left edge. */
 			.hero-image {
-				width: 100%;
-				overflow: hidden;
+				grid-column: 1 / -1;
+				padding: 0 1rem;
 			}
 			.hero-image img {
 				display: block;
-				margin: 0 auto;
+				width: 100%;
+				height: auto;
 				border-radius: 12px;
 				box-shadow: var(--shadow-md);
-				max-width: 100%;
-				height: auto;
 			}
 
 			.blog-container {
 				position: relative;
 				max-width: 1200px;
 				margin: 0 auto;
-				display: flex;
-				justify-content: center;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
 			}
 
 			.prose-wrapper {
@@ -504,7 +505,6 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.title {
 				margin-bottom: 1em;
 				padding: 1em 0;
-				text-align: center;
 				line-height: 1.2;
 			}
 			.title h1 {
@@ -525,7 +525,6 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 			.blog-authors {
 				display: flex;
 				gap: 0.5rem;
-				justify-content: center;
 				flex-wrap: wrap;
 				margin-top: 0.75rem;
 				font-size: var(--text-ui);
@@ -544,11 +543,18 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				overflow-wrap: anywhere;
 			}
 			@media (max-width: 48em) {
+				/* Phones: the post title stays above its h2s (32px > 28px > 24px h3). */
 				.title h1 {
-					font-size: var(--text-headline-sm);
+					font-size: var(--text-section);
+				}
+				.prose :global(h2) {
+					font-size: var(--text-title-lg);
 				}
 				.prose {
 					padding: 1rem 0.5rem;
+				}
+				.hero-image {
+					padding: 0 0.5rem;
 				}
 				.prose :global(blockquote) {
 					padding: 1.1rem 2.7rem 1.1rem 2.7rem;
@@ -576,14 +582,15 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 		<Header />
 		<main>
 			<article data-pagefind-meta="kind:Post">
-				<div class="hero-image">
-					{heroImage ? (
-						<Image width={1020} height={510} src={heroImage} alt={title} loading="eager" fetchpriority="high" />
-					) : (
-						<img width={1020} height={510} src={fallbackHero} alt={title} loading="eager" fetchpriority="high" />
-					)}
-				</div>
 				<div class="blog-container">
+					<div class="hero-image">
+						{heroImage ? (
+							<Image width={1200} height={630} src={heroImage} alt={title} loading="eager" fetchpriority="high" />
+						) : (
+							/* The generated card repeats the h1 below: empty alt, so it isn't read twice. */
+							<img width={1200} height={630} src={fallbackHero} alt="" loading="eager" fetchpriority="high" />
+						)}
+					</div>
 					<div class="prose-wrapper">
 						<div class="prose">
 							<div class="title">
@@ -610,7 +617,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 									</div>
 								)}
 								{tags && tags.length > 0 && (
-									<div class="blog-tags" data-pagefind-ignore style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem;">
+									<div class="blog-tags" data-pagefind-ignore style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem;">
 										{tags.map((tag) => (
 											<a href={tagHref(tag)} style="text-decoration: none; font-size: var(--text-small); font-weight: 600; color: var(--color-accent); background: var(--color-bg-offset); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border);">
 												#{tag}
