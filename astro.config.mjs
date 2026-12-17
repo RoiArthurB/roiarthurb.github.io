@@ -78,17 +78,49 @@ function rehypeEmptyHeaderCells() {
 /**
  * Inline code that is one short token (`github-light`, `rehype-github-alerts`) gets a
  * class so CSS can keep it on one line: otherwise the browser breaks it after a hyphen
- * and it reads as two tokens. Long snippets with spaces keep wrapping.
+ * and it reads as two tokens.
+ *
+ * Inline code with spaces (a run of JVM flags) gets each short token wrapped in the same
+ * class, so lines break only between tokens, never inside `-XX:+UseG1GC`. A run over 40
+ * characters also gets `code-long`: CSS stops justifying its paragraph, or the line before
+ * a token pushed to the next line would stretch wide.
+ *
+ * A token over 40 characters can't stay whole on a phone: it gets <wbr> break points
+ * after `|`, `/` and `,`, so it breaks there instead of in the middle of a word.
  */
 function rehypeInlineCodeTokens() {
+	/** @param {string} value @returns {import('hast').Text} */
+	const text = (value) => ({ type: 'text', value });
+	/** @param {string} token @returns {import('hast').ElementContent[]} */
+	const withBreaks = (token) =>
+		token.split(/(?<=[|/,])(?=.)/).flatMap((piece, i) =>
+			i === 0 ? [text(piece)] : [{ type: 'element', tagName: 'wbr', properties: {}, children: [] }, text(piece)],
+		);
+	/** @param {string} token @returns {import('hast').ElementContent[]} */
+	const tokenNodes = (token) =>
+		token.length > 40
+			? withBreaks(token)
+			: [{ type: 'element', tagName: 'span', properties: { className: ['code-token'] }, children: [text(token)] }];
+
 	/** @param {import('hast').Root} tree */
 	return (tree) => {
 		visit(tree, 'element', (node, _index, parent) => {
 			if (node.tagName !== 'code' || (parent && 'tagName' in parent && parent.tagName === 'pre')) return;
-			const text = node.children.map((child) => (child.type === 'text' ? child.value : '')).join('');
-			if (text.length === 0 || text.length > 40 || /\s/.test(text)) return;
+			if (!node.children.every((child) => child.type === 'text')) return;
+			const value = node.children.map((child) => (child.type === 'text' ? child.value : '')).join('');
+			if (value.length === 0) return;
 			const current = node.properties.className;
-			node.properties.className = [...(Array.isArray(current) ? current : []), 'code-token'];
+			const classes = Array.isArray(current) ? current : [];
+			if (!/\s/.test(value)) {
+				if (value.length <= 40) node.properties.className = [...classes, 'code-token'];
+				else node.children = withBreaks(value);
+				return;
+			}
+			if (value.length > 40) node.properties.className = [...classes, 'code-long'];
+			node.children = value
+				.split(/(\s+)/)
+				.filter((part) => part.length > 0)
+				.flatMap((part) => (/^\s+$/.test(part) ? [text(part)] : tokenNodes(part)));
 		});
 	};
 }

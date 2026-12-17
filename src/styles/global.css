@@ -189,11 +189,21 @@ main {
 :not(pre) > code {
 	overflow-wrap: anywhere;
 }
-/* A short one-word token (set by rehypeInlineCodeTokens) stays whole past phone
-   width, instead of breaking after a hyphen. Phones keep breaking anywhere. */
+/* A short token (set by rehypeInlineCodeTokens, on the <code> or on each token of a
+   run of flags) stays whole past phone width, instead of breaking after a hyphen. */
 @media (min-width: 30.0625em) {
-	code.code-token {
+	.code-token {
 		white-space: nowrap;
+	}
+}
+/* Phones: in a run of flags, a token moves to the next line whole, and breaks inside
+   only when it is wider than the line (`-XX:+UseG1GC`, never `-` / `XX:+UseG1GC`).
+   Not a one-token <code>: as an inline-block it would leave a "(" before it alone at
+   the end of a line. */
+@media (max-width: 30em) {
+	code .code-token {
+		display: inline-block;
+		max-width: 100%;
 	}
 }
 

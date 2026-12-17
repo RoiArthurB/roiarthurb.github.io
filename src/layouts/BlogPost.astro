@@ -198,6 +198,11 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 				text-decoration-thickness: 2px;
 				text-decoration-color: currentColor;
 			}
+			/* A long run of inline code (flags, a command line) keeps its tokens whole, so a
+			   justified line before one would stretch wide, gaps inside the code included. */
+			.prose :global(p:has(> code.code-long)) {
+				text-align: start;
+			}
 			/* Narrow screens: justified lines leave big gaps between words. */
 			@media (max-width: 45em) {
 				/* Left-aligned lines don't need hyphens to even out, and on a phone's short
