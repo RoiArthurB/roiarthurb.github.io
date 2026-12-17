@@ -1,5 +1,6 @@
 // @ts-check
 import { defineEcConfig } from 'astro-expressive-code';
+import caddyfile from './src/grammars/caddyfile.tmLanguage.json' with { type: 'json' };
 import { pluginSiteStyle } from './src/utils/expressiveCodeSiteStyle.mjs';
 
 /**
@@ -16,7 +17,12 @@ export default defineEcConfig({
 
 	// ```terminal is highlighted as bash and drawn as a terminal window. Every other block,
 	// ```bash scripts included, gets the plain code frame.
-	shiki: { langAlias: { terminal: 'bash' } },
+	// Shiki has no Caddyfile grammar: this one is the Caddy project's own (VS Code
+	// extension, MIT: src/grammars/caddyfile.LICENSE.txt).
+	shiki: {
+		langAlias: { terminal: 'bash' },
+		langs: [caddyfile],
+	},
 	defaultProps: {
 		frame: 'code',
 		overridesByLang: { terminal: { frame: 'terminal' } },
