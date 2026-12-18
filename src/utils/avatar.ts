@@ -7,10 +7,11 @@ export const AVATAR_PALETTE = [
   { bg: "#E3F7F5", fg: "#0F766E" },
 ];
 
+/** "Élodie Martin" gives "ÉM": letters in any script count, accents kept. */
 export function getInitials(name: string) {
   const parts = name
     .split(/\s+/)
-    .map((part) => part.replace(/[^A-Za-z]/g, ""))
+    .map((part) => part.replace(/\P{L}/gu, ""))
     .filter(Boolean);
 
   if (parts.length === 0) return "NA";
@@ -24,12 +25,16 @@ function getPalette(name: string) {
   return AVATAR_PALETTE[seed % AVATAR_PALETTE.length];
 }
 
+/**
+ * Initials on a coloured disc, as an SVG data URI for an <img>. It has no label of its
+ * own: an image's SVG is never read out, and every <img> using it names the person beside it.
+ */
 export function generateFallbackAvatar(name: string) {
   const safeName = name || "Unknown";
   const initials = getInitials(safeName);
   const palette = getPalette(safeName);
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="${safeName}">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
       <rect width="200" height="200" rx="100" fill="${palette.bg}" />
       <text
         x="50%"
