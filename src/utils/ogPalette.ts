@@ -8,7 +8,7 @@
 export interface OgBlob {
     gradient: string;   // linear-gradient(...) fill
     size: number;       // diameter in px
-    position: string;   // CSS edge offsets, e.g. 'top: -150px; right: -50px;'
+    position: Partial<Record<'top' | 'bottom' | 'left' | 'right', number>>;  // edge offsets in px, e.g. { top: -150, right: -50 }
 }
 
 export interface OgPalette {
@@ -62,12 +62,12 @@ const AMBER: OgPalette = {
         {
             gradient: 'linear-gradient(135deg, rgba(255, 171, 0, 0.35), rgba(255, 171, 0, 0))',
             size: 600,
-            position: 'top: -150px; right: -50px;',
+            position: { top: -150, right: -50 },
         },
         {
             gradient: 'linear-gradient(45deg, rgba(255, 171, 0, 0.2), rgba(255, 171, 0, 0))',
             size: 600,
-            position: 'bottom: -150px; left: -50px;',
+            position: { bottom: -150, left: -50 },
         },
     ],
     overlay: 'rgba(0, 0, 0, 0.65)',
@@ -86,11 +86,14 @@ export function ogPalette(seed?: string): OgPalette {
     const between = ([min, max]: number[]) => Math.round(min + rand() * (max - min));
 
     // One blob per horizontal band, so the centered title never sits against a bright mass.
-    const blob = (edge: 'top' | 'bottom', color: string, alpha: number): OgBlob => ({
-        gradient: `linear-gradient(${between([0, 360])}deg, rgba(${color}, ${alpha}), rgba(${color}, 0))`,
-        size: between(SIZE),
-        position: `${edge}: ${between(VERTICAL)}px; ${rand() < 0.5 ? 'left' : 'right'}: ${between(HORIZONTAL)}px;`,
-    });
+    // The draws happen in this order on purpose: changing it changes every card's colours.
+    const blob = (edge: 'top' | 'bottom', color: string, alpha: number): OgBlob => {
+        const gradient = `linear-gradient(${between([0, 360])}deg, rgba(${color}, ${alpha}), rgba(${color}, 0))`;
+        const size = between(SIZE);
+        const vertical = between(VERTICAL);
+        const side = rand() < 0.5 ? 'left' : 'right';
+        return { gradient, size, position: { [edge]: vertical, [side]: between(HORIZONTAL) } };
+    };
 
     return {
         base: `rgb(${hslToRgbParts(hue, 15, 8)})`,
