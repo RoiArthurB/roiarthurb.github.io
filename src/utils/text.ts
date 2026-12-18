@@ -10,3 +10,6 @@ export const escapeMarkup = (value: string) =>
  * "Léo Biré" and "leo-bire" both give "leobire".
  */
 export const asciiKey = (value: string) => stripAccents(value).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** A value as JSON for a <script type="application/ld+json">: a `</script>` in a string can't close the tag early. */
+export const jsonForScript = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');

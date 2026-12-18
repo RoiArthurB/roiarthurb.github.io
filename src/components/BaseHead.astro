@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
 import { sectionCard } from '../utils/ogCards';
 import { url } from '../utils/paths';
+import { jsonForScript } from '../utils/text';
 
 interface Props {
 	title: string;
@@ -278,4 +279,4 @@ const plexMonoFaces = plexMonoStyles
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={imageUrl} />
 
-<script type="application/ld+json" set:html={JSON.stringify(jsonLdPerson)} />
+<script type="application/ld+json" set:html={jsonForScript(jsonLdPerson)} />

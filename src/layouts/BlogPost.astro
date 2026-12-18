@@ -14,6 +14,7 @@ import { CONTENT_LICENSE, SITE_TITLE } from '../consts';
 import { getPostAuthors } from '../utils/authors';
 import { url } from '../utils/paths';
 import { tagHref } from '../utils/tags';
+import { jsonForScript } from '../utils/text';
 import TitleText from '../components/TitleText.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & { id?: string, headings?: { depth: number; slug: string; text: string }[], toc?: boolean, comments?: boolean, readingTime?: number };
@@ -52,8 +53,6 @@ const jsonLd = {
 	sameAs: doiUrl,
 	identifier: doi ? { '@type': 'PropertyValue', propertyID: 'DOI', value: doi, url: doiUrl } : undefined,
 };
-// A literal `</script>` in a title would close the tag early.
-const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 ---
 
 <html lang={lang}>
@@ -72,7 +71,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 		<meta name="citation_language" content={lang} />
 		{doi && <meta name="citation_doi" content={doi} />}
 		{doi && <meta name="DC.Identifier" content={`doi:${doi}`} />}
-		<script is:inline type="application/ld+json" set:html={jsonLdHtml} />
+		<script is:inline type="application/ld+json" set:html={jsonForScript(jsonLd)} />
 		<style>
 			html {
 				scroll-padding-top: 5.5rem; /* Account for sticky header height when scrolling to anchors */
