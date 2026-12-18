@@ -12,6 +12,7 @@ import { url } from '../utils/paths';
 import { getPublishedPosts, postLink } from '../utils/posts';
 import { partLang } from '../utils/lang';
 import TitleText from '../components/TitleText.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 
 const posts = (await getPublishedPosts()).slice(0, 4);
 
@@ -203,11 +204,7 @@ const profiles = [
                                     {post.data.url && <><span style="color: var(--color-accent);" aria-hidden="true"> &nearr;</span><span class="sr-only"> (external, opens in a new tab)</span></>}
                                 </a>
                                 <small style="color: var(--color-text-muted); text-transform: uppercase; font-size: var(--text-small);">
-                                    {post.data.pubDate.toLocaleDateString('en-us', {
-                                        year: 'numeric',
-                                        month: 'short',
-                                        day: 'numeric',
-                                    })}
+                                    <FormattedDate date={post.data.pubDate} />
                                     {post.data.publisher && <> &bull; on {post.data.publisher}</>}
                                 </small>
                             </li>

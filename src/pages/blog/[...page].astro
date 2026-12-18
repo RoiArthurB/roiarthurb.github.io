@@ -6,6 +6,7 @@ import Header from '../../components/Header.astro';
 import PostCard from '../../components/PostCard.astro';
 import { SITE_TITLE } from '../../consts';
 import { url } from '../../utils/paths';
+import { formatDate } from '../../utils/dates';
 import { getPublishedPosts } from '../../utils/posts';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
@@ -17,8 +18,8 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 const { page, oldest } = Astro.props;
 const { data: posts, currentPage, lastPage: totalPages, total: totalPosts } = page;
 
-const monthYear = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-const shortMonth = (date: Date) => date.toLocaleDateString('en-US', { month: 'short' });
+const monthYear = (date: Date) => formatDate(date, { month: 'long', year: 'numeric' }, 'en-GB');
+const shortMonth = (date: Date) => formatDate(date, { month: 'short' });
 
 // The months this page covers, read earlier to later: "Aug–Sep 2026",
 // "Dec 2025 – Feb 2026" across a year. The list itself runs newest first.
@@ -26,10 +27,10 @@ const pageSpan = (() => {
     const first = posts.at(-1)?.data.pubDate;
     const last = posts[0]?.data.pubDate;
     if (!first || !last) return '';
-    const sameYear = first.getFullYear() === last.getFullYear();
-    if (sameYear && first.getMonth() === last.getMonth()) return `${shortMonth(first)} ${first.getFullYear()}`;
-    if (sameYear) return `${shortMonth(first)}–${shortMonth(last)} ${first.getFullYear()}`;
-    return `${shortMonth(first)} ${first.getFullYear()} – ${shortMonth(last)} ${last.getFullYear()}`;
+    const [firstYear, lastYear] = [first.getUTCFullYear(), last.getUTCFullYear()];
+    if (firstYear === lastYear && first.getUTCMonth() === last.getUTCMonth()) return `${shortMonth(first)} ${firstYear}`;
+    if (firstYear === lastYear) return `${shortMonth(first)}–${shortMonth(last)} ${firstYear}`;
+    return `${shortMonth(first)} ${firstYear} – ${shortMonth(last)} ${lastYear}`;
 })();
 ---
 

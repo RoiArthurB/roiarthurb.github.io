@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { formatDate } from '../utils/dates';
 import { getPublishedPosts, postLink } from '../utils/posts';
 import { partLang } from '../utils/lang';
 import TitleText from '../components/TitleText.astro';
@@ -13,7 +14,7 @@ const posts = await getPublishedPosts();
 // Years, then months, newest first: the posts already come in that order, and a Map
 // keeps it. English month names in UTC, as the dates are written, whatever the build
 // machine's language and time zone.
-const monthName = (date: Date) => date.toLocaleString('en', { month: 'long', timeZone: 'UTC' });
+const monthName = (date: Date) => formatDate(date, { month: 'long' });
 const years = [...Map.groupBy(posts, (post) => post.data.pubDate.getUTCFullYear())].map(([year, yearPosts]) => ({
     year,
     months: [...Map.groupBy(yearPosts, (post) => monthName(post.data.pubDate))],

@@ -1,7 +1,8 @@
 import type { Author } from './authors';
+import { formatDate } from './dates';
 import { asciiKey } from './text';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// BibTeX's own month macros: fixed names, not a language's abbreviations.
 const BIBTEX_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 interface CitationInput {
@@ -41,7 +42,7 @@ const apaAuthors = (authors: Author[]) => {
 
 /** APA 7 reference for a blog post: the post title stays roman, the blog's name is italic. */
 export const apaCitation = ({ authors, title, pubDate, siteName, link }: CitationInput) => {
-	const date = `${pubDate.getUTCFullYear()}, ${MONTHS[pubDate.getUTCMonth()]} ${pubDate.getUTCDate()}`;
+	const date = `${pubDate.getUTCFullYear()}, ${formatDate(pubDate, { month: 'long', day: 'numeric' })}`;
 	// A title that already ends in "?" or "!" takes no extra full stop.
 	const titleEnd = /[.?!]$/.test(title) ? '' : '.';
 	const lead = `${apaAuthors(authors)} (${date}). ${title}${titleEnd}`;
