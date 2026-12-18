@@ -5,6 +5,8 @@
 import { glob, readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
+import { slug } from 'github-slugger';
+import { parse as parseYaml } from 'yaml';
 import { isDoi, normalizeDoi } from '../src/utils/doi.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -22,12 +24,12 @@ const base = (astroConfig.base ?? '').replace(/^\/|\/$/g, '');
 const site = new URL(options.site ?? astroConfig.site);
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?=\r?\n|$)/;
-const field = (frontmatter, name) =>
-	frontmatter
-		.match(new RegExp(`^${name}:[ \\t]*(.*)$`, 'm'))?.[1]
-		.replace(/\s+#.*$/, '')
-		.trim()
-		.replace(/^(["'])(.*)\1$/, '$2');
+
+/** The post's id as Astro's glob loader makes it: its `slug`, else its path, each folder slugified. */
+const postId = (file, data) =>
+	data.slug
+		? String(data.slug)
+		: file.replace(/\.mdx?$/, '').split(/[\\/]/).map((segment) => slug(segment)).join('/').replace(/\/index$/, '');
 
 const bareUrl = (value) => String(value).replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
@@ -65,10 +67,17 @@ for (const file of files) {
 	const source = await readFile(path, 'utf8');
 	const frontmatter = source.match(FRONTMATTER)?.[1];
 	if (frontmatter === undefined) continue;
-	if (field(frontmatter, 'publish') !== 'true') continue;
-	if (field(frontmatter, 'url') || field(frontmatter, 'doi')) continue;
+	let data;
+	try {
+		data = parseYaml(frontmatter) ?? {};
+	} catch (error) {
+		counts.failed++;
+		console.error(`✗  ${file}: unreadable frontmatter: ${error.message}`);
+		continue;
+	}
+	if (data.publish !== true || data.url || data.doi) continue;
 
-	const id = field(frontmatter, 'slug') || file.replace(/\.mdx?$/, '').toLowerCase();
+	const id = postId(file, data);
 	const postUrl = new URL(`/${[base, 'blog', id].filter(Boolean).join('/')}/`, site).href;
 	try {
 		const doi = await lookUp(postUrl);
@@ -78,6 +87,7 @@ for (const file of files) {
 			continue;
 		}
 		if (!options['dry-run']) {
+			// One line written by hand: re-serialising the YAML could reflow the other fields.
 			const eol = source.includes('\r\n') ? '\r\n' : '\n';
 			const line = `doi: "${doi}"`;
 			const updated = /^doi:/m.test(frontmatter)
