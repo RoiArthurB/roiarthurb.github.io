@@ -1,0 +1,649 @@
+<!DOCTYPE html><html lang="en" data-astro-cid-tldeq5d5><head><meta charset="utf-8"><!-- Browser bar colour (Chromium on Android, Safari), matching the header. The media
+     pair covers visitors without JavaScript; paintTheme below sets the chosen theme. --><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f1f1e" media="(prefers-color-scheme: dark)"><script data-cfasync="false">
+	(() => {
+		const root = document.documentElement;
+		const paintTheme = (theme) => {
+			const dark = theme === 'dark';
+			root.setAttribute('data-theme', dark ? 'dark' : 'light');
+			root.style.setProperty('background-color', 'var(--color-bg)');
+			root.style.colorScheme = dark ? 'dark' : 'light';
+			for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+				meta.content = dark ? '#1f1f1e' : '#ffffff';
+			}
+		};
+		let theme = 'light';
+		try {
+			const s = localStorage.getItem('theme');
+			if (s === 'dark' || s === 'light') theme = s;
+			else if (matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+		} catch {
+			if (matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+		}
+		paintTheme(theme);
+		window.addEventListener('load', () => root.setAttribute('data-theme-ready', 'true'), { once: true });
+		window.__setPreferredTheme = paintTheme;
+	})();
+</script><style>
+	/* CSS variables inline — available immediately in all modes (dev + prod), before any external CSS */
+	:root {
+		--color-bg: #faf8f4;
+		--color-bg-offset: #ffffff;
+		--color-bg-header: rgba(255, 255, 255, 0.85);
+		--color-text-main: #1a1a1a;
+		--color-text-muted: #555555;
+		--color-accent: #a15e00;
+		--color-border: #eaeaea;
+	}
+	[data-theme='dark'] {
+		--color-bg: #1f1f1e;
+		--color-bg-offset: #272726;
+		--color-bg-header: rgba(31, 31, 30, 0.85);
+		--color-text-main: #ddd4c0;
+		--color-text-muted: #999185;
+		--color-accent: #ffab00;
+		--color-border: #242424;
+	}
+	html, body { min-height: 100%; background-color: var(--color-bg); }
+	@media (prefers-color-scheme: dark) {
+		html:not([data-theme='light']), html:not([data-theme='light']) body { background-color: var(--color-bg); }
+	}
+	html[data-theme='dark'], html[data-theme='dark'] body { background-color: var(--color-bg); color-scheme: dark; }
+	html[data-theme='light'], html[data-theme='light'] body { background-color: var(--color-bg); color-scheme: light; }
+	/* Critical header layout — prevents FOUC before component CSS loads.
+	   Scoped to the site header: a page's own <header> (slash pages) must not get it. */
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		padding: 0 1em;
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+	}
+	.site-header nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		max-width: 960px;
+		margin: 0 auto;
+		height: 4.5rem;
+	}
+	.site-header { background-color: var(--color-bg-header); }
+	/* Short screens: the header scrolls away with the page (see Header.astro). */
+	@media (max-height: 30em) {
+		.site-header { position: relative; }
+	}
+	/* Critical card backgrounds — prevents white flash in dark mode */
+	.project-card, .person-card {
+		background-color: var(--color-bg-offset);
+		border-color: var(--color-border);
+	}
+	.team-hero h1 { color: var(--color-text-main); }
+	.team-hero p { color: var(--color-text-muted); }
+	body {
+		background-color: var(--color-bg);
+		color: var(--color-text-main);
+		margin: 0;
+	}
+	/* Suppress all transitions until page is fully styled */
+	html:not([data-theme-ready]) *, html:not([data-theme-ready]) *::before, html:not([data-theme-ready]) *::after {
+		transition: none !important;
+		animation: none !important;
+	}
+</style><meta name="viewport" content="width=device-width,initial-scale=1"><!-- Allows users to change text size on mobile (only in supporting browsers); test layouts with large OS fonts before relying on it --><meta name="text-scale" content="scale"><link rel="icon" type="image/x-icon" href="/favicon.ico"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/atom+xml" title="Arthur Brugière" href="https://arthurbrugiere.fr/feed.xml"><link rel="alternate" type="application/rss+xml" title="Arthur Brugière (RSS)" href="https://arthurbrugiere.fr/rss.xml"><meta name="generator" content="Astro v7.4.14"><meta name="color-scheme" content="light dark"><!-- Print stylesheet: black-on-white, no navigation chrome --><link rel="stylesheet" href="/print.css" media="print"><link rel="preload" href="/fonts/atkinson-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/atkinson-bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/agina.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/epical-comeback.woff2" as="font" type="font/woff2" crossorigin><style>
+		@font-face {
+			font-family: "Atkinson";
+			src: url("/fonts/atkinson-regular.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+		}
+
+		@font-face {
+			font-family: "Atkinson";
+			src: url("/fonts/atkinson-bold.woff2") format("woff2");
+			font-weight: 700;
+			font-style: normal;
+			font-display: swap;
+		}
+
+		@font-face {
+			font-family: "Agina";
+			src: url("/fonts/agina.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+		}
+
+		@font-face {
+			font-family: "Agina";
+			src: url("/fonts/lora-vietnamese.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+		}
+
+		@font-face {
+			font-family: "Epical";
+			src: url("/fonts/epical-comeback.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+		}
+		
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular-Latin1.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular-Latin2.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular-Latin3.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0102-0103, U+01CD-01DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular-Pi.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+03C0, U+0E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular-Cyrillic.woff2") format("woff2");
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0400-045F, U+0462-0463, U+046A-046B, U+0472-0475, U+0490-04C2, U+04CF-04D9, U+04DC-04E9, U+04EE-04F9, U+0524-0525;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Italic-Latin1.woff2") format("woff2");
+			font-weight: 400;
+			font-style: italic;
+			font-display: swap;
+			unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Italic-Latin2.woff2") format("woff2");
+			font-weight: 400;
+			font-style: italic;
+			font-display: swap;
+			unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Italic-Latin3.woff2") format("woff2");
+			font-weight: 400;
+			font-style: italic;
+			font-display: swap;
+			unicode-range: U+0102-0103, U+01CD-01DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Italic-Pi.woff2") format("woff2");
+			font-weight: 400;
+			font-style: italic;
+			font-display: swap;
+			unicode-range: U+03C0, U+0E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Italic-Cyrillic.woff2") format("woff2");
+			font-weight: 400;
+			font-style: italic;
+			font-display: swap;
+			unicode-range: U+0400-045F, U+0462-0463, U+046A-046B, U+0472-0475, U+0490-04C2, U+04CF-04D9, U+04DC-04E9, U+04EE-04F9, U+0524-0525;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Bold-Latin1.woff2") format("woff2");
+			font-weight: 700;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Bold-Latin2.woff2") format("woff2");
+			font-weight: 700;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Bold-Latin3.woff2") format("woff2");
+			font-weight: 700;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0102-0103, U+01CD-01DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Bold-Pi.woff2") format("woff2");
+			font-weight: 700;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+03C0, U+0E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD;
+		}
+		@font-face {
+			font-family: "IBM Plex Mono";
+			src: url("/fonts/ibm-plex-mono/IBMPlexMono-Bold-Cyrillic.woff2") format("woff2");
+			font-weight: 700;
+			font-style: normal;
+			font-display: swap;
+			unicode-range: U+0400-045F, U+0462-0463, U+046A-046B, U+0472-0475, U+0490-04C2, U+04CF-04D9, U+04DC-04E9, U+04EE-04F9, U+0524-0525;
+		}
+	</style><link rel="canonical" href="https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/"><title>Benchmarking every JDK 25 garbage collector on GAMA simulations | Arthur Brugière</title><meta name="title" content="Benchmarking every JDK 25 garbage collector on GAMA simulations | Arthur Brugière"><!-- Document author so apps/scrapers know who wrote the page --><meta name="author" content="Arthur Brugière"><meta name="description" content="I expected ZGC to win. Parallel did, and the G1 tuning we shipped came out slower than no tuning at all. Here are 3,090 runs."><meta property="og:type" content="article"><meta property="og:url" content="https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/"><meta property="og:title" content="Benchmarking every JDK 25 garbage collector on GAMA simulations | Arthur Brugière"><meta property="og:description" content="I expected ZGC to win. Parallel did, and the G1 tuning we shipped came out slower than no tuning at all. Here are 3,090 runs."><meta property="og:image" content="https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama.webp"><!-- Accessible name of the preview image, respected by Mastodon/Discord cards --><meta property="og:image:alt" content="Benchmarking every JDK 25 garbage collector on GAMA simulations | Arthur Brugière"><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/"><meta property="twitter:title" content="Benchmarking every JDK 25 garbage collector on GAMA simulations | Arthur Brugière"><meta property="twitter:description" content="I expected ZGC to win. Parallel did, and the G1 tuning we shipped came out slower than no tuning at all. Here are 3,090 runs."><meta property="twitter:image" content="https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama.webp"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://arthurbrugiere.fr/#website","url":"https://arthurbrugiere.fr","name":"Arthur Brugière","description":"I expected ZGC to win. Parallel did, and the G1 tuning we shipped came out slower than no tuning at all. Here are 3,090 runs.","inLanguage":"en"},{"@type":"Person","@id":"https://arthurbrugiere.fr/#person","name":"Arthur Brugière","jobTitle":"Computer Science Researcher / IT Geek","url":"https://arthurbrugiere.fr","sameAs":["https://github.com/RoiArthurB","https://orcid.org/0000-0001-7220-449X","https://scholar.google.com/citations?user=Zk8mYXoAAAAJ","https://www.linkedin.com/in/arthurbrugiere/"]}]}</script><!-- Article dates for social previews: Slack shows the published date, Signal the modified date --><meta property="article:published_time" content="2026-12-21T00:00:00.000Z"><!-- Scholarly metadata: licence + citation tags for Google Scholar, Zotero and DOI resolvers --><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><meta name="citation_title" content="Benchmarking every JDK 25 garbage collector on GAMA simulations"><meta name="citation_author" content="Arthur Brugière"><meta name="citation_publication_date" content="2026/12/21"><meta name="citation_language" content="en"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/","url":"https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/","mainEntityOfPage":"https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/","headline":"Benchmarking every JDK 25 garbage collector on GAMA simulations","description":"I expected ZGC to win. Parallel did, and the G1 tuning we shipped came out slower than no tuning at all. Here are 3,090 runs.","datePublished":"2026-12-21T00:00:00.000Z","dateModified":"2026-12-21T00:00:00.000Z","inLanguage":"en","image":"https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama.webp","keywords":["java","gama","benchmark","github actions"],"license":"https://creativecommons.org/licenses/by/4.0/","isPartOf":{"@type":"Blog","name":"Arthur Brugière","url":"https://arthurbrugiere.fr/blog"},"author":[{"@type":"Person","@id":"https://orcid.org/0000-0001-7220-449X","name":"Arthur Brugière","url":"https://arthurbrugiere.fr/","sameAs":"https://orcid.org/0000-0001-7220-449X"}]}</script><link rel="stylesheet" href="/_astro/Header.BYXv3T1C.css"><link rel="stylesheet" href="/_astro/_..BMj1ufEP.css"></head><body data-astro-cid-tldeq5d5><!-- Site furniture: kept out of the search index, or every page would match its words. --><a class="skip-link" href="#content" data-pagefind-ignore="all" data-astro-cid-nen7h5rs>Skip to content</a><header class="site-header" data-pagefind-ignore="all" data-astro-cid-nen7h5rs><nav aria-label="Main" data-astro-cid-nen7h5rs><div class="site-title" data-astro-cid-nen7h5rs><a href="/" data-astro-cid-nen7h5rs>Arthur Brugière</a></div><div class="internal-links" data-astro-cid-nen7h5rs><!-- No "Home" here: the wordmark is the way home. The mobile menu keeps it. --><a href="/projects" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>Projects</a><a href="/software" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>Software</a><a href="/publications" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>Publications</a><div class="dropdown" data-astro-cid-nen7h5rs><a href="/blog" class="active" aria-current="true" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>Blog<svg class="nav-caret" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-nen7h5rs><polyline points="6 9 12 15 18 9" data-astro-cid-nen7h5rs></polyline></svg></a><div class="dropdown-content" data-astro-cid-nen7h5rs><!-- <HeaderLink href={url('/blog')}>News</HeaderLink> --><a href="/archive" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>Archive</a><a href="/tags" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>Tags</a></div></div><a href="/resume.pdf" target="_blank" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>CV<span class="sr-only" data-astro-cid-nen7h5rs> (PDF, opens in a new tab)</span></a><a href="/slashes" class="secret-link" aria-label="Slash pages" data-astro-cid-nen7h5rs="true" data-astro-cid-evkijfd6>/</a></div><div class="header-actions" data-astro-cid-nen7h5rs><button id="search-toggle-desktop" class="search-toggle" aria-label="Search site" aria-keyshortcuts="/" title="Search (/)" data-astro-cid-nen7h5rs><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-nen7h5rs><circle cx="11" cy="11" r="8" data-astro-cid-nen7h5rs></circle><line x1="21" y1="21" x2="16.65" y2="16.65" data-astro-cid-nen7h5rs></line></svg></button><button id="theme-toggle" aria-label="Dark mode" aria-pressed="false" data-astro-cid-nen7h5rs><svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-nen7h5rs><circle cx="12" cy="12" r="5" data-astro-cid-nen7h5rs></circle><line x1="12" y1="1" x2="12" y2="3" data-astro-cid-nen7h5rs></line><line x1="12" y1="21" x2="12" y2="23" data-astro-cid-nen7h5rs></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" data-astro-cid-nen7h5rs></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" data-astro-cid-nen7h5rs></line><line x1="1" y1="12" x2="3" y2="12" data-astro-cid-nen7h5rs></line><line x1="21" y1="12" x2="23" y2="12" data-astro-cid-nen7h5rs></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" data-astro-cid-nen7h5rs></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" data-astro-cid-nen7h5rs></line></svg><svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-nen7h5rs><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" data-astro-cid-nen7h5rs></path></svg></button><button id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" data-astro-cid-nen7h5rs><!-- Three lines while closed, a cross while open (switched on aria-expanded). --><svg class="icon-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-nen7h5rs><line x1="18" y1="6" x2="6" y2="18" data-astro-cid-nen7h5rs></line><line x1="6" y1="6" x2="18" y2="18" data-astro-cid-nen7h5rs></line></svg><svg class="icon-menu" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-nen7h5rs><line x1="3" y1="12" x2="21" y2="12" data-astro-cid-nen7h5rs></line><line x1="3" y1="6" x2="21" y2="6" data-astro-cid-nen7h5rs></line><line x1="3" y1="18" x2="21" y2="18" data-astro-cid-nen7h5rs></line></svg></button></div></nav><div id="mobile-menu" class="mobile-menu hidden" data-astro-cid-nen7h5rs><div class="mobile-menu-header" data-astro-cid-nen7h5rs><span class="mobile-menu-title" data-astro-cid-nen7h5rs>Menu</span><button id="search-toggle-mobile" class="search-toggle" aria-label="Search site" aria-keyshortcuts="/" title="Search (/)" data-astro-cid-nen7h5rs><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-nen7h5rs><circle cx="11" cy="11" r="8" data-astro-cid-nen7h5rs></circle><line x1="21" y1="21" x2="16.65" y2="16.65" data-astro-cid-nen7h5rs></line></svg></button></div><a href="/" data-astro-cid-nen7h5rs>Home</a><a href="/projects" data-astro-cid-nen7h5rs>Projects</a><a href="/software" data-astro-cid-nen7h5rs>Software</a><a href="/publications" data-astro-cid-nen7h5rs>Publications</a><a href="/blog" class="mobile-menu-section" aria-current="true" data-astro-cid-nen7h5rs>Blog</a><div class="mobile-submenu" data-astro-cid-nen7h5rs><a href="/archive" data-astro-cid-nen7h5rs>Archive</a><a href="/tags" data-astro-cid-nen7h5rs>Tags</a></div><a href="/resume.pdf" target="_blank" data-astro-cid-nen7h5rs>CV<span class="sr-only" data-astro-cid-nen7h5rs> (PDF, opens in a new tab)</span></a></div></header><!-- Every page puts its <main> right after the header: the skip link lands here. --><div id="content" class="skip-target" tabindex="-1" data-astro-cid-nen7h5rs></div><script type="module">var e=document.getElementById(`theme-toggle`),t=()=>{let t=document.documentElement.getAttribute(`data-theme`)===`dark`;e?.setAttribute(`aria-pressed`,String(t)),e?.setAttribute(`title`,t?`Switch to light theme`:`Switch to dark theme`)};t(),e?.addEventListener(`click`,()=>{let e=document.documentElement.getAttribute(`data-theme`)===`dark`?`light`:`dark`;window.__setPreferredTheme?.(e),localStorage.setItem(`theme`,e),t()});var n=document.getElementById(`menu-toggle`),r=document.getElementById(`mobile-menu`),i=e=>{r?.classList.toggle(`hidden`,!e),n?.setAttribute(`aria-expanded`,String(e))};n?.addEventListener(`click`,()=>{i(r?.classList.contains(`hidden`)??!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r&&!r.classList.contains(`hidden`)&&(i(!1),n?.focus())}),document.addEventListener(`click`,e=>{if(!r||r.classList.contains(`hidden`))return;let t=e.target;r.contains(t)||n?.contains(t)||i(!1)}),r?.addEventListener(`focusout`,e=>{let t=e.relatedTarget;!t||r.contains(t)||n?.contains(t)||i(!1)}),document.querySelectorAll(`.search-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{document.dispatchEvent(new CustomEvent(`open-search`))})});</script><main data-astro-cid-tldeq5d5><article data-pagefind-meta="kind:Post" data-astro-cid-tldeq5d5><div class="hero-image" data-astro-cid-tldeq5d5><img width="1020" height="510" src="/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama.webp" alt="Benchmarking every JDK 25 garbage collector on GAMA simulations" loading="eager" fetchpriority="high" data-astro-cid-tldeq5d5></div><div class="blog-container" data-astro-cid-tldeq5d5><div class="prose-wrapper" data-astro-cid-tldeq5d5><div class="prose" data-astro-cid-tldeq5d5><div class="title" data-astro-cid-tldeq5d5><div class="date" data-astro-cid-tldeq5d5><time datetime="2026-12-21T00:00:00.000Z" data-pagefind-meta="date">Dec 21, 2026</time><span class="reading-time" data-astro-cid-tldeq5d5> · 18 min read</span></div><h1 data-astro-cid-tldeq5d5>Benchmarking every JDK 25 garbage collector on GAMA simulations</h1><div class="blog-tags" data-pagefind-ignore style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem;" data-astro-cid-tldeq5d5><a href="/tags/java" style="text-decoration: none; font-size: var(--text-small); font-weight: 600; color: var(--color-accent); background: var(--color-bg-offset); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border);" data-astro-cid-tldeq5d5>#java</a><a href="/tags/gama" style="text-decoration: none; font-size: var(--text-small); font-weight: 600; color: var(--color-accent); background: var(--color-bg-offset); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border);" data-astro-cid-tldeq5d5>#gama</a><a href="/tags/benchmark" style="text-decoration: none; font-size: var(--text-small); font-weight: 600; color: var(--color-accent); background: var(--color-bg-offset); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border);" data-astro-cid-tldeq5d5>#benchmark</a><a href="/tags/github-actions" style="text-decoration: none; font-size: var(--text-small); font-weight: 600; color: var(--color-accent); background: var(--color-bg-offset); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border);" data-astro-cid-tldeq5d5>#github actions</a></div></div><details class="toc-mobile-details" data-pagefind-ignore data-astro-cid-p33bl5ka><summary class="toc-mobile-summary" data-astro-cid-p33bl5ka>Table of Contents<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-chevron-down" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-p33bl5ka><path stroke="none" d="M0 0h24v24H0z" fill="none" data-astro-cid-p33bl5ka></path><polyline points="6 9 12 15 18 9" data-astro-cid-p33bl5ka></polyline></svg></summary><nav class="toc-mobile-content" aria-label="Table of contents" data-astro-cid-p33bl5ka><ul class="toc-list-mobile" data-astro-cid-p33bl5ka><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#what-gama-asks-of-a-garbage-collector" data-astro-cid-p33bl5ka>What GAMA asks of a garbage collector</a></li><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#the-benchmark" data-astro-cid-p33bl5ka>The benchmark</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#six-models-two-ways-to-run-them" data-astro-cid-p33bl5ka>Six models, two ways to run them</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#35-configurations" data-astro-cid-p33bl5ka>35 configurations</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#benchmarking-on-github-actions" data-astro-cid-p33bl5ka>Benchmarking on GitHub Actions</a></li><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#the-results" data-astro-cid-p33bl5ka>The results</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#speed-the-oldies-win" data-astro-cid-p33bl5ka>Speed: the oldies win</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#smoother-not-even" data-astro-cid-p33bl5ka>Smoother? Not even</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#a-thirst-for-ram" data-astro-cid-p33bl5ka>A thirst for RAM</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#pauses-were-never-the-problem" data-astro-cid-p33bl5ka>Pauses were never the problem</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#shenandoah-without-the-concurrency" data-astro-cid-p33bl5ka>Shenandoah, without the concurrency</a></li><li class="toc-item-mobile depth-3" data-astro-cid-p33bl5ka><a href="#not-collecting-isnt-free-either" data-astro-cid-p33bl5ka>Not collecting isn’t free either</a></li><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#the-g1-tuning-we-shipped-came-from-minecraft-i-think" data-astro-cid-p33bl5ka>The G1 tuning we shipped came from Minecraft (I think)</a></li><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#why-parallel-won-my-educated-guess" data-astro-cid-p33bl5ka>Why Parallel won (my educated guess)</a></li><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#side-track-openj9" data-astro-cid-p33bl5ka>Side track: OpenJ9</a></li><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#whats-in-gama-now" data-astro-cid-p33bl5ka>What’s in GAMA now</a></li><li class="toc-item-mobile depth-2" data-astro-cid-p33bl5ka><a href="#footnote-label" data-astro-cid-p33bl5ka>Footnotes</a></li></ul></nav></details><script type="module">function e(e){let t=e.scrollHeight>e.clientHeight+1;e.classList.toggle(`more-above`,t&&e.scrollTop>1),e.classList.toggle(`more-below`,t&&e.scrollTop+e.clientHeight<e.scrollHeight-1)}function t(e){let t=e?.closest(`.toc-container`);if(!e||!t||t.scrollHeight<=t.clientHeight+1)return;let n=e.getBoundingClientRect(),r=t.getBoundingClientRect();n.top<r.top+40?t.scrollTop-=r.top+40-n.top:n.bottom>r.bottom-40&&(t.scrollTop+=n.bottom-(r.bottom-40))}function n(){let n=new IntersectionObserver(e=>{e.forEach(e=>{let n=e.target.getAttribute(`id`);if(!n)return;let r=document.querySelector(`.toc-item a[href="#${n}"]`),i=document.querySelector(`.toc-item-mobile a[href="#${n}"]`);e.isIntersecting&&(document.querySelectorAll(`.toc-item`).forEach(e=>e.classList.remove(`active`)),document.querySelectorAll(`.toc-item-mobile`).forEach(e=>e.classList.remove(`active`)),r?.parentElement?.classList.add(`active`),i?.parentElement?.classList.add(`active`),t(r))})},{rootMargin:`-100px 0px -60% 0px`});document.querySelectorAll(`h2, h3`).forEach(e=>n.observe(e));let r=document.querySelector(`.toc-container`);r&&(e(r),r.addEventListener(`scroll`,()=>e(r),{passive:!0}))}window.addEventListener(`resize`,()=>{let t=document.querySelector(`.toc-container`);t&&e(t)}),n();</script><p>In October I read a couple of articles on the new garbage collectors of <a href="https://openjdk.org/projects/jdk/25/" rel="noopener noreferrer nofollow" target="_blank">JDK 25<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> (the current LTS version), and I wanted to test if the new low-pause collectors (<a href="https://wiki.openjdk.org/spaces/zgc/overview" rel="noopener noreferrer nofollow" target="_blank">ZGC<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, <a href="https://wiki.openjdk.org/spaces/shenandoah/overview" rel="noopener noreferrer nofollow" target="_blank">Shenandoah<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>) were a free upgrade over <a href="https://en.wikipedia.org/wiki/Garbage-first_collector" rel="noopener noreferrer nofollow" target="_blank">Garbage-First (G1)<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, the default. I work on the <a href="https://gama-platform.org" rel="noopener noreferrer nofollow" target="_blank">GAMA Platform<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, a Java desktop application that runs agent simulations, and it behaves a lot like a video game: the simulation(s) has to run as fast as possible while its windows redraw Java2D or OpenGL views every cycle. So I benchmarked every collector the JDK ships, plus a pile of variants, on various real GAMA simulations.</p>
+<p>Spoiler: the new collectors lost, on speed <em>and</em> on memory for computer use. Even more surprising, the older throughput collector, Parallel, won, and the G1 tuning we had been shipping for years was slower than plain G1 with no tuning at all. GAMA now ships with Parallel in its latest <a href="https://github.com/gama-platform/gama/releases/2026.12.1" rel="noopener noreferrer nofollow" target="_blank">2026-12<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> version.</p>
+<div class="callout" data-callout="note"><p>I develop GAMA as one of the core developers of the platform, but I’m not (not even remotely) a JVM engineer. The numbers are measured; the explanations of <em>why</em> are my educated guesses. If you know better, please tell me and I’ll update the post 😀</p>
+</div>
+<h2 id="what-gama-asks-of-a-garbage-collector">What GAMA asks of a garbage collector</h2>
+<p>For the Java people, and other curious folks who have never heard of it: GAMA is a modelling and simulation platform for <a href="https://en.wikipedia.org/wiki/Agent-based_model" rel="noopener noreferrer nofollow" target="_blank"><em>agent-based models</em><span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, where you simulate a system by simulating each of its individuals (people in an epidemic, cars in a city, ants looking for food) and study the emerging patterns from the interaction of those agents. It’s an <a href="https://en.wikipedia.org/wiki/Rich_Client_Platform" rel="noopener noreferrer nofollow" target="_blank">Eclipse RCP<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> application, so it looks like an IDE: you write a model in GAML, a custom programming language built with <a href="https://eclipse.dev/Xtext/" rel="noopener noreferrer nofollow" target="_blank">Xtext<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, and you run it in that same software.</p>
+<p>What matters for the garbage collector:</p>
+<ul>
+<li>The editor itself is light. The heavy part is the simulation, plus its displays: <a href="https://en.wikipedia.org/wiki/Standard_Widget_Toolkit" rel="noopener noreferrer nofollow" target="_blank">SWT<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> windows and OpenGL views (through <a href="https://jogamp.org/jogl/www/" rel="noopener noreferrer nofollow" target="_blank">JOGL<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>) that redraw the agents and maps at every cycle, and charts drawn in Java2D by <a href="https://www.jfree.org/jfreechart/" rel="noopener noreferrer nofollow" target="_blank">JFreeChart<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>.</li>
+<li>A simulation runs in <em>cycles</em>. At each cycle, every agent (potentially thousands of them) runs its behaviour: move, look at its neighbours, change state. Each agent is a Java object, and every step creates a lot of small, short-lived objects (points, lists, intermediate results) that are garbage by the next cycle.</li>
+<li>For reproducibility, each simulation runs on a single thread and each agent is executed, by default, in sequence within that thread, in the same order each cycle.</li>
+<li>GAMA can also run <em>headless</em>, without a GUI, for batch experiments: many simulations of the same model with different parameters, in parallel threads, on a server or a cluster.</li>
+<li>We bundle a JDK in the release for simpler deployment (<a href="https://adoptium.net" rel="noopener noreferrer nofollow" target="_blank">Eclipse Temurin® JDK<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>), so the collector and its flags are ours to choose. Users don’t have to touch anything.</li>
+</ul>
+<div class="callout" data-callout="note"><p>A quick glossary for the rest of the post:</p>
+<ul>
+<li>A <a href="https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)" rel="noopener noreferrer nofollow" target="_blank"><em>garbage collector</em><span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> (<em>GC</em>) frees the memory of objects no longer in use.</li>
+<li>A <em>stop-the-world pause</em> (<em>STW</em>) is when the collector freezes every application thread to do its work.</li>
+<li><strong>Serial</strong> and <strong>Parallel</strong> stop the world for each collection, with one thread or with all of them. <strong>G1</strong>, the <a href="https://openjdk.java.net/jeps/248" rel="noopener noreferrer nofollow" target="_blank">default since Java 9<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, does part of its work concurrently to keep pauses short. <strong>ZGC</strong> and <strong>Shenandoah</strong> do almost everything concurrently, with pauses of a few milliseconds at most.</li>
+<li><a href="https://openjdk.org/jeps/318" rel="noopener noreferrer nofollow" target="_blank"><strong>Epsilon</strong><span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> never frees anything. It’s a reference point: the program runs until the heap memory is full, with zero GC work.</li>
+</ul>
+</div>
+<p>The two articles that started it: Huseyin Babal’s <a href="https://huseyinbabal.dev/posts/java-gc-log-check-it-yourself/" rel="noopener noreferrer nofollow" target="_blank">hands-on worksheet on GC logs<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> and a <a href="https://github.com/umeshkvguptha/jvm-garbage-collection-guide/blob/main/G1GCvsZGCvsShenandoahGC.MD" rel="noopener noreferrer nofollow" target="_blank">G1 vs ZGC vs Shenandoah deep dive<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> (plus a few other posts whose links I lost). To be clear, none of them promises that ZGC is faster, but they all got me curious about the collectors that exist. The deep dive even quotes a 5 to 10% throughput cost against G1. But the “almost no pauses” promise… 😍</p>
+<p>I was hoping for two things for GAMA: more CPU time for the simulation since it would stop less, and maybe a bit less RAM usage.</p>
+<h2 id="the-benchmark">The benchmark</h2>
+<h3 id="six-models-two-ways-to-run-them">Six models, two ways to run them</h3>
+<p>I took six basic models from GAMA’s own library each stressing different part of the GC and scaled them up so it has real work to do:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Model</th><th>What it stresses</th><th>Number of agents (size)</th><th>Max cycles (duration)</th></tr></thead><tbody><tr><td>Boids</td><td>flocking, neighbour queries</td><td>1,200 birds</td><td>500</td></tr><tr><td>Particle Life</td><td>parallel <code class="code-token">ask</code> (agents run on several threads)</td><td>1,200 particles</td><td>300</td></tr><tr><td>Predator-Prey</td><td>constantly creating/destroying agents</td><td>8,000 prey, 400 predators</td><td>800</td></tr><tr><td>Ant Foraging</td><td>agents interacting with a big grid of cells</td><td>5,000 ants, grid 400 cells wide</td><td>600</td></tr><tr><td>Traffic &#x26; Pollution</td><td>routing on a road graph network</td><td>8,000 people</td><td>800</td></tr><tr><td>Luneray flu</td><td>an epidemic with distance checks</td><td>5,000 people</td><td>300</td></tr></tbody></table>
+<p>Each model runs in two scenarios:</p>
+<ul>
+<li><strong>One simulation per JVM</strong>: the interactive case, close to someone running a model in the GUI.</li>
+<li><strong>Batch</strong>: 12 simulations of the model in one JVM, 4 at a time and 3 waves in a row, each with its own seed (40% of the cycles each). The collector runs with simulations on every core, and later simulations start after a model reload, on a heap full of the previous ones’ garbage.</li>
+</ul>
+<p>A small probe injected in each model writes a machine’s timestamp at every cycle (simulation step). From it I get the <em>simulation time</em> (startup and model compilation excluded) and the <em>p99 cycle time</em>: the duration of the slowest 1% of cycles, the simulation’s frame time. The JVM’s own logs give the pauses, and the OS gives CPU time and peak memory.</p>
+<h3 id="35-configurations">35 configurations</h3>
+<p>I wasn’t sure what to test, so I ran every collector shipped in Java HotSpot 25, with the variants I could think of:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Family</th><th>Variants</th></tr></thead><tbody><tr><td>Serial</td><td>• default</td></tr><tr><td>Parallel</td><td>• default<br>• with <a href="https://openjdk.org/jeps/519" rel="noopener noreferrer nofollow" target="_blank">compact object headers<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> (new in JDK 25)</td></tr><tr><td>G1</td><td>• default<br>• the two tunings GAMA shipped (GUI and headless)<br>• pause goals of 50 and 500 ms<br>• a fixed pre-touched heap<br>• compact headers</td></tr><tr><td>ZGC</td><td>• default<br>• a soft heap target<br>• 2 concurrent threads<br>• compact headers</td></tr><tr><td>Shenandoah</td><td>• default<br>• compact<br>• generational (new in JDK 25)<br>• generational with compact headers<br>• passive (stop-the-world only)</td></tr><tr><td>Heap sweep</td><td>• G1, Parallel, ZGC and generational Shenandoah with half and double the heap</td></tr><tr><td>OpenJ9</td><td>• 6 policies on IBM’s <a href="https://github.com/ibmruntimes/semeru25-binaries" rel="noopener noreferrer nofollow" target="_blank">Semeru<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> 25, as a side track</td></tr><tr><td>No GC</td><td>• Epsilon<br>• OpenJ9’s <code class="code-token">nogc</code></td></tr></tbody></table>
+<p>The base heap is 8 GB (<code class="code-token">-Xmx8g</code>). The other JVM arguments come from the shipped <code class="code-token">Gama.ini</code>, minus its GC flags.</p>
+<h3 id="benchmarking-on-github-actions">Benchmarking on GitHub Actions</h3>
+<p>All of this is automatically deployed with a (pretty) simple Python script that downloads the GAMA release with its embedded JDK, prepares the models, runs everything, and writes a report. It’s on GitHub here: <a href="https://github.com/RoiArthurB/GAMA-GC-Benchmark" rel="noopener noreferrer nofollow" target="_blank">RoiArthurB/GAMA-GC-Benchmark<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>.</p>
+<p>If you’re used to benchmarking applications, seeing Github Actions here should make you discard all of my work below. But hear me out:</p>
+<p>I ran it on GitHub Actions, because (1) free runners give me far more machine-hours than I have available, (2) free runners aren’t the same which better represent the compute/end-users diversity we’re developping the application for and (3) it’s free. Finally, the goal wasn’t to get perfect numbers, but an idea of how GC algorithm would impact this specific application and if we could get some gain simply changing it in the shipped version. So please follow how it paid off.</p>
+<p>As I said, runner VMs aren’t all the same: across my jobs I got six different CPU models<sup><a href="#user-content-fn-cpu" id="user-content-fnref-cpu" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup>. So each job takes one model and one repetition, and runs <strong>all 35 configurations on the same VM</strong>, one after the other, in shuffled order. Every result is then divided by the plain-G1 run of the same job before anything gets averaged, so hardware differences (pretty much) cancel out<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>.</p>
+<p>The two runs (late October 2026, on public-repo runners with 4 vCPUs and 16 GB of RAM) gave:</p>
+<ul>
+<li>30 jobs for the single-simulation scenario and 60 for the second run (single and batch), all successful;</li>
+<li>3,090 runs in total: 10 repetitions per model for one simulation, 5 for batch;</li>
+<li>jobs of 27 minutes to a bit over 4 hours each.</li>
+</ul>
+<h2 id="the-results">The results</h2>
+<p>Every number from here on is relative to plain G1 on the same VM, averaged over the six models (a geometric mean, for the statistics fans). Below zero means better than G1.</p>
+<h3 id="speed-the-oldies-win">Speed: the oldies win</h3>
+<figure>
+    <img src="/images/2026/12/jdk25-gc-benchmark-gama-time.webp" alt="Bar chart of simulation time versus plain G1 for 11 configurations, for one simulation and for batch runs" loading="lazy" decoding="async" width="1200" height="720">
+    <figcaption>Left is faster. Spot the collectors with "concurrent" in their marketing.</figcaption>
+</figure>
+<p>Serial, the oldest and simplest collector of the bunch, is the fastest for a single simulation (ie. all the work on a single thread), 7% ahead of G1. In batch, Parallel takes the lead with a 10% gain, while Serial falls behind G1 (one GC thread for four simulations, more on that later). And every concurrent collector is slower than G1 in both scenarios: ZGC by 5 to 19% depending on the variant, Shenandoah by 4 to 29%, and even 52% for its compact mode in batch 😬</p>
+<p>Here’s the configurations breakdown, best of each row in bold:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>vs plain G1</th><th>Serial</th><th>Parallel</th><th>G1</th><th>G1, GAMA’s GUI tuning</th><th>ZGC</th><th>Shenandoah (gen.)</th></tr></thead><tbody><tr><td>Time, one simulation</td><td><strong>−7%</strong></td><td>−2%</td><td>0%</td><td>+8%</td><td>+11%</td><td>+13%</td></tr><tr><td>Time, batch</td><td>+2%</td><td><strong>−10%</strong></td><td>0%</td><td>+2%</td><td>+7%</td><td>+18%</td></tr><tr><td>p99 cycle, one simulation</td><td><strong>−9%</strong></td><td>+4%</td><td>0%</td><td>+14%</td><td>+30%</td><td>+34%</td></tr><tr><td>p99 cycle, batch</td><td>−3%</td><td><strong>−17%</strong></td><td>0%</td><td>0%</td><td>+18%</td><td>+35%</td></tr><tr><td>Peak memory, one simulation</td><td><strong>×0.43</strong></td><td>×1.42</td><td>×1</td><td>×2.23</td><td>×5.73</td><td>×5.73</td></tr><tr><td>Peak memory, batch</td><td><strong>×0.75</strong></td><td>×1.05</td><td>×1</td><td>×1.23</td><td>×2.33</td><td>×2.40</td></tr></tbody></table>
+<p>Playing with the heap size or the compact object headers moves things by a few percent, never enough to reshuffle this ranking<sup><a href="#user-content-fn-coh" id="user-content-fnref-coh" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>. Model reloads didn’t change much either<sup><a href="#user-content-fn-waves" id="user-content-fnref-waves" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>.</p>
+<h3 id="smoother-not-even">Smoother? Not even</h3>
+<figure>
+    <img src="/images/2026/12/jdk25-gc-benchmark-gama-p99.webp" alt="Bar chart of the p99 cycle time versus plain G1 for 11 configurations" loading="lazy" decoding="async" width="1200" height="720">
+    <figcaption>The low-pause collectors have the worst slow cycles.</figcaption>
+</figure>
+<p>ZGC and Shenandoah are built to cut pauses, so I expected them to give at least smoother simulations. With their default settings, their slowest cycles are 18 to 35% <em>slower</em> than G1’s. The way I understand it, a GAMA cycle lasts from tens to hundreds of milliseconds, so saving a 10 ms pause doesn’t help much if every cycle runs 10% slower in the meantime.</p>
+<h3 id="a-thirst-for-ram">A thirst for RAM</h3>
+<figure>
+    <img src="/images/2026/12/jdk25-gc-benchmark-gama-memory.webp" alt="Bar chart of peak memory versus plain G1, log scale" loading="lazy" decoding="async" width="1200" height="720">
+    <figcaption>ZGC and Shenandoah exhausting the 8 GB JVM's memory cap.</figcaption>
+</figure>
+<p>Memory is where it hurts the most: ZGC and Shenandoah grow their heap close to the 8 GB JVM’s memory cap, almost 6 times what G1 uses for a single simulation. You can ask ZGC to aim lower with a soft heap target (×1.76 instead of ×5.73), but then it gets 19% slower than G1 in batch. At the other end, Serial uses less than half of G1’s memory in its best case.</p>
+<h3 id="pauses-were-never-the-problem">Pauses were never the problem</h3>
+<p>To see what’s going on, here is Boids with one simulation (median of 10 runs):</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Collector</th><th>Sim time</th><th>Total STW</th><th>Longest pause</th><th>CPU time</th><th>Peak memory</th></tr></thead><tbody><tr><td>Serial</td><td>55.9 s</td><td>3,443 ms</td><td>71 ms</td><td><strong>74 s</strong></td><td><strong>349 MB</strong></td></tr><tr><td>Parallel</td><td><strong>54.3 s</strong></td><td>678 ms</td><td>48 ms</td><td><strong>74 s</strong></td><td>1,030 MB</td></tr><tr><td>G1</td><td>61.6 s</td><td>818 ms</td><td>11 ms</td><td>82 s</td><td>962 MB</td></tr><tr><td>ZGC</td><td>73.5 s</td><td><strong>19 ms</strong></td><td>5 ms</td><td>100 s</td><td>7,639 MB</td></tr><tr><td>Shenandoah (gen.)</td><td>69.5 s</td><td>21 ms</td><td><strong>2 ms</strong></td><td>95 s</td><td>7,558 MB</td></tr></tbody></table>
+<p>ZGC stops the simulation for 19 ms in a whole run. G1 stops it about 40 times longer, and still finishes 12 seconds earlier. Serial freezes everything for almost 3.5 seconds and beats both of them. 🤷 Next to those gaps in run time, the pauses are a rounding error, so whatever slows the simulation down happens while it’s running.</p>
+<p>The CPU column gives a hint: ZGC burns 100 s of CPU time for the work Parallel does in 74 s. On a 4-core runner, all the CPU time a concurrent collector spends in its own threads is taken from the simulation.</p>
+<h3 id="shenandoah-without-the-concurrency">Shenandoah, without the concurrency</h3>
+<p>Shenandoah has a <em>passive</em> mode that turns off all its concurrent work and does everything in stop-the-world pauses. It ended up being the closest thing I have to a controlled experiment: same collector, with the concurrency switched off. And it jumps from the bottom of the ranking to the top, 6% faster than G1 for one simulation and 9% in batch, close to Parallel. In exchange, its pauses can last up to half a second, and it gets the worst p99 cycle time of all the HotSpot configurations (+64%). So the concurrency is what costs most of the throughput, and moving all the work into pauses brings back the stutters.</p>
+<h3 id="not-collecting-isnt-free-either">Not collecting isn’t free either</h3>
+<p>Epsilon never frees anything, so it only runs until the heap is full: 10 cycles of Boids, 21 of Ant Foraging and 113 of flu in my setup. I compared every collector with Epsilon over those first cycles only. On Boids, no GC is the fastest, as you would expect: Parallel is 6% slower, G1 20% and ZGC 23%.</p>
+<p>I expected everything to be slower than no-GC runs (as it’s purely bursting simulation compute), but on Ant Foraging, G1 is <strong>14% faster</strong> than no GC at all, and Serial 12% faster. 🤯</p>
+<p>My guess (helped with LLM) is that G1 and Serial keep reusing a small young generation, so the memory they just wrote is still in the CPU caches, while Epsilon writes every new object to memory it has never touched. On a grid-heavy model like Ant Foraging, collecting then costs less than the cache misses of not collecting. I even pre-touched Epsilon’s whole heap at startup to rule out page faults, and it still lost. 🤷</p>
+<h2 id="the-g1-tuning-we-shipped-came-from-minecraft-i-think">The G1 tuning we shipped came from Minecraft (I think)</h2>
+<p>GAMA used to ship G1 with some JVM tuning, in two places: <code class="code-token">Gama.ini</code> for the GUI, and the headless launcher. Both turned out slower than G1 with no flags at all: 8% slower for one simulation and 2% in batch, with 2.2 and 3.3 times the memory. On Ant Foraging, the GUI tuning was even 46% slower, and the headless one 53%.</p>
+<p>From what I remember, a collaborator took these flags from a Minecraft server configuration about five years ago, and the headless ones confirm it. They open exactly like <a href="https://docs.papermc.io/paper/aikars-flags" rel="noopener noreferrer nofollow" target="_blank">PaperMC Aikar’s flags<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, the usual JVM tuning for Paper servers:</p>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.8lh23.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame"><span class="site-code-label">ini</span><figcaption class="header"></figcaption><pre data-language="ini"><code><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-XX:+ParallelRefProcEnabled</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-XX:</span><span style="--0:#1E754F;--1:#FC7565">MaxGCPauseMillis</span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2">200</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-XX:+UnlockExperimentalVMOptions</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-XX:+DisableExplicitGC</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-XX:+AlwaysPreTouch</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-XX:</span><span style="--0:#1E754F;--1:#FC7565">G1HeapWastePercent</span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2">5</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="-XX:+ParallelRefProcEnabled-XX:MaxGCPauseMillis=200-XX:+UnlockExperimentalVMOptions-XX:+DisableExplicitGC-XX:+AlwaysPreTouch-XX:G1HeapWastePercent=5"><div></div></button></div></figure></div>
+<p>These flags are made for a game server on a dedicated machine: it starts with <code class="code-token">-Xms</code> equal to <code class="code-token">-Xmx</code> and pre-touches its whole heap, so it never stalls when a player joins. A desktop app is pretty much the opposite case, and the benchmark points at that big pre-touched heap: G1 with a fixed, pre-touched 8 GB heap (<code class="code-token">g1-fixed</code>) is 10% slower than plain G1, the worst of the G1 family, while G1 with half the heap runs as fast as the default. Great flags for Minecraft, not so much for us<sup><a href="#user-content-fn-minecraft" id="user-content-fnref-minecraft" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>.</p>
+<h2 id="why-parallel-won-my-educated-guess">Why Parallel won (my educated guess)</h2>
+<p>If you leave aside passive Shenandoah and its half-second pauses, Parallel is the only collector ahead of G1 in both scenarios:</p>
+<ul>
+<li>Serial is great for a single simulation (−7%, half the memory), but it collects with only one thread. In batch, four simulations wait for it: on Boids, it stopped the world for 34 seconds in total, against 1.8 seconds for Parallel. In the end, it’s 2% slower than G1.</li>
+<li>Parallel is close to Serial for one simulation (−2% on average, and even faster than Serial on Boids, Particle Life and flu), and the clear winner in batch with 10% less time and a 17% better p99 cycle time.</li>
+</ul>
+<p>Here is how I (and my LLM) understand it, and again, corrections are welcome:</p>
+<p>G1 keeps its pauses short by doing part of its work while the application runs. For that, it has to keep track of every reference the application writes, with a <em>write barrier</em>: a few extra instructions the JIT compiler adds to every reference write in the program. According to <a href="https://openjdk.org/jeps/522" rel="noopener noreferrer nofollow" target="_blank">JEP 522<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, G1’s write barrier is about 50 x64 instructions, against 3 for Parallel. And a GAMA simulation is thousands of agents updating their location, their neighbours and their lists at every cycle, so it writes <em>a lot</em> of references. ZGC and Shenandoah go even further, with barriers on reads too, and their own threads running next to the simulation.</p>
+<p>Parallel does none of that while the simulation runs. When the heap is full, it stops everything and cleans up with all the cores at once. Its pauses are longer (about 50 ms at most for one simulation, against 10 to 45 ms for G1), but there are fewer of them, and for one simulation they even add up to less total pause time than G1’s on all six models. So in our case, G1’s many micro-stops cost more than Parallel’s few big ones.</p>
+<p>Funnily enough, Parallel was the slowest collector in Babal’s run. I don’t think it contradicts my results: his test program on an M4 Max isn’t GAMA on a 4-vCPU runner, and “measure it on your own app” is the whole point of his article.</p>
+<div class="callout" data-callout="note"><p>JDK 26 includes JEP 522, which shrinks G1’s write barrier from about 50 to about 12 instructions, with 5 to 15% throughput gains on reference-heavy workloads according to <a href="https://inside.java/2026/06/09/jdk-26-performance-improvements/" rel="noopener noreferrer nofollow" target="_blank">Inside Java<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>. GAMA ships the JDK 25 LTS, so we don’t get it yet. I’ll rerun the benchmark when the next LTS lands.</p>
+</div>
+<h2 id="side-track-openj9">Side track: OpenJ9</h2>
+<p>I also threw IBM’s Semeru 25 (OpenJ9) into the mix out of curiosity, since OpenJ9 is an Eclipse project like the platform GAMA is built on. We won’t ship it though: we already bundle Temurin, which also comes from Eclipse.</p>
+<p>Every OpenJ9 policy was slower than HotSpot’s G1 for one simulation, from 15% (gencon) to 76% (metronome). OpenJ9 also brings its own JIT compiler, so that gap measures JIT and GC together. It does win on memory, with gencon using about a third of G1’s.</p>
+<p>As a bonus, the metronome policy (a real-time collector) corrupted GAMA’s heap: a <code><span class="code-token">static</span> <span class="code-token">final</span></code> field read <code class="code-token">null</code>, and an object pool handed back a <code class="code-token">Double</code> instead of a set. It happened on my laptop first, then in 25 of the 30 batch runs on GitHub, with Semeru 25.0.4.15.</p>
+<h2 id="whats-in-gama-now">What’s in GAMA now</h2>
+<p>Since <a href="https://github.com/gama-platform/gama/releases/tag/2026.11.0" rel="noopener noreferrer nofollow" target="_blank">GAMA 2026.11.0 alpha<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a>, both the GUI and the headless version run on Parallel GC. Goodbye Minecraft tuning! Now, the memory and GC part of the JVM arguments fits in two lines:</p>
+<div class="expressive-code"><figure class="frame"><span class="site-code-label">ini</span><figcaption class="header"></figcaption><pre data-language="ini"><code><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-Xms4G -Xmx16G</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">-XX:+UseParallelGC</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="-Xms4G -Xmx16G-XX:+UseParallelGC"><div></div></button></div></figure></div>
+<p>Keep in mind that these results come from 4-vCPU runners, headless. On a desktop with 16 cores or more, the concurrent collectors have spare cores to work with, and that could narrow the gap. I didn’t measure it, so I can’t exactly tell, but empirical testing from various developers on various OS gave similar or little better performances. Parallel’s pauses are longer than G1’s (about 50 ms at most for one simulation, up to 200 ms in batch), so a fast model with a light display might stutter a bit more. On our six models though, its p99 cycle time stayed within 4% of G1’s for one simulation, and was 17% better in batch.</p>
+<p><em>Bref</em>, I expected the shiny concurrent collectors to give GAMA some free speed, and they took some instead. Parallel GC, the good old throughput collector around since Java 1.4, runs our simulations about 10% faster in batch, and the G1 tuning we borrowed from Minecraft is gone for good. The script is <a href="https://github.com/RoiArthurB/GAMA-GC-Benchmark" rel="noopener noreferrer nofollow" target="_blank">on GitHub<span class="sr-only" data-pagefind-ignore=""> (opens in a new tab)</span></a> if you want to reuse it to test your own application 😉</p>
+<!-- --- -->
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-cpu">
+<p>Which is actually a good thing for this benchmark: instead of one perfect CPU that outperforms most real hardware, I get a mix of machines, so the averages should be closer to what people actually run GAMA on. <a href="#user-content-fnref-cpu" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-1">
+<p>It’s not rigorous, but it’s good enough to tell what’s better and what’s worse. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-coh">
+<p>Compact object headers shrink every object header from 96 or 128 bits down to 64, which sounded perfect for an app made of small objects. Here they were neutral to slightly negative for one simulation: Parallel −1% with them, G1 +3%, ZGC +3%. <a href="#user-content-fnref-coh" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-waves">
+<p>In batch, I compared the mean cycle time of the last wave of simulations against the first one. Over the six models, the median ratio stays between 0.96 and 1.03 for every collector, so later simulations don’t suffer from running on a heap that went through a model reload. <a href="#user-content-fnref-waves" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-minecraft">
+<p>To be fair to my colleague, GAMA shipped an older JDK five years ago, and G1 has changed a lot since. These flags may well have been a good idea at the time; we just never (re-)measured them until now. <a href="#user-content-fnref-minecraft" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section><section class="cite" aria-labelledby="cite-title" data-cite data-pagefind-ignore data-astro-cid-ywulnq2m><h2 id="cite-title" class="cite__title" data-astro-cid-ywulnq2m>Cite this post</h2><div class="cite__row" data-astro-cid-ywulnq2m><p class="cite__text" data-cite-text="Brugière, A. (2026, December 21). Benchmarking every JDK 25 garbage collector on GAMA simulations. Arthur Brugière. https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/" data-astro-cid-ywulnq2m>Brugière, A. (2026, December 21). Benchmarking every JDK 25 garbage collector on GAMA simulations. <i data-astro-cid-ywulnq2m>Arthur Brugière</i>. <a href="https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/" data-astro-cid-ywulnq2m rel="nofollow noopener noreferrer" target="_blank">https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/</a></p><button type="button" class="cite__copy" data-cite-copy hidden data-astro-cid-ywulnq2m><span data-cite-label data-astro-cid-ywulnq2m>Copy</span><span class="sr-only" data-cite-suffix data-astro-cid-ywulnq2m> citation</span></button></div><details class="cite__bibtex" data-astro-cid-ywulnq2m><summary data-astro-cid-ywulnq2m>BibTeX</summary><div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.8lh23.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame"><span class="site-code-label">bibtex</span><figcaption class="header"></figcaption><pre data-language="bibtex"><code><div class="ec-line"><div class="code"><span style="--0:#686868;--1:#AB9C88">@</span><span style="--0:#1E754F;--1:#FC7565">misc</span><span style="--0:#686868;--1:#AB9C88">{</span><span style="--0:#25746A;--1:#FABD2F">brugiere2026benchmarking</span><span style="--0:#393A34;--1:#EBDBB2">,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--1:#EBDBB2">  </span></span><span style="--0:#786713;--1:#EBDBB2">author</span><span style="--0:#393A34;--1:#EBDBB2">       </span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">{</span><span style="--0:#393A34;--1:#EBDBB2">Brugière, Arthur</span><span style="--0:#96574AFD;--1:#AB9C88">}</span><span style="--0:#393A34;--1:#EBDBB2">,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--1:#EBDBB2">  </span></span><span style="--0:#786713;--1:#EBDBB2">title</span><span style="--0:#393A34;--1:#EBDBB2">        </span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">{</span><span style="--0:#393A34;--1:#EBDBB2">Benchmarking every JDK 25 garbage collector on GAMA simulations</span><span style="--0:#96574AFD;--1:#AB9C88">}</span><span style="--0:#393A34;--1:#EBDBB2">,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--1:#EBDBB2">  </span></span><span style="--0:#786713;--1:#EBDBB2">howpublished</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">{</span><span style="--0:#393A34;--1:#EBDBB2">\url</span><span style="--0:#686868;--1:#AB9C88">{</span><span style="--0:#393A34;--1:#EBDBB2">https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/</span><span style="--0:#686868;--1:#AB9C88">}</span><span style="--0:#96574AFD;--1:#AB9C88">}</span><span style="--0:#393A34;--1:#EBDBB2">,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--1:#EBDBB2">  </span></span><span style="--0:#786713;--1:#EBDBB2">year</span><span style="--0:#393A34;--1:#EBDBB2">         </span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">{</span><span style="--0:#393A34;--1:#EBDBB2">2026</span><span style="--0:#96574AFD;--1:#AB9C88">}</span><span style="--0:#393A34;--1:#EBDBB2">,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--1:#EBDBB2">  </span></span><span style="--0:#786713;--1:#EBDBB2">month</span><span style="--0:#393A34;--1:#EBDBB2">        </span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#786713;--1:#D4899D">dec</span><span style="--0:#393A34;--1:#EBDBB2">,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--1:#EBDBB2">  </span></span><span style="--0:#786713;--1:#EBDBB2">url</span><span style="--0:#393A34;--1:#EBDBB2">          </span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">{</span><span style="--0:#393A34;--1:#EBDBB2">https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/</span><span style="--0:#96574AFD;--1:#AB9C88">}</span><span style="--0:#393A34;--1:#EBDBB2">,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--1:#EBDBB2">  </span></span><span style="--0:#786713;--1:#EBDBB2">note</span><span style="--0:#393A34;--1:#EBDBB2">         </span><span style="--0:#686868;--1:#AB9C88">=</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">{</span><span style="--0:#393A34;--1:#EBDBB2">Blog post, Arthur Brugière</span><span style="--0:#96574AFD;--1:#AB9C88">}</span></div></div><div class="ec-line"><div class="code"><span style="--0:#686868;--1:#AB9C88">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="@misc{brugiere2026benchmarking,  author       = {Brugière, Arthur},  title        = {Benchmarking every JDK 25 garbage collector on GAMA simulations},  howpublished = {\url{https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/}},  year         = {2026},  month        = dec,  url          = {https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/},  note         = {Blog post, Arthur Brugière}}"><div></div></button></div></figure></div></details><p class="cite__license" data-astro-cid-ywulnq2m>This post is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener nofollow noreferrer" target="_blank" data-astro-cid-ywulnq2m>CC BY 4.0</a>.</p><p class="sr-only" role="status" data-cite-status data-astro-cid-ywulnq2m></p></section><script type="module">async function e(e,t){if(navigator.clipboard&&`ClipboardItem`in window)try{await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([e],{type:`text/plain`}),"text/html":new Blob([t],{type:`text/html`})})]);return}catch{}await navigator.clipboard.writeText(e)}function t(e){let t=window.getSelection();if(!t)return;let n=document.createRange();n.selectNodeContents(e),t.removeAllRanges(),t.addRange(n)}function n(){for(let n of document.querySelectorAll(`[data-cite]`)){let r=n.querySelector(`[data-cite-copy]`),i=n.querySelector(`[data-cite-label]`),a=n.querySelector(`[data-cite-status]`),o=n.querySelector(`[data-cite-text]`),s=n.querySelector(`[data-cite-suffix]`);if(!r||!i||!a||!o)continue;r.hidden=!1;let c;r.addEventListener(`click`,async()=>{window.clearTimeout(c),s&&(s.hidden=!1);try{await e(o.dataset.citeText??o.innerText,o.innerHTML),r.dataset.state=`copied`,i.textContent=`Copied`,a.textContent=`Citation copied.`}catch{t(o),r.dataset.state=`failed`,i.textContent=`Selected: copy by hand`,s&&(s.hidden=!0),a.textContent=`Copy failed. The citation is selected: copy it by hand.`}let n=r.dataset.state===`failed`;c=window.setTimeout(()=>{delete r.dataset.state,i.textContent=`Copy`,s&&(s.hidden=!1),a.textContent=``},n?5e3:1600)})}}n();</script><section class="giscus-wrapper" aria-labelledby="comments-title" data-pagefind-ignore data-astro-cid-5ukdginb><h2 id="comments-title" class="giscus-title" data-astro-cid-5ukdginb>Comments</h2><p class="giscus-fallback" data-astro-cid-5ukdginb>Comments live in the site's <a href="https://github.com/RoiArthurB/roiarthurb.github.io/discussions" target="_blank" rel="noopener noreferrer nofollow" data-astro-cid-5ukdginb>GitHub Discussions<span class="sr-only" data-astro-cid-5ukdginb> (opens in a new tab)</span></a>. If they don't appear here, you can read and join them there.</p><giscus-widget repo="RoiArthurB/roiarthurb.github.io" repoid="R_kgDOSPu0kw" category="General" categoryid="DIC_kwDOSPu0k84C8QdB" mapping="pathname" strict="0" reactionsenabled="1" emitmetadata="0" inputposition="top" lang="en" loading="lazy" data-astro-cid-5ukdginb="true"></giscus-widget></section><script type="module" src="/_astro/Giscus.astro_astro_type_script_index_0_lang.DDD89XvA.js"></script></div></div><nav class="toc-container" aria-label="Table of contents" data-pagefind-ignore data-astro-cid-p33bl5ka><div class="toc-inner" data-astro-cid-p33bl5ka><h2 class="toc-title" data-astro-cid-p33bl5ka>Table of Contents</h2><ul class="toc-list" data-astro-cid-p33bl5ka><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#what-gama-asks-of-a-garbage-collector" data-astro-cid-p33bl5ka>What GAMA asks of a garbage collector</a></li><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#the-benchmark" data-astro-cid-p33bl5ka>The benchmark</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#six-models-two-ways-to-run-them" data-astro-cid-p33bl5ka>Six models, two ways to run them</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#35-configurations" data-astro-cid-p33bl5ka>35 configurations</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#benchmarking-on-github-actions" data-astro-cid-p33bl5ka>Benchmarking on GitHub Actions</a></li><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#the-results" data-astro-cid-p33bl5ka>The results</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#speed-the-oldies-win" data-astro-cid-p33bl5ka>Speed: the oldies win</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#smoother-not-even" data-astro-cid-p33bl5ka>Smoother? Not even</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#a-thirst-for-ram" data-astro-cid-p33bl5ka>A thirst for RAM</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#pauses-were-never-the-problem" data-astro-cid-p33bl5ka>Pauses were never the problem</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#shenandoah-without-the-concurrency" data-astro-cid-p33bl5ka>Shenandoah, without the concurrency</a></li><li class="toc-item depth-3" data-astro-cid-p33bl5ka><a href="#not-collecting-isnt-free-either" data-astro-cid-p33bl5ka>Not collecting isn’t free either</a></li><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#the-g1-tuning-we-shipped-came-from-minecraft-i-think" data-astro-cid-p33bl5ka>The G1 tuning we shipped came from Minecraft (I think)</a></li><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#why-parallel-won-my-educated-guess" data-astro-cid-p33bl5ka>Why Parallel won (my educated guess)</a></li><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#side-track-openj9" data-astro-cid-p33bl5ka>Side track: OpenJ9</a></li><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#whats-in-gama-now" data-astro-cid-p33bl5ka>What’s in GAMA now</a></li><li class="toc-item depth-2" data-astro-cid-p33bl5ka><a href="#footnote-label" data-astro-cid-p33bl5ka>Footnotes</a></li></ul></div></nav></div></article></main><script type="module" src="/_astro/ImageLightbox.astro_astro_type_script_index_0_lang.DwbroW5A.js"></script><!-- Kept out of the search index, like the header: only page content is searchable. --><footer class="site-footer" data-pagefind-ignore="all" data-astro-cid-jo6i4kqk><div class="footer-content" data-astro-cid-jo6i4kqk><div class="footer-col brand-col" data-astro-cid-jo6i4kqk><p class="footer-title" data-astro-cid-jo6i4kqk>Arthur Brugière</p><p data-astro-cid-jo6i4kqk>Research &amp; software engineer · ACROSS Lab (IRD), Hanoi</p><div class="copyright" data-astro-cid-jo6i4kqk>&copy; 2026 Arthur Brugière.<br data-astro-cid-jo6i4kqk>Notebook posts under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener nofollow noreferrer" target="_blank" data-astro-cid-jo6i4kqk>CC BY 4.0<span class="sr-only" data-astro-cid-jo6i4kqk> (opens in a new tab)</span></a>, archived with DOIs on <a href="https://rogue-scholar.org/people/0000-0001-7220-449X" target="_blank" rel="noopener nofollow noreferrer" data-astro-cid-jo6i4kqk>Rogue Scholar<span class="sr-only" data-astro-cid-jo6i4kqk> (opens in a new tab)</span></a>.</div></div><div class="footer-col footer-spacer" data-astro-cid-jo6i4kqk><!-- 
+            <h2>Quick Links</h2>
+            <ul>
+                <li><a href={url('/')}>Home</a></li>
+                <li><a href={url('/publications')}>Publications</a></li>
+                <li><a href={url('/projects')}>Projects</a></li>
+                <li><a href={url('/team')}>Team</a></li>
+                <li><a href={url('/blog')}>News</a></li>
+                {cvHref && <li><a href={cvHref} target="_blank">Download CV<span class="sr-only"> (PDF, opens in a new tab)</span></a></li>}
+            </ul>
+        --></div><div class="footer-col" data-astro-cid-jo6i4kqk><h2 data-astro-cid-jo6i4kqk>Contact</h2><address data-astro-cid-jo6i4kqk>ACROSS Lab (IRD)<br data-astro-cid-jo6i4kqk>Hanoi, Vietnam<br data-astro-cid-jo6i4kqk></address><p class="footer-email" data-astro-cid-jo6i4kqk><a href="mailto:arthur.brugiere@ird.fr" data-astro-cid-jo6i4kqk>arthur.brugiere@ird.fr</a><br data-astro-cid-jo6i4kqk></p></div><div class="footer-col" data-astro-cid-jo6i4kqk><h2 data-astro-cid-jo6i4kqk>Connect</h2><div class="social-links connect-links" data-astro-cid-jo6i4kqk><a href="https://github.com/RoiArthurB" target="_blank" rel="noopener noreferrer nofollow" aria-label="GitHub (opens in a new tab)" title="GitHub" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg></a><a href="https://orcid.org/0000-0001-7220-449X" target="_blank" rel="noopener noreferrer nofollow" aria-label="ORCID (opens in a new tab)" title="ORCID" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"></path></svg></a><a href="https://scholar.google.com/citations?user=Zk8mYXoAAAAJ" target="_blank" rel="noopener noreferrer nofollow" aria-label="Google Scholar (opens in a new tab)" title="Google Scholar" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"></path></svg></a><a href="https://www.linkedin.com/in/arthurbrugiere/" target="_blank" rel="noopener noreferrer nofollow" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg></a><a href="https://en.wikipedia.org/wiki/Piratbyr%C3%A5n#Kopimi" target="_blank" rel="noopener noreferrer nofollow" aria-label="Kopimi (opens in a new tab)" title="Kopimi" data-astro-cid-jo6i4kqk><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd" data-astro-cid-jo6i4kqk><path d="M 20.945312 7.027344 L 18.394531 8.761719 L 15.871094 7.058594 L 13.738281 8.484375 L 13.738281 2.125 L 10.765625 0.109375 L 7.824219 2.125 L 7.824219 8.484375 L 3.109375 5.320312 L 0.164062 7.304688 L 0.164062 14.90625 L 13.320312 23.84375 L 16.261719 21.828125 L 16.261719 18.351562 L 18.398438 16.898438 L 20.949219 18.636719 L 23.921875 16.648438 L 23.921875 9.050781 Z M 10.765625 0.632812 L 12.980469 2.121094 L 10.765625 3.609375 L 8.554688 2.121094 Z M 10.765625 4.109375 L 12.945312 5.570312 L 10.765625 7.089844 L 8.554688 5.601562 Z M 10.765625 7.554688 L 12.945312 9.042969 L 10.765625 10.53125 L 8.554688 9.042969 Z M 0.929688 7.304688 L 3.109375 5.8125 L 5.320312 7.300781 L 3.109375 8.792969 Z M 3.480469 9.042969 L 5.695312 7.554688 L 7.875 9.046875 L 5.660156 10.535156 Z M 6 10.78125 L 8.214844 9.292969 L 10.425781 10.78125 L 8.214844 12.269531 Z M 8.554688 12.519531 L 10.765625 11.03125 L 12.945312 12.492188 L 10.765625 13.976562 Z M 13.320312 15.714844 L 11.105469 14.222656 L 13.320312 12.734375 L 13.335938 12.746094 L 15.5 14.226562 Z M 15.839844 10.535156 L 13.660156 9.042969 L 15.871094 7.554688 L 18.054688 9.042969 Z M 20.945312 10.535156 L 18.765625 9.046875 L 20.945312 7.558594 L 23.160156 9.046875 Z M 20.945312 10.535156 " data-astro-cid-jo6i4kqk></path></svg></a></div><div class="social-links" style="color: var(--color-text-muted); display: inline" data-astro-cid-jo6i4kqk><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72px" height="72px" viewBox="0 0 72 72" version="1.1" fill="currentColor" stroke-width="0" fill="none" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-jo6i4kqk><path d="M 2.742188 2.742188 L 2.742188 69.230469 L 69.230469 69.230469 L 69.230469 2.742188 Z M 5.273438 5.273438 L 24.0625 5.273438 L 24.0625 24.0625 L 5.273438 24.0625 Z M 26.59375 5.273438 L 45.378906 5.273438 L 45.378906 24.0625 L 26.59375 24.0625 Z M 47.910156 5.273438 L 66.699219 5.273438 L 66.699219 24.0625 L 47.910156 24.0625 Z M 35.984375 6.671875 C 31.574219 6.675781 28 10.253906 28 14.667969 C 27.996094 19.082031 31.570312 22.664062 35.984375 22.667969 C 38.109375 22.671875 40.144531 21.828125 41.644531 20.328125 C 43.148438 18.828125 43.988281 16.789062 43.988281 14.667969 C 43.988281 10.25 40.402344 6.667969 35.984375 6.671875 Z M 5.273438 26.59375 L 24.0625 26.59375 L 24.0625 45.378906 L 5.273438 45.378906 Z M 26.59375 26.59375 L 45.378906 26.59375 L 45.378906 45.378906 L 26.59375 45.378906 Z M 47.910156 26.59375 L 66.699219 26.59375 L 66.699219 45.378906 L 47.910156 45.378906 Z M 57.320312 28 C 52.910156 28.003906 49.335938 31.574219 49.332031 35.984375 C 49.328125 40.402344 52.902344 43.984375 57.320312 43.988281 C 61.734375 43.984375 65.308594 40.402344 65.304688 35.984375 C 65.300781 31.574219 61.730469 28.003906 57.320312 28 Z M 5.273438 47.910156 L 24.0625 47.910156 L 24.0625 66.699219 L 5.273438 66.699219 Z M 26.59375 47.910156 L 45.378906 47.910156 L 45.378906 66.699219 L 26.59375 66.699219 Z M 47.910156 47.910156 L 66.699219 47.910156 L 66.699219 66.699219 L 47.910156 66.699219 Z M 14.667969 49.332031 C 10.253906 49.332031 6.675781 52.90625 6.671875 57.320312 C 6.675781 61.730469 10.253906 65.304688 14.667969 65.304688 C 19.082031 65.308594 22.664062 61.734375 22.667969 57.320312 C 22.664062 52.902344 19.082031 49.328125 14.667969 49.332031 Z M 35.984375 49.332031 C 31.574219 49.335938 28.003906 52.910156 28 57.320312 C 28.003906 61.730469 31.574219 65.300781 35.984375 65.304688 C 40.402344 65.308594 43.984375 61.734375 43.988281 57.320312 C 43.984375 52.902344 40.402344 49.328125 35.984375 49.332031 Z M 57.320312 49.332031 C 52.910156 49.335938 49.335938 52.910156 49.332031 57.320312 C 49.335938 61.730469 52.910156 65.300781 57.320312 65.304688 C 61.730469 65.300781 65.300781 61.730469 65.304688 57.320312 C 65.300781 52.910156 61.730469 49.335938 57.320312 49.332031 Z M 57.320312 49.332031 " data-astro-cid-jo6i4kqk></path></svg></div></div></div><div class="footer-credit" data-astro-cid-jo6i4kqk>Design based on <a href="https://github.com/shravanngoswamii/astro-scholar" target="_blank" rel="noopener noreferrer nofollow" data-astro-cid-jo6i4kqk>Astro Scholar<span class="sr-only" data-astro-cid-jo6i4kqk> (opens in a new tab)</span></a> by <a href="https://shravangoswami.com" target="_blank" rel="noopener noreferrer nofollow" data-astro-cid-jo6i4kqk>Shravan Goswami<span class="sr-only" data-astro-cid-jo6i4kqk> (opens in a new tab)</span></a></div><script async src="https://gc.zgo.at/count.js" data-goatcounter="https://arthurbrugiere.goatcounter.com/count"></script></footer><dialog id="search-panel" class="search-panel" aria-label="Search" data-pagefind-ignore="all" data-astro-cid-ac66eqjo><div class="search-panel-header" data-astro-cid-ac66eqjo><span class="search-title" data-astro-cid-ac66eqjo>Search</span><button id="search-close-btn" class="search-close-btn" aria-label="Close search" title="Close (Esc)" data-astro-cid-ac66eqjo><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-ac66eqjo><line x1="18" y1="6" x2="6" y2="18" data-astro-cid-ac66eqjo></line><line x1="6" y1="6" x2="18" y2="18" data-astro-cid-ac66eqjo></line></svg><span class="search-close-hint" aria-hidden="true" data-astro-cid-ac66eqjo>Esc</span></button></div><div class="search-panel-content" data-astro-cid-ac66eqjo><div id="pagefind__search" data-astro-cid-ac66eqjo></div><p id="search-empty-hint" class="search-empty-hint" hidden data-astro-cid-ac66eqjo>Try a shorter or different word, or browse the <a href="/archive" data-astro-cid-ac66eqjo>Archive</a> or the <a href="/tags" data-astro-cid-ac66eqjo>Tags</a>.</p></div></dialog><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.DpN8C5Rx.js"></script><dialog id="author-modal" class="author-modal" aria-labelledby="modal-name" data-pagefind-ignore="all" data-astro-cid-jo6i4kqk><button id="close-modal" class="close-btn" aria-label="Close" data-astro-cid-jo6i4kqk><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-astro-cid-jo6i4kqk><line x1="18" y1="6" x2="6" y2="18" data-astro-cid-jo6i4kqk></line><line x1="6" y1="6" x2="18" y2="18" data-astro-cid-jo6i4kqk></line></svg></button><div class="modal-flex" data-astro-cid-jo6i4kqk><template id="modal-avatar-template" data-astro-cid-jo6i4kqk><img id="modal-avatar" alt="" class="modal-avatar" width="80" height="80" data-astro-cid-jo6i4kqk></template><div data-astro-cid-jo6i4kqk><h2 id="modal-name" data-astro-cid-jo6i4kqk></h2><span id="modal-title" data-astro-cid-jo6i4kqk></span><span id="modal-role" data-astro-cid-jo6i4kqk></span></div></div><p id="modal-bio" data-astro-cid-jo6i4kqk></p><div id="modal-socials" data-astro-cid-jo6i4kqk></div><template data-link="website" data-label="Website" data-astro-cid-jo6i4kqk><a class="social-icon-btn" title="Website" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a></template><template data-link="github" data-label="GitHub" data-astro-cid-jo6i4kqk><a class="social-icon-btn" title="GitHub" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg></a></template><template data-link="linkedin" data-label="LinkedIn" data-astro-cid-jo6i4kqk><a class="social-icon-btn" title="LinkedIn" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg></a></template><template data-link="google_scholar" data-label="Google Scholar" data-astro-cid-jo6i4kqk><a class="social-icon-btn" title="Google Scholar" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"></path></svg></a></template><template data-link="orcid" data-label="ORCID" data-astro-cid-jo6i4kqk><a class="social-icon-btn" title="ORCID" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"></path></svg></a></template><template data-link="email" data-label="Email" data-astro-cid-jo6i4kqk><a class="social-icon-btn" title="Email" data-astro-cid-jo6i4kqk><svg class="link-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a></template></dialog><script type="module">var e=[{bg:`#DCEBFF`,fg:`#1D4ED8`},{bg:`#DFF7E2`,fg:`#166534`},{bg:`#FDE7D8`,fg:`#C2410C`},{bg:`#F5E3FF`,fg:`#7E22CE`},{bg:`#FFE3E3`,fg:`#BE123C`},{bg:`#E3F7F5`,fg:`#0F766E`}];function t(e){let t=e.split(/\s+/).map(e=>e.replace(/\P{L}/gu,``)).filter(Boolean);return t.length===0?`NA`:t.length===1?t[0].slice(0,2).toUpperCase():`${t[0][0]}${t[t.length-1][0]}`.toUpperCase()}function n(t){return e[Array.from(t).reduce((e,t)=>e+t.charCodeAt(0),0)%e.length]}function r(e){let r=e||`Unknown`,i=t(r),a=n(r),o=`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <rect width="200" height="200" rx="100" fill="${a.bg}" />
+      <text
+        x="50%"
+        y="50%"
+        dominant-baseline="central"
+        text-anchor="middle"
+        font-family="Atkinson, Arial, sans-serif"
+        font-size="76"
+        font-weight="700"
+        letter-spacing="2"
+        fill="${a.fg}"
+      >${i}</text>
+    </svg>
+  `.trim();return`data:image/svg+xml;charset=UTF-8,${encodeURIComponent(o)}`}var i=document.getElementById(`author-modal`),a=document.getElementById(`close-modal`),o=document.getElementById(`modal-avatar-template`),s=()=>{let e=document.getElementById(`modal-avatar`);if(e instanceof HTMLImageElement)return e;let t=o?.content.firstElementChild?.cloneNode(!0);return!o||!(t instanceof HTMLImageElement)?null:(o.before(t),t)},c=document.getElementById(`modal-name`),l=document.getElementById(`modal-title`),u=document.getElementById(`modal-role`),d=document.getElementById(`modal-bio`),f=document.getElementById(`modal-socials`),p=document.querySelectorAll(`#author-modal template[data-link]`),m=null;i&&(document.querySelectorAll(`.author-modal-trigger`).forEach(e=>{e.tagName!==`BUTTON`&&e.addEventListener(`keydown`,t=>{(t.key===`Enter`||t.key===` `)&&(t.preventDefault(),e.click())}),e.addEventListener(`click`,t=>{t.preventDefault(),t.stopPropagation(),m=e;let n=e.getAttribute(`data-member`);if(!n)return;let a=JSON.parse(n);c&&(c.textContent=a.name);for(let[e,t]of[[l,a.title],[u,a.role],[d,a.bio]])e&&(e.textContent=t||``,e.hidden=!t);let o=s();if(o){let e=r(a.name);o.onerror=()=>{o.onerror=null,o.src=e},o.src=a.id?`/avatars/${a.id}.webp`:a.avatar||e,o.style.display=`block`}if(f){let e=[...p].flatMap(e=>{let t=e.dataset.link,n=a[t],r=e.content.firstElementChild?.cloneNode(!0);return!n||!(r instanceof HTMLAnchorElement)?[]:(t===`email`?(r.href=`mailto:${n}`,r.setAttribute(`aria-label`,`Email ${a.name}`)):(r.href=n,r.target=`_blank`,r.rel=`noopener noreferrer`,r.setAttribute(`aria-label`,`${e.dataset.label} (opens in a new tab)`)),[r])});f.replaceChildren(...e)}document.body.style.overflow=`hidden`,i&&i.showModal()})}),i.addEventListener(`close`,()=>{document.body.style.overflow=``,m?.focus(),m=null}),a&&a.addEventListener(`click`,()=>{i.close()}),i.addEventListener(`click`,e=>{let t=i.getBoundingClientRect();(e.clientX<t.left||e.clientX>t.right||e.clientY<t.top||e.clientY>t.bottom)&&i.close()}));</script><script>
+
+			// Added here rather than at build time, so feeds and search results don't carry the links.
+			function addHeadingAnchors() {
+				for (const heading of document.querySelectorAll('.prose > :is(h2, h3)[id]')) {
+					const link = document.createElement('a');
+					link.className = 'heading-link';
+					link.href = `#${heading.id}`;
+					link.append(...heading.childNodes);
+					heading.append(link);
+				}
+			}
+
+			// A table wider than its column scrolls sideways. Give it a tab stop so keyboard
+			// users can reach it and scroll it with the arrow keys (Safari doesn't do this
+			// on its own). Tables that fit get no tab stop, so desktop Tab order stays short.
+			function markScrollingTables() {
+				for (const table of document.querySelectorAll('.prose table')) {
+					if (table.scrollWidth > table.clientWidth + 1) table.setAttribute('tabindex', '0');
+					else table.removeAttribute('tabindex');
+				}
+			}
+
+			addHeadingAnchors();
+			markScrollingTables();
+			// Web fonts change text widths once they arrive: check again then.
+			document.fonts?.ready.then(markScrollingTables);
+
+			let resizeFrame = 0;
+			window.addEventListener('resize', () => {
+				cancelAnimationFrame(resizeFrame);
+				resizeFrame = requestAnimationFrame(markScrollingTables);
+			});
+		</script></body></html>

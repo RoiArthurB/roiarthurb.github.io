@@ -1,4 +1,341 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Arthur Brugière</title><description>Research &amp; software engineer · ACROSS Lab (IRD), Hanoi</description><link>https://arthurbrugiere.fr/</link><language>en</language><copyright>Posts are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) unless noted otherwise.</copyright><item><title>Keeping my self-hosted Forgejo public against AI crawlers, with only Caddy</title><link>https://arthurbrugiere.fr/blog/2026/11/forgejo-against-ai-crawlers-with-caddy/</link><guid isPermaLink="true">https://arthurbrugiere.fr/blog/2026/11/forgejo-against-ai-crawlers-with-caddy/</guid><description>A swarm of headless Chromes on home IPs was crushing the little Atom box hosting my forge. No Anubis, no Cloudflare, just Caddy. Here&apos;s every attempt until the bots got nothing but a 401.</description><pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;My personal &lt;a href=&quot;https://forgejo.org/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Forgejo&lt;/a&gt; instance was being crawled to death (like &lt;a href=&quot;https://people.kernel.org/monsieuricon/creepy-crawlies&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;every&lt;/a&gt; &lt;a href=&quot;https://drolosoft.com/blog/ddos-by-ai-crawlers.html&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;other&lt;/a&gt; &lt;a href=&quot;https://codeberg.org/forgejo/discussions/issues/320&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;public&lt;/a&gt; &lt;a href=&quot;https://erwanleboucher.dev/blog/under-attack/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;forge&lt;/a&gt;). Thousands of home IPs, each asking for some file at some old commit and then disappearing, at 5 to 10 requests per second, on an old &lt;a href=&quot;https://www.intel.com/content/www/us/en/products/sku/58917/intel-atom-processor-n2800-1m-cache-1-86-ghz/specifications.html&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Intel Atom N2800 (2 cores / 4 threads, 1.86 GHz)&lt;/a&gt; with a spinning hard drive. This had the side effect of making my server really unresponsive at best, and fully broken at worst.&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Arthur Brugière</title><description>Research &amp; software engineer · ACROSS Lab (IRD), Hanoi</description><link>https://arthurbrugiere.fr/</link><language>en</language><copyright>Posts are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) unless noted otherwise.</copyright><item><title>Benchmarking every JDK 25 garbage collector on GAMA simulations</title><link>https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/</link><guid isPermaLink="true">https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/</guid><description>I expected ZGC to win. Parallel did, and the G1 tuning we shipped came out slower than no tuning at all. Here are 3,090 runs.</description><pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;In October I read a couple of articles on the new garbage collectors of &lt;a href=&quot;https://openjdk.org/projects/jdk/25/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;JDK 25&lt;/a&gt; (the current LTS version), and I wanted to test if the new low-pause collectors (&lt;a href=&quot;https://wiki.openjdk.org/spaces/zgc/overview&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;ZGC&lt;/a&gt;, &lt;a href=&quot;https://wiki.openjdk.org/spaces/shenandoah/overview&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Shenandoah&lt;/a&gt;) were a free upgrade over &lt;a href=&quot;https://en.wikipedia.org/wiki/Garbage-first_collector&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Garbage-First (G1)&lt;/a&gt;, the default. I work on the &lt;a href=&quot;https://gama-platform.org&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;GAMA Platform&lt;/a&gt;, a Java desktop application that runs agent simulations, and it behaves a lot like a video game: the simulation(s) has to run as fast as possible while its windows redraw Java2D or OpenGL views every cycle. So I benchmarked every collector the JDK ships, plus a pile of variants, on various real GAMA simulations.&lt;/p&gt;
+&lt;p&gt;Spoiler: the new collectors lost, on speed &lt;em&gt;and&lt;/em&gt; on memory for computer use. Even more surprising, the older throughput collector, Parallel, won, and the G1 tuning we had been shipping for years was slower than plain G1 with no tuning at all. GAMA now ships with Parallel in its latest &lt;a href=&quot;https://github.com/gama-platform/gama/releases/2026.12.1&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;2026-12&lt;/a&gt; version.&lt;/p&gt;
+&lt;div class=&quot;callout&quot; data-callout=&quot;note&quot;&gt;&lt;p&gt;I develop GAMA as one of the core developers of the platform, but I’m not (not even remotely) a JVM engineer. The numbers are measured; the explanations of &lt;em&gt;why&lt;/em&gt; are my educated guesses. If you know better, please tell me and I’ll update the post 😀&lt;/p&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;what-gama-asks-of-a-garbage-collector&quot;&gt;What GAMA asks of a garbage collector&lt;/h2&gt;
+&lt;p&gt;For the Java people, and other curious folks who have never heard of it: GAMA is a modelling and simulation platform for &lt;a href=&quot;https://en.wikipedia.org/wiki/Agent-based_model&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;em&gt;agent-based models&lt;/em&gt;&lt;/a&gt;, where you simulate a system by simulating each of its individuals (people in an epidemic, cars in a city, ants looking for food) and study the emerging patterns from the interaction of those agents. It’s an &lt;a href=&quot;https://en.wikipedia.org/wiki/Rich_Client_Platform&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Eclipse RCP&lt;/a&gt; application, so it looks like an IDE: you write a model in GAML, a custom programming language built with &lt;a href=&quot;https://eclipse.dev/Xtext/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Xtext&lt;/a&gt;, and you run it in that same software.&lt;/p&gt;
+&lt;p&gt;What matters for the garbage collector:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The editor itself is light. The heavy part is the simulation, plus its displays: &lt;a href=&quot;https://en.wikipedia.org/wiki/Standard_Widget_Toolkit&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;SWT&lt;/a&gt; windows and OpenGL views (through &lt;a href=&quot;https://jogamp.org/jogl/www/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;JOGL&lt;/a&gt;) that redraw the agents and maps at every cycle, and charts drawn in Java2D by &lt;a href=&quot;https://www.jfree.org/jfreechart/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;JFreeChart&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;A simulation runs in &lt;em&gt;cycles&lt;/em&gt;. At each cycle, every agent (potentially thousands of them) runs its behaviour: move, look at its neighbours, change state. Each agent is a Java object, and every step creates a lot of small, short-lived objects (points, lists, intermediate results) that are garbage by the next cycle.&lt;/li&gt;
+&lt;li&gt;For reproducibility, each simulation runs on a single thread and each agent is executed, by default, in sequence within that thread, in the same order each cycle.&lt;/li&gt;
+&lt;li&gt;GAMA can also run &lt;em&gt;headless&lt;/em&gt;, without a GUI, for batch experiments: many simulations of the same model with different parameters, in parallel threads, on a server or a cluster.&lt;/li&gt;
+&lt;li&gt;We bundle a JDK in the release for simpler deployment (&lt;a href=&quot;https://adoptium.net&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Eclipse Temurin® JDK&lt;/a&gt;), so the collector and its flags are ours to choose. Users don’t have to touch anything.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&quot;callout&quot; data-callout=&quot;note&quot;&gt;&lt;p&gt;A quick glossary for the rest of the post:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;A &lt;a href=&quot;https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;em&gt;garbage collector&lt;/em&gt;&lt;/a&gt; (&lt;em&gt;GC&lt;/em&gt;) frees the memory of objects no longer in use.&lt;/li&gt;
+&lt;li&gt;A &lt;em&gt;stop-the-world pause&lt;/em&gt; (&lt;em&gt;STW&lt;/em&gt;) is when the collector freezes every application thread to do its work.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Serial&lt;/strong&gt; and &lt;strong&gt;Parallel&lt;/strong&gt; stop the world for each collection, with one thread or with all of them. &lt;strong&gt;G1&lt;/strong&gt;, the &lt;a href=&quot;https://openjdk.java.net/jeps/248&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;default since Java 9&lt;/a&gt;, does part of its work concurrently to keep pauses short. &lt;strong&gt;ZGC&lt;/strong&gt; and &lt;strong&gt;Shenandoah&lt;/strong&gt; do almost everything concurrently, with pauses of a few milliseconds at most.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://openjdk.org/jeps/318&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;strong&gt;Epsilon&lt;/strong&gt;&lt;/a&gt; never frees anything. It’s a reference point: the program runs until the heap memory is full, with zero GC work.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;p&gt;The two articles that started it: Huseyin Babal’s &lt;a href=&quot;https://huseyinbabal.dev/posts/java-gc-log-check-it-yourself/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;hands-on worksheet on GC logs&lt;/a&gt; and a &lt;a href=&quot;https://github.com/umeshkvguptha/jvm-garbage-collection-guide/blob/main/G1GCvsZGCvsShenandoahGC.MD&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;G1 vs ZGC vs Shenandoah deep dive&lt;/a&gt; (plus a few other posts whose links I lost). To be clear, none of them promises that ZGC is faster, but they all got me curious about the collectors that exist. The deep dive even quotes a 5 to 10% throughput cost against G1. But the “almost no pauses” promise… 😍&lt;/p&gt;
+&lt;p&gt;I was hoping for two things for GAMA: more CPU time for the simulation since it would stop less, and maybe a bit less RAM usage.&lt;/p&gt;
+&lt;h2 id=&quot;the-benchmark&quot;&gt;The benchmark&lt;/h2&gt;
+&lt;h3 id=&quot;six-models-two-ways-to-run-them&quot;&gt;Six models, two ways to run them&lt;/h3&gt;
+&lt;p&gt;I took six basic models from GAMA’s own library each stressing different part of the GC and scaled them up so it has real work to do:&lt;/p&gt;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Model&lt;/th&gt;&lt;th&gt;What it stresses&lt;/th&gt;&lt;th&gt;Number of agents (size)&lt;/th&gt;&lt;th&gt;Max cycles (duration)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Boids&lt;/td&gt;&lt;td&gt;flocking, neighbour queries&lt;/td&gt;&lt;td&gt;1,200 birds&lt;/td&gt;&lt;td&gt;500&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Particle Life&lt;/td&gt;&lt;td&gt;parallel &lt;code class=&quot;code-token&quot;&gt;ask&lt;/code&gt; (agents run on several threads)&lt;/td&gt;&lt;td&gt;1,200 particles&lt;/td&gt;&lt;td&gt;300&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Predator-Prey&lt;/td&gt;&lt;td&gt;constantly creating/destroying agents&lt;/td&gt;&lt;td&gt;8,000 prey, 400 predators&lt;/td&gt;&lt;td&gt;800&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ant Foraging&lt;/td&gt;&lt;td&gt;agents interacting with a big grid of cells&lt;/td&gt;&lt;td&gt;5,000 ants, grid 400 cells wide&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Traffic &amp;#x26; Pollution&lt;/td&gt;&lt;td&gt;routing on a road graph network&lt;/td&gt;&lt;td&gt;8,000 people&lt;/td&gt;&lt;td&gt;800&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Luneray flu&lt;/td&gt;&lt;td&gt;an epidemic with distance checks&lt;/td&gt;&lt;td&gt;5,000 people&lt;/td&gt;&lt;td&gt;300&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;Each model runs in two scenarios:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;One simulation per JVM&lt;/strong&gt;: the interactive case, close to someone running a model in the GUI.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Batch&lt;/strong&gt;: 12 simulations of the model in one JVM, 4 at a time and 3 waves in a row, each with its own seed (40% of the cycles each). The collector runs with simulations on every core, and later simulations start after a model reload, on a heap full of the previous ones’ garbage.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;A small probe injected in each model writes a machine’s timestamp at every cycle (simulation step). From it I get the &lt;em&gt;simulation time&lt;/em&gt; (startup and model compilation excluded) and the &lt;em&gt;p99 cycle time&lt;/em&gt;: the duration of the slowest 1% of cycles, the simulation’s frame time. The JVM’s own logs give the pauses, and the OS gives CPU time and peak memory.&lt;/p&gt;
+&lt;h3 id=&quot;35-configurations&quot;&gt;35 configurations&lt;/h3&gt;
+&lt;p&gt;I wasn’t sure what to test, so I ran every collector shipped in Java HotSpot 25, with the variants I could think of:&lt;/p&gt;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Family&lt;/th&gt;&lt;th&gt;Variants&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Serial&lt;/td&gt;&lt;td&gt;• default&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Parallel&lt;/td&gt;&lt;td&gt;• default&lt;br&gt;• with &lt;a href=&quot;https://openjdk.org/jeps/519&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;compact object headers&lt;/a&gt; (new in JDK 25)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;G1&lt;/td&gt;&lt;td&gt;• default&lt;br&gt;• the two tunings GAMA shipped (GUI and headless)&lt;br&gt;• pause goals of 50 and 500 ms&lt;br&gt;• a fixed pre-touched heap&lt;br&gt;• compact headers&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ZGC&lt;/td&gt;&lt;td&gt;• default&lt;br&gt;• a soft heap target&lt;br&gt;• 2 concurrent threads&lt;br&gt;• compact headers&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Shenandoah&lt;/td&gt;&lt;td&gt;• default&lt;br&gt;• compact&lt;br&gt;• generational (new in JDK 25)&lt;br&gt;• generational with compact headers&lt;br&gt;• passive (stop-the-world only)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Heap sweep&lt;/td&gt;&lt;td&gt;• G1, Parallel, ZGC and generational Shenandoah with half and double the heap&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;OpenJ9&lt;/td&gt;&lt;td&gt;• 6 policies on IBM’s &lt;a href=&quot;https://github.com/ibmruntimes/semeru25-binaries&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Semeru&lt;/a&gt; 25, as a side track&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;No GC&lt;/td&gt;&lt;td&gt;• Epsilon&lt;br&gt;• OpenJ9’s &lt;code class=&quot;code-token&quot;&gt;nogc&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;The base heap is 8 GB (&lt;code class=&quot;code-token&quot;&gt;-Xmx8g&lt;/code&gt;). The other JVM arguments come from the shipped &lt;code class=&quot;code-token&quot;&gt;Gama.ini&lt;/code&gt;, minus its GC flags.&lt;/p&gt;
+&lt;h3 id=&quot;benchmarking-on-github-actions&quot;&gt;Benchmarking on GitHub Actions&lt;/h3&gt;
+&lt;p&gt;All of this is automatically deployed with a (pretty) simple Python script that downloads the GAMA release with its embedded JDK, prepares the models, runs everything, and writes a report. It’s on GitHub here: &lt;a href=&quot;https://github.com/RoiArthurB/GAMA-GC-Benchmark&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;RoiArthurB/GAMA-GC-Benchmark&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;If you’re used to benchmarking applications, seeing Github Actions here should make you discard all of my work below. But hear me out:&lt;/p&gt;
+&lt;p&gt;I ran it on GitHub Actions, because (1) free runners give me far more machine-hours than I have available, (2) free runners aren’t the same which better represent the compute/end-users diversity we’re developping the application for and (3) it’s free. Finally, the goal wasn’t to get perfect numbers, but an idea of how GC algorithm would impact this specific application and if we could get some gain simply changing it in the shipped version. So please follow how it paid off.&lt;/p&gt;
+&lt;p&gt;As I said, runner VMs aren’t all the same: across my jobs I got six different CPU models&lt;sup&gt;&lt;a href=&quot;#user-content-fn-cpu&quot; id=&quot;user-content-fnref-cpu&quot; data-footnote-ref=&quot;&quot; aria-describedby=&quot;footnote-label&quot;&gt;1&lt;/a&gt;&lt;/sup&gt;. So each job takes one model and one repetition, and runs &lt;strong&gt;all 35 configurations on the same VM&lt;/strong&gt;, one after the other, in shuffled order. Every result is then divided by the plain-G1 run of the same job before anything gets averaged, so hardware differences (pretty much) cancel out&lt;sup&gt;&lt;a href=&quot;#user-content-fn-1&quot; id=&quot;user-content-fnref-1&quot; data-footnote-ref=&quot;&quot; aria-describedby=&quot;footnote-label&quot;&gt;2&lt;/a&gt;&lt;/sup&gt;.&lt;/p&gt;
+&lt;p&gt;The two runs (late October 2026, on public-repo runners with 4 vCPUs and 16 GB of RAM) gave:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;30 jobs for the single-simulation scenario and 60 for the second run (single and batch), all successful;&lt;/li&gt;
+&lt;li&gt;3,090 runs in total: 10 repetitions per model for one simulation, 5 for batch;&lt;/li&gt;
+&lt;li&gt;jobs of 27 minutes to a bit over 4 hours each.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;the-results&quot;&gt;The results&lt;/h2&gt;
+&lt;p&gt;Every number from here on is relative to plain G1 on the same VM, averaged over the six models (a geometric mean, for the statistics fans). Below zero means better than G1.&lt;/p&gt;
+&lt;h3 id=&quot;speed-the-oldies-win&quot;&gt;Speed: the oldies win&lt;/h3&gt;
+&lt;figure&gt;
+    &lt;img src=&quot;https://arthurbrugiere.fr/images/2026/12/jdk25-gc-benchmark-gama-time.webp&quot; alt=&quot;Bar chart of simulation time versus plain G1 for 11 configurations, for one simulation and for batch runs&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; width=&quot;1200&quot; height=&quot;720&quot;&gt;
+    &lt;figcaption&gt;Left is faster. Spot the collectors with &quot;concurrent&quot; in their marketing.&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Serial, the oldest and simplest collector of the bunch, is the fastest for a single simulation (ie. all the work on a single thread), 7% ahead of G1. In batch, Parallel takes the lead with a 10% gain, while Serial falls behind G1 (one GC thread for four simulations, more on that later). And every concurrent collector is slower than G1 in both scenarios: ZGC by 5 to 19% depending on the variant, Shenandoah by 4 to 29%, and even 52% for its compact mode in batch 😬&lt;/p&gt;
+&lt;p&gt;Here’s the configurations breakdown, best of each row in bold:&lt;/p&gt;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;vs plain G1&lt;/th&gt;&lt;th&gt;Serial&lt;/th&gt;&lt;th&gt;Parallel&lt;/th&gt;&lt;th&gt;G1&lt;/th&gt;&lt;th&gt;G1, GAMA’s GUI tuning&lt;/th&gt;&lt;th&gt;ZGC&lt;/th&gt;&lt;th&gt;Shenandoah (gen.)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Time, one simulation&lt;/td&gt;&lt;td&gt;&lt;strong&gt;−7%&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;−2%&lt;/td&gt;&lt;td&gt;0%&lt;/td&gt;&lt;td&gt;+8%&lt;/td&gt;&lt;td&gt;+11%&lt;/td&gt;&lt;td&gt;+13%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Time, batch&lt;/td&gt;&lt;td&gt;+2%&lt;/td&gt;&lt;td&gt;&lt;strong&gt;−10%&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;0%&lt;/td&gt;&lt;td&gt;+2%&lt;/td&gt;&lt;td&gt;+7%&lt;/td&gt;&lt;td&gt;+18%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;p99 cycle, one simulation&lt;/td&gt;&lt;td&gt;&lt;strong&gt;−9%&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;+4%&lt;/td&gt;&lt;td&gt;0%&lt;/td&gt;&lt;td&gt;+14%&lt;/td&gt;&lt;td&gt;+30%&lt;/td&gt;&lt;td&gt;+34%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;p99 cycle, batch&lt;/td&gt;&lt;td&gt;−3%&lt;/td&gt;&lt;td&gt;&lt;strong&gt;−17%&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;0%&lt;/td&gt;&lt;td&gt;0%&lt;/td&gt;&lt;td&gt;+18%&lt;/td&gt;&lt;td&gt;+35%&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Peak memory, one simulation&lt;/td&gt;&lt;td&gt;&lt;strong&gt;×0.43&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;×1.42&lt;/td&gt;&lt;td&gt;×1&lt;/td&gt;&lt;td&gt;×2.23&lt;/td&gt;&lt;td&gt;×5.73&lt;/td&gt;&lt;td&gt;×5.73&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Peak memory, batch&lt;/td&gt;&lt;td&gt;&lt;strong&gt;×0.75&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;×1.05&lt;/td&gt;&lt;td&gt;×1&lt;/td&gt;&lt;td&gt;×1.23&lt;/td&gt;&lt;td&gt;×2.33&lt;/td&gt;&lt;td&gt;×2.40&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;Playing with the heap size or the compact object headers moves things by a few percent, never enough to reshuffle this ranking&lt;sup&gt;&lt;a href=&quot;#user-content-fn-coh&quot; id=&quot;user-content-fnref-coh&quot; data-footnote-ref=&quot;&quot; aria-describedby=&quot;footnote-label&quot;&gt;3&lt;/a&gt;&lt;/sup&gt;. Model reloads didn’t change much either&lt;sup&gt;&lt;a href=&quot;#user-content-fn-waves&quot; id=&quot;user-content-fnref-waves&quot; data-footnote-ref=&quot;&quot; aria-describedby=&quot;footnote-label&quot;&gt;4&lt;/a&gt;&lt;/sup&gt;.&lt;/p&gt;
+&lt;h3 id=&quot;smoother-not-even&quot;&gt;Smoother? Not even&lt;/h3&gt;
+&lt;figure&gt;
+    &lt;img src=&quot;https://arthurbrugiere.fr/images/2026/12/jdk25-gc-benchmark-gama-p99.webp&quot; alt=&quot;Bar chart of the p99 cycle time versus plain G1 for 11 configurations&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; width=&quot;1200&quot; height=&quot;720&quot;&gt;
+    &lt;figcaption&gt;The low-pause collectors have the worst slow cycles.&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;ZGC and Shenandoah are built to cut pauses, so I expected them to give at least smoother simulations. With their default settings, their slowest cycles are 18 to 35% &lt;em&gt;slower&lt;/em&gt; than G1’s. The way I understand it, a GAMA cycle lasts from tens to hundreds of milliseconds, so saving a 10 ms pause doesn’t help much if every cycle runs 10% slower in the meantime.&lt;/p&gt;
+&lt;h3 id=&quot;a-thirst-for-ram&quot;&gt;A thirst for RAM&lt;/h3&gt;
+&lt;figure&gt;
+    &lt;img src=&quot;https://arthurbrugiere.fr/images/2026/12/jdk25-gc-benchmark-gama-memory.webp&quot; alt=&quot;Bar chart of peak memory versus plain G1, log scale&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; width=&quot;1200&quot; height=&quot;720&quot;&gt;
+    &lt;figcaption&gt;ZGC and Shenandoah exhausting the 8 GB JVM&apos;s memory cap.&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Memory is where it hurts the most: ZGC and Shenandoah grow their heap close to the 8 GB JVM’s memory cap, almost 6 times what G1 uses for a single simulation. You can ask ZGC to aim lower with a soft heap target (×1.76 instead of ×5.73), but then it gets 19% slower than G1 in batch. At the other end, Serial uses less than half of G1’s memory in its best case.&lt;/p&gt;
+&lt;h3 id=&quot;pauses-were-never-the-problem&quot;&gt;Pauses were never the problem&lt;/h3&gt;
+&lt;p&gt;To see what’s going on, here is Boids with one simulation (median of 10 runs):&lt;/p&gt;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Collector&lt;/th&gt;&lt;th&gt;Sim time&lt;/th&gt;&lt;th&gt;Total STW&lt;/th&gt;&lt;th&gt;Longest pause&lt;/th&gt;&lt;th&gt;CPU time&lt;/th&gt;&lt;th&gt;Peak memory&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Serial&lt;/td&gt;&lt;td&gt;55.9 s&lt;/td&gt;&lt;td&gt;3,443 ms&lt;/td&gt;&lt;td&gt;71 ms&lt;/td&gt;&lt;td&gt;&lt;strong&gt;74 s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;349 MB&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Parallel&lt;/td&gt;&lt;td&gt;&lt;strong&gt;54.3 s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;678 ms&lt;/td&gt;&lt;td&gt;48 ms&lt;/td&gt;&lt;td&gt;&lt;strong&gt;74 s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;1,030 MB&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;G1&lt;/td&gt;&lt;td&gt;61.6 s&lt;/td&gt;&lt;td&gt;818 ms&lt;/td&gt;&lt;td&gt;11 ms&lt;/td&gt;&lt;td&gt;82 s&lt;/td&gt;&lt;td&gt;962 MB&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ZGC&lt;/td&gt;&lt;td&gt;73.5 s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;19 ms&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;5 ms&lt;/td&gt;&lt;td&gt;100 s&lt;/td&gt;&lt;td&gt;7,639 MB&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Shenandoah (gen.)&lt;/td&gt;&lt;td&gt;69.5 s&lt;/td&gt;&lt;td&gt;21 ms&lt;/td&gt;&lt;td&gt;&lt;strong&gt;2 ms&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;95 s&lt;/td&gt;&lt;td&gt;7,558 MB&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;ZGC stops the simulation for 19 ms in a whole run. G1 stops it about 40 times longer, and still finishes 12 seconds earlier. Serial freezes everything for almost 3.5 seconds and beats both of them. 🤷 Next to those gaps in run time, the pauses are a rounding error, so whatever slows the simulation down happens while it’s running.&lt;/p&gt;
+&lt;p&gt;The CPU column gives a hint: ZGC burns 100 s of CPU time for the work Parallel does in 74 s. On a 4-core runner, all the CPU time a concurrent collector spends in its own threads is taken from the simulation.&lt;/p&gt;
+&lt;h3 id=&quot;shenandoah-without-the-concurrency&quot;&gt;Shenandoah, without the concurrency&lt;/h3&gt;
+&lt;p&gt;Shenandoah has a &lt;em&gt;passive&lt;/em&gt; mode that turns off all its concurrent work and does everything in stop-the-world pauses. It ended up being the closest thing I have to a controlled experiment: same collector, with the concurrency switched off. And it jumps from the bottom of the ranking to the top, 6% faster than G1 for one simulation and 9% in batch, close to Parallel. In exchange, its pauses can last up to half a second, and it gets the worst p99 cycle time of all the HotSpot configurations (+64%). So the concurrency is what costs most of the throughput, and moving all the work into pauses brings back the stutters.&lt;/p&gt;
+&lt;h3 id=&quot;not-collecting-isnt-free-either&quot;&gt;Not collecting isn’t free either&lt;/h3&gt;
+&lt;p&gt;Epsilon never frees anything, so it only runs until the heap is full: 10 cycles of Boids, 21 of Ant Foraging and 113 of flu in my setup. I compared every collector with Epsilon over those first cycles only. On Boids, no GC is the fastest, as you would expect: Parallel is 6% slower, G1 20% and ZGC 23%.&lt;/p&gt;
+&lt;p&gt;I expected everything to be slower than no-GC runs (as it’s purely bursting simulation compute), but on Ant Foraging, G1 is &lt;strong&gt;14% faster&lt;/strong&gt; than no GC at all, and Serial 12% faster. 🤯&lt;/p&gt;
+&lt;p&gt;My guess (helped with LLM) is that G1 and Serial keep reusing a small young generation, so the memory they just wrote is still in the CPU caches, while Epsilon writes every new object to memory it has never touched. On a grid-heavy model like Ant Foraging, collecting then costs less than the cache misses of not collecting. I even pre-touched Epsilon’s whole heap at startup to rule out page faults, and it still lost. 🤷&lt;/p&gt;
+&lt;h2 id=&quot;the-g1-tuning-we-shipped-came-from-minecraft-i-think&quot;&gt;The G1 tuning we shipped came from Minecraft (I think)&lt;/h2&gt;
+&lt;p&gt;GAMA used to ship G1 with some JVM tuning, in two places: &lt;code class=&quot;code-token&quot;&gt;Gama.ini&lt;/code&gt; for the GUI, and the headless launcher. Both turned out slower than G1 with no flags at all: 8% slower for one simulation and 2% in batch, with 2.2 and 3.3 times the memory. On Ant Foraging, the GUI tuning was even 46% slower, and the headless one 53%.&lt;/p&gt;
+&lt;p&gt;From what I remember, a collaborator took these flags from a Minecraft server configuration about five years ago, and the headless ones confirm it. They open exactly like &lt;a href=&quot;https://docs.papermc.io/paper/aikars-flags&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;PaperMC Aikar’s flags&lt;/a&gt;, the usual JVM tuning for Paper servers:&lt;/p&gt;
+&lt;div class=&quot;expressive-code&quot;&gt;&lt;figure class=&quot;frame&quot;&gt;&lt;span class=&quot;site-code-label&quot;&gt;ini&lt;/span&gt;&lt;figcaption class=&quot;header&quot;&gt;&lt;/figcaption&gt;&lt;pre data-language=&quot;ini&quot;&gt;&lt;code&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-XX:+ParallelRefProcEnabled&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-XX:&lt;/span&gt;&lt;span style=&quot;--0:#1E754F;--1:#FC7565&quot;&gt;MaxGCPauseMillis&lt;/span&gt;&lt;span style=&quot;--0:#686868;--1:#AB9C88&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;200&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-XX:+UnlockExperimentalVMOptions&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-XX:+DisableExplicitGC&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-XX:+AlwaysPreTouch&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-XX:&lt;/span&gt;&lt;span style=&quot;--0:#1E754F;--1:#FC7565&quot;&gt;G1HeapWastePercent&lt;/span&gt;&lt;span style=&quot;--0:#686868;--1:#AB9C88&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;5&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;These flags are made for a game server on a dedicated machine: it starts with &lt;code class=&quot;code-token&quot;&gt;-Xms&lt;/code&gt; equal to &lt;code class=&quot;code-token&quot;&gt;-Xmx&lt;/code&gt; and pre-touches its whole heap, so it never stalls when a player joins. A desktop app is pretty much the opposite case, and the benchmark points at that big pre-touched heap: G1 with a fixed, pre-touched 8 GB heap (&lt;code class=&quot;code-token&quot;&gt;g1-fixed&lt;/code&gt;) is 10% slower than plain G1, the worst of the G1 family, while G1 with half the heap runs as fast as the default. Great flags for Minecraft, not so much for us&lt;sup&gt;&lt;a href=&quot;#user-content-fn-minecraft&quot; id=&quot;user-content-fnref-minecraft&quot; data-footnote-ref=&quot;&quot; aria-describedby=&quot;footnote-label&quot;&gt;5&lt;/a&gt;&lt;/sup&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;why-parallel-won-my-educated-guess&quot;&gt;Why Parallel won (my educated guess)&lt;/h2&gt;
+&lt;p&gt;If you leave aside passive Shenandoah and its half-second pauses, Parallel is the only collector ahead of G1 in both scenarios:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Serial is great for a single simulation (−7%, half the memory), but it collects with only one thread. In batch, four simulations wait for it: on Boids, it stopped the world for 34 seconds in total, against 1.8 seconds for Parallel. In the end, it’s 2% slower than G1.&lt;/li&gt;
+&lt;li&gt;Parallel is close to Serial for one simulation (−2% on average, and even faster than Serial on Boids, Particle Life and flu), and the clear winner in batch with 10% less time and a 17% better p99 cycle time.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Here is how I (and my LLM) understand it, and again, corrections are welcome:&lt;/p&gt;
+&lt;p&gt;G1 keeps its pauses short by doing part of its work while the application runs. For that, it has to keep track of every reference the application writes, with a &lt;em&gt;write barrier&lt;/em&gt;: a few extra instructions the JIT compiler adds to every reference write in the program. According to &lt;a href=&quot;https://openjdk.org/jeps/522&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;JEP 522&lt;/a&gt;, G1’s write barrier is about 50 x64 instructions, against 3 for Parallel. And a GAMA simulation is thousands of agents updating their location, their neighbours and their lists at every cycle, so it writes &lt;em&gt;a lot&lt;/em&gt; of references. ZGC and Shenandoah go even further, with barriers on reads too, and their own threads running next to the simulation.&lt;/p&gt;
+&lt;p&gt;Parallel does none of that while the simulation runs. When the heap is full, it stops everything and cleans up with all the cores at once. Its pauses are longer (about 50 ms at most for one simulation, against 10 to 45 ms for G1), but there are fewer of them, and for one simulation they even add up to less total pause time than G1’s on all six models. So in our case, G1’s many micro-stops cost more than Parallel’s few big ones.&lt;/p&gt;
+&lt;p&gt;Funnily enough, Parallel was the slowest collector in Babal’s run. I don’t think it contradicts my results: his test program on an M4 Max isn’t GAMA on a 4-vCPU runner, and “measure it on your own app” is the whole point of his article.&lt;/p&gt;
+&lt;div class=&quot;callout&quot; data-callout=&quot;note&quot;&gt;&lt;p&gt;JDK 26 includes JEP 522, which shrinks G1’s write barrier from about 50 to about 12 instructions, with 5 to 15% throughput gains on reference-heavy workloads according to &lt;a href=&quot;https://inside.java/2026/06/09/jdk-26-performance-improvements/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Inside Java&lt;/a&gt;. GAMA ships the JDK 25 LTS, so we don’t get it yet. I’ll rerun the benchmark when the next LTS lands.&lt;/p&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;side-track-openj9&quot;&gt;Side track: OpenJ9&lt;/h2&gt;
+&lt;p&gt;I also threw IBM’s Semeru 25 (OpenJ9) into the mix out of curiosity, since OpenJ9 is an Eclipse project like the platform GAMA is built on. We won’t ship it though: we already bundle Temurin, which also comes from Eclipse.&lt;/p&gt;
+&lt;p&gt;Every OpenJ9 policy was slower than HotSpot’s G1 for one simulation, from 15% (gencon) to 76% (metronome). OpenJ9 also brings its own JIT compiler, so that gap measures JIT and GC together. It does win on memory, with gencon using about a third of G1’s.&lt;/p&gt;
+&lt;p&gt;As a bonus, the metronome policy (a real-time collector) corrupted GAMA’s heap: a &lt;code&gt;&lt;span class=&quot;code-token&quot;&gt;static&lt;/span&gt; &lt;span class=&quot;code-token&quot;&gt;final&lt;/span&gt;&lt;/code&gt; field read &lt;code class=&quot;code-token&quot;&gt;null&lt;/code&gt;, and an object pool handed back a &lt;code class=&quot;code-token&quot;&gt;Double&lt;/code&gt; instead of a set. It happened on my laptop first, then in 25 of the 30 batch runs on GitHub, with Semeru 25.0.4.15.&lt;/p&gt;
+&lt;h2 id=&quot;whats-in-gama-now&quot;&gt;What’s in GAMA now&lt;/h2&gt;
+&lt;p&gt;Since &lt;a href=&quot;https://github.com/gama-platform/gama/releases/tag/2026.11.0&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;GAMA 2026.11.0 alpha&lt;/a&gt;, both the GUI and the headless version run on Parallel GC. Goodbye Minecraft tuning! Now, the memory and GC part of the JVM arguments fits in two lines:&lt;/p&gt;
+&lt;div class=&quot;expressive-code&quot;&gt;&lt;figure class=&quot;frame&quot;&gt;&lt;span class=&quot;site-code-label&quot;&gt;ini&lt;/span&gt;&lt;figcaption class=&quot;header&quot;&gt;&lt;/figcaption&gt;&lt;pre data-language=&quot;ini&quot;&gt;&lt;code&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-Xms4G -Xmx16G&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;ec-line&quot;&gt;&lt;div class=&quot;code&quot;&gt;&lt;span style=&quot;--0:#393A34;--1:#EBDBB2&quot;&gt;-XX:+UseParallelGC&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;Keep in mind that these results come from 4-vCPU runners, headless. On a desktop with 16 cores or more, the concurrent collectors have spare cores to work with, and that could narrow the gap. I didn’t measure it, so I can’t exactly tell, but empirical testing from various developers on various OS gave similar or little better performances. Parallel’s pauses are longer than G1’s (about 50 ms at most for one simulation, up to 200 ms in batch), so a fast model with a light display might stutter a bit more. On our six models though, its p99 cycle time stayed within 4% of G1’s for one simulation, and was 17% better in batch.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Bref&lt;/em&gt;, I expected the shiny concurrent collectors to give GAMA some free speed, and they took some instead. Parallel GC, the good old throughput collector around since Java 1.4, runs our simulations about 10% faster in batch, and the G1 tuning we borrowed from Minecraft is gone for good. The script is &lt;a href=&quot;https://github.com/RoiArthurB/GAMA-GC-Benchmark&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;on GitHub&lt;/a&gt; if you want to reuse it to test your own application 😉&lt;/p&gt;
+&lt;!-- --- --&gt;
+&lt;section data-footnotes=&quot;&quot; class=&quot;footnotes&quot;&gt;&lt;h2 class=&quot;sr-only&quot; id=&quot;footnote-label&quot;&gt;Footnotes&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li id=&quot;user-content-fn-cpu&quot;&gt;
+&lt;p&gt;Which is actually a good thing for this benchmark: instead of one perfect CPU that outperforms most real hardware, I get a mix of machines, so the averages should be closer to what people actually run GAMA on. &lt;a href=&quot;#user-content-fnref-cpu&quot; data-footnote-backref=&quot;&quot; aria-label=&quot;Back to reference 1&quot; class=&quot;data-footnote-backref&quot;&gt;↩&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li id=&quot;user-content-fn-1&quot;&gt;
+&lt;p&gt;It’s not rigorous, but it’s good enough to tell what’s better and what’s worse. &lt;a href=&quot;#user-content-fnref-1&quot; data-footnote-backref=&quot;&quot; aria-label=&quot;Back to reference 2&quot; class=&quot;data-footnote-backref&quot;&gt;↩&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li id=&quot;user-content-fn-coh&quot;&gt;
+&lt;p&gt;Compact object headers shrink every object header from 96 or 128 bits down to 64, which sounded perfect for an app made of small objects. Here they were neutral to slightly negative for one simulation: Parallel −1% with them, G1 +3%, ZGC +3%. &lt;a href=&quot;#user-content-fnref-coh&quot; data-footnote-backref=&quot;&quot; aria-label=&quot;Back to reference 3&quot; class=&quot;data-footnote-backref&quot;&gt;↩&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li id=&quot;user-content-fn-waves&quot;&gt;
+&lt;p&gt;In batch, I compared the mean cycle time of the last wave of simulations against the first one. Over the six models, the median ratio stays between 0.96 and 1.03 for every collector, so later simulations don’t suffer from running on a heap that went through a model reload. &lt;a href=&quot;#user-content-fnref-waves&quot; data-footnote-backref=&quot;&quot; aria-label=&quot;Back to reference 4&quot; class=&quot;data-footnote-backref&quot;&gt;↩&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li id=&quot;user-content-fn-minecraft&quot;&gt;
+&lt;p&gt;To be fair to my colleague, GAMA shipped an older JDK five years ago, and G1 has changed a lot since. These flags may well have been a good idea at the time; we just never (re-)measured them until now. &lt;a href=&quot;#user-content-fnref-minecraft&quot; data-footnote-backref=&quot;&quot; aria-label=&quot;Back to reference 5&quot; class=&quot;data-footnote-backref&quot;&gt;↩&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/section&gt;</content:encoded></item><item><title>Keeping my self-hosted Forgejo public against AI crawlers, with only Caddy</title><link>https://arthurbrugiere.fr/blog/2026/11/forgejo-against-ai-crawlers-with-caddy/</link><guid isPermaLink="true">https://arthurbrugiere.fr/blog/2026/11/forgejo-against-ai-crawlers-with-caddy/</guid><description>A swarm of headless Chromes on home IPs was crushing the little Atom box hosting my forge. No Anubis, no Cloudflare, just Caddy. Here&apos;s every attempt until the bots got nothing but a 401.</description><pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;My personal &lt;a href=&quot;https://forgejo.org/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Forgejo&lt;/a&gt; instance was being crawled to death (like &lt;a href=&quot;https://people.kernel.org/monsieuricon/creepy-crawlies&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;every&lt;/a&gt; &lt;a href=&quot;https://drolosoft.com/blog/ddos-by-ai-crawlers.html&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;other&lt;/a&gt; &lt;a href=&quot;https://codeberg.org/forgejo/discussions/issues/320&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;public&lt;/a&gt; &lt;a href=&quot;https://erwanleboucher.dev/blog/under-attack/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;forge&lt;/a&gt;). Thousands of home IPs, each asking for some file at some old commit and then disappearing, at 5 to 10 requests per second, on an old &lt;a href=&quot;https://www.intel.com/content/www/us/en/products/sku/58917/intel-atom-processor-n2800-1m-cache-1-86-ghz/specifications.html&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Intel Atom N2800 (2 cores / 4 threads, 1.86 GHz)&lt;/a&gt; with a spinning hard drive. This had the side effect of making my server really unresponsive at best, and fully broken at worst.&lt;/p&gt;
 &lt;p&gt;Spoiler: I didn’t make the forge private and I didn’t want to put &lt;a href=&quot;https://github.com/TecharoHQ/anubis&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Anubis&lt;/a&gt; or Cloudflare in front of it. All I did was add a couple of lines of &lt;a href=&quot;https://caddyserver.com/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Caddy&lt;/a&gt; config, which now block anonymous requests for the expensive pages before Forgejo even hears about them, and Forgejo went from &lt;em&gt;118 % CPU&lt;/em&gt; to its normal &lt;em&gt;0.3 %&lt;/em&gt;.&lt;/p&gt;
 &lt;div class=&quot;callout&quot; data-callout=&quot;note&quot;&gt;&lt;p&gt;&lt;a href=&quot;https://caddyserver.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://arthurbrugiere.fr/images/2026/11/keeping-my-forgejo-public-against-ai-crawlers-with-caddy-logo.svg&quot; alt=&quot;Caddy logo&quot; style=&quot;box-shadow: none;&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;&lt;a href=&quot;https://caddyserver.com/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;Caddy&lt;/a&gt; is a web server and &lt;a href=&quot;https://en.wikipedia.org/wiki/Reverse_proxy&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;em&gt;reverse proxy&lt;/em&gt;&lt;/a&gt; (similar to &lt;a href=&quot;https://nginx.org/en/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;em&gt;Nginx&lt;/em&gt;&lt;/a&gt; or &lt;a href=&quot;https://httpd.apache.org/&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;em&gt;Apache HTTPd&lt;/em&gt;&lt;/a&gt;) written in Go: it sits in front of your services, receives every request from the internet and forwards each one to the right container.&lt;/p&gt;
