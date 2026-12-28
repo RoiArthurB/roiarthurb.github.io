@@ -104,7 +104,17 @@ const cvHref = CV_URL ? url(CV_URL) : null;
     <div class="footer-credit">
         Design based on <a href={FOOTER_CREDIT.sourceUrl} target="_blank" rel="noopener noreferrer">Astro Scholar<span class="sr-only"> (opens in a new tab)</span></a> by <a href={FOOTER_CREDIT.designerUrl} target="_blank" rel="noopener noreferrer">{FOOTER_CREDIT.designerName}<span class="sr-only"> (opens in a new tab)</span></a>
     </div>
-    <script is:inline async src="https://gc.zgo.at/count.js" data-goatcounter="https://arthurbrugiere.goatcounter.com/count"></script>
+
+    {/* Tracking */}
+    <script is:inline async src="https://gc.arthurbrugiere.fr/gc.js"
+            data-goatcounter="https://gc.arthurbrugiere.fr/h"
+    {/* Fallback to pixel if tracking doesn't work */}
+            onerror="if (location.hostname === 'arthurbrugiere.fr') new Image().src = 'https://gc.arthurbrugiere.fr/h?p=' + encodeURIComponent(location.pathname) + '&r=' + encodeURIComponent(document.referrer) + '&rnd=' + Math.random()"></script>
+    {/* Fallback to pixel if JS is disabled */}
+    <noscript>
+      <img src={'https://gc.arthurbrugiere.fr/h?p=' + encodeURIComponent(Astro.url.pathname)}
+           alt="" width="1" height="1" style="position:absolute;opacity:0">
+    </noscript>
 </footer>
 
 <Search />
