@@ -3,11 +3,425 @@
 	<id>https://arthurbrugiere.fr/rogue-scholar.xml</id>
 	<title>Arthur Brugière</title>
 	<subtitle>Research &amp; software engineer · ACROSS Lab (IRD), Hanoi</subtitle>
-	<updated>2026-12-21T00:00:00.000Z</updated>
+	<updated>2026-12-29T00:00:00.000Z</updated>
 	<link rel="self" type="application/atom+xml" href="https://arthurbrugiere.fr/rogue-scholar.xml" />
 	<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/" />
 	<author><name>Arthur Brugière</name></author>
 	<rights>Posts are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) unless noted otherwise.</rights>
+	<entry xml:lang="en">
+		<id>https://arthurbrugiere.fr/blog/2026/12/openvino-model-server-npu-igpu/</id>
+		<title>Running LLMs with OpenVINO Model Server on my ThinkPad's iGPU or NPU</title>
+		<link rel="alternate" type="text/html" href="https://arthurbrugiere.fr/blog/2026/12/openvino-model-server-npu-igpu/" />
+		<published>2026-12-29T00:00:00.000Z</published>
+		<updated>2026-12-29T00:00:00.000Z</updated>
+		<author><name>Arthur Brugière</name><uri>https://orcid.org/0000-0001-7220-449X</uri></author>
+		<category term="LLM" />
+		<category term="intel" />
+		<category term="openvino" />
+		<category term="npu" />
+		<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by/4.0/" />
+		<rights>CC BY 4.0</rights>
+		<summary type="html">My new testing of OpenVINO. It's now simple and better throughput than llama's SYCL.</summary>
+		<content type="html"><![CDATA[<p>My ThinkPad has an Intel Ultra 7 255H, which consists of a CPU, an iGPU (Intel Arc 140T) and an NPU, the last one is a small low-power AI chip that’s never used. Since I like to run LLMs, I wanted to try it out and see how well it can run small models. The targeted use-case is to get a small agent which could browse my local <a href="https://obsidian.md/" rel="noopener noreferrer" target="_blank">Obsidian</a> vault (ideally without killing my computer). I did some tests about a month ago, and <a href="https://arthurbrugiere.fr/blog/2026/11/trying-openvino-arc-igpu/">OpenVINO was slower than my llama.cpp SYCL on this same laptop</a>, so I went back in December 2026 with Intel’s other way in (and simpler way): <em>OpenVINO Model Server</em>.</p>
+<p>No suspense: the NPU runs <a href="https://huggingface.co/OpenVINO/LFM3-1.7B-int4-gq-ov" rel="noopener noreferrer" target="_blank">LFM3-1.7B int4</a> at about <em>24 tok/s</em>, about the same as SYCL on the iGPU while leaving my CPU and GPU free. But set its maximum prompt size above 7,168 tokens and it breaks: it hallucinates a completely different prompt, even for a short question (<a href="https://github.com/openvinotoolkit/openvino/issues/41292" rel="noopener noreferrer" target="_blank">bug reported</a>). The surprise came from the same server on the iGPU: LFM3 decodes at about <em>35 tok/s</em> there, against 24 with SYCL, and barely slows down up to 32k tokens of context.</p>
+<div class="callout" data-callout="note"><p><a href="https://docs.openvino.ai/" target="_blank" rel="noopener noreferrer"><img src="https://arthurbrugiere.fr/images/2026/11/openvino-arc-igpu-llama-cpp-OpenVINO_logo.webp" alt="OpenVINO logo" style="box-shadow: none;" loading="lazy" decoding="async" width="1920" height="383"></a></p>
+<p><a href="https://github.com/openvinotoolkit/model_server" rel="noopener noreferrer" target="_blank"><em>OpenVINO Model Server</em></a> (or <em>OVMS</em> for short) is Intel’s ready-made server for OpenVINO, similar to llama-server or (to a larger extent) Ollama<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup>. It ships as a Docker image, exposes an OpenAI-compatible API, and downloads pre-converted models (more on that later) from the <a href="https://huggingface.co/OpenVINO" rel="noopener noreferrer" target="_blank">OpenVINO organisation on Hugging Face</a> with a single <code class="code-token">--source_model</code> flag. Last time, OpenVINO GenAI was a Python library I would have had (and mostly failed) to wrap myself. OVMS is the batteries-included version, which is what I’m looking for.</p>
+</div>
+<figure>
+    <img src="https://arthurbrugiere.fr/images/2026/12/openvino-model-server-npu-igpu-ovms-diagram.webp" alt="OpenVINO Model Server stack diagram" loading="lazy" decoding="async" width="628" height="591">
+    <figcaption>OpenVINO Model Server (OVMS) stack diagram</figcaption>
+</figure>
+<blockquote>
+<p>DISCLAIMER</p>
+<p>Like last time: I’m not a professional, especially on OpenVINO that I’m discovering, and I’m sure I did things wrong. If you know better, please correct me, the goal is for all of us to learn :)</p>
+</blockquote>
+<h2 id="the-setup">The setup</h2>
+<p>The same work laptop as in <a href="https://arthurbrugiere.fr/blog/2026/11/trying-openvino-arc-igpu/">my previous OpenVINO post</a>, so the short version:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Component</th><td></td></tr></thead><tbody><tr><td>Laptop</td><td>ThinkPad E16 Gen 3</td></tr><tr><td>CPU</td><td>Intel Core Ultra 7 255H (Arrow Lake-H, 6P + 8E + 2LP cores)</td></tr><tr><td>GPU</td><td>Intel Arc 140T (integrated)</td></tr><tr><td>NPU</td><td>Intel AI Boost (NPU 3720), firmware <code class="code-token">vpu_37xx</code> 20261028</td></tr><tr><td>RAM</td><td>48 GiB DDR5 (16 + 32 GiB, 5200 MT/s)</td></tr><tr><td>OS</td><td>EndeavourOS, <code class="code-token">xe</code> GPU driver</td></tr><tr><td>Server</td><td><code class="code-token">openvino/model_server:weekly</code> (OVMS and OpenVINO 2027.0.0)</td></tr></tbody></table>
+<p>What I wanted, roughly in order:</p>
+<ol>
+<li>Put the NPU to work: there’s a built-in <em>AI</em> chip on my laptop and I want to run a local model. That’s what it’s there for!</li>
+<li>A small (as big as possible, but it’s not a dedicated GPU so I’m realistic), always-on model for an agent that can search internet or my Obsidian vault (3,000+ notes).</li>
+<li>The <em>“impossible trio”</em>: about 16~32k tokens of context, a model smart enough to chain tool calls, and fast (20+ tokens/second).</li>
+<li>Something simple to install/deploy and maintain: one <code><span class="code-token">docker</span> <span class="code-token">run</span></code>, no custom builds.</li>
+<li>A solution not killing (on battery, thermal and resources) my laptop so that I can still use it while the LLM runs.</li>
+</ol>
+<div class="callout" data-callout="note"><p>Some useful vocabulary:</p>
+<ul>
+<li><em>Prefill</em>: reading the prompt. It decides the <em>time to first token</em> (<em>TTFT</em>), the wait before anything shows up.</li>
+<li><em>Decode</em>: writing the answer, one token at a time. The usual “tok/s”.</li>
+</ul>
+</div>
+<h2 id="try-1-cpu-gpu-and-npu-all-at-once">Try 1: CPU, GPU and NPU all at once</h2>
+<p>All this exploration started with a simple question: is there a runner made for Intel iGPUs, the way Strata targets big MoE models on discrete GPUs? Digging around led me to OVMS and to OpenVINO’s <code class="code-token">HETERO</code> mode, which runs one model on several devices (understand “hardware part”, not whole machine). One model on my CPU, iGPU and NPU <em>at the same time</em>, from one Docker command? That sounded perfect, too perfect…</p>
+<p>So I started big, with Intel’s brand new <code class="code-token">OpenVINO/Qwen4-35B-A3B-int4-ov</code>, a <a href="https://en.wikipedia.org/wiki/Mixture_of_experts" rel="noopener noreferrer" target="_blank"><em>Mixture of Experts</em></a> (<em>MoE</em>, where a router only wakes up a few “expert” sub-networks per token):</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span></figcaption><pre data-language="terminal"><code><div class="ec-line"><div class="code"><span style="--0:#4B7231;--1:#FABD2F">$</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">docker</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">run</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">--rm</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-p</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">127.0.0.1:8000:8000</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--device</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">/dev/dri</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">--device</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">/dev/accel</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--group-add=</span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#786713;--1:#FE8019">stat</span><span style="--0:#995728;--1:#D4899D"> -c </span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#96574A;--1:#B8BB26">%g</span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#96574A;--1:#B8BB26">/dev/accel/accel0</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--group-add=</span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#786713;--1:#FE8019">stat</span><span style="--0:#995728;--1:#D4899D"> -c </span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#96574A;--1:#B8BB26">%g</span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#96574A;--1:#B8BB26">/dev/dri/render</span><span style="--0:#995728;--1:#84A699">*</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#9E5252;--1:#8EC07C">|</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#4B7231;--1:#FABD2F">head</span><span style="--0:#995728;--1:#D4899D"> -n1</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">-u</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#4B7231;--1:#FABD2F">id</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-u</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#96574A;--1:#B8BB26">:</span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#4B7231;--1:#FABD2F">id</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-g</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-v</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">./models:/models</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#96574A;--1:#B8BB26">openvino/model_server:weekly</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--rest_port</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#2C7181;--1:#D4899D">8000</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">--model_repository_path</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">/models</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--source_model</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">OpenVINO/Qwen4-35B-A3B-int4-ov</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--task</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">text_generation</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--target_device</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#96574A;--1:#B8BB26">HETERO:GPU,CPU,NPU</span><span style="--0:#96574AFD;--1:#AB9C88">"</span></div></div></code></pre></figure></div>
+<p>The last line lists every chip I have, in priority order. It booted, saw all three devices, and answered at <em>3.4 tok/s</em>. Pure <code class="code-token">GPU</code> gave 3.5 tok/s. And <code class="code-token">HETERO:NPU</code> alone didn’t even compile:</p>
+<div class="expressive-code"><figure class="frame"><span class="site-code-label">log</span><figcaption class="header"></figcaption><pre data-language="log"><code><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">[</span><span style="--0:#1E754F;--1:#D4899D">servable_initializer.cpp</span><span style="--0:#393A34;--1:#EBDBB2">:</span><span style="--0:#1E754F;--1:#D4899D">725</span><span style="--0:#393A34;--1:#EBDBB2">] Initializing Visual Language Model Continuous Batching servable</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">LLVM </span><span style="--0:#96574A;--1:#B8BB26;--1fw:bold">ERROR</span><span style="--0:#393A34;--1:#EBDBB2">: Failed to infer result type(s): </span><span style="--0:#96574A;--1:#B8BB26">"IE.Interpolate"</span><span style="--0:#393A34;--1:#EBDBB2">(...) {} : (tensor&#x3C;?x?x?x?xf32>, ...)</span></div></div></code></pre></figure></div>
+<p>From what I understood (later, after reading the documentation properly), <code class="code-token">HETERO</code> is a priority list and nothing more.</p>
+<p>The first device takes every operation it supports and the next one only gets the leftovers. My iGPU supports the whole graph, so the CPU and NPU had nothing to do. With the NPU first, it hit the vision encoder (Qwen4 also reads images), whose shapes aren’t fixed in advance, and the NPU compiler only accepts fixed shapes. All three chips also read the same RAM, so even a perfect split wouldn’t give me more memory bandwidth, which is what decides decode speed on this kind of laptop.</p>
+<div class="callout" data-callout="tip"><p>If you want two chips busy, run two models: one per device. That’s where the rest of this post went.</p>
+</div>
+<p>About Qwen4 itself: whatever I tried, it stayed between 2 and 3.5 tok/s, was using more memory than I can spare, and crashed my laptop once. The model card labels it experimental, and it is. A dense <code class="code-token">Qwen3-8B-int4-ov</code> ran at 9.7 tok/s on the same setup, so the server and GPU were fine. I may come back to Qwen4 once Intel drops the “experimental” tag.</p>
+<h2 id="try-2-focusing-on-the-npu-alone">Try 2: focusing on the NPU alone</h2>
+<h3 id="picking-a-model-the-npu-can-compile">Picking a model the NPU can compile</h3>
+<p>Browsing <a href="https://huggingface.co/OpenVINO" rel="noopener noreferrer" target="_blank">OpenVINO’s HuggingFace</a> page, I did find that they have a <a href="https://huggingface.co/collections/OpenVINO/llms-optimized-for-npu" rel="noopener noreferrer" target="_blank"><em>LLMs optimized for NPU</em> collection</a> (ie. a collection of pre-compiled models tuned to run on NPU chips).</p>
+<p>So I picked in the list one of the newest models to be my first NPU model: <code class="code-token">OpenVINO/Qwen3.5-9B-nf4-ov</code>.</p>
+<p>It died at compile time:</p>
+<div class="expressive-code"><figure class="frame"><span class="site-code-label">log</span><figcaption class="header"></figcaption><pre data-language="log"><code><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">[NPU_VCL] Compiler returned msg: Unsupported data type </span><span style="--0:#96574A;--1:#B8BB26">'nf4'</span></div></div></code></pre></figure></div>
+<p>My NPU is the old kind: Arrow Lake-H reuses Meteor Lake’s NPU 3720 (at a respectable 13 TOPS), and the <code class="code-token">nf4</code> format only works on Lunar Lake NPUs and newer. What the NPU 3720 wants is symmetric 4-bit weights, which on Hugging Face means the repos ending in <code class="code-token">int4-cw-ov</code> or <code class="code-token">int4-gq-ov</code><sup><a href="#user-content-fn-cwgq" id="user-content-fnref-cwgq" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>.</p>
+<p>So, checking back at Intel’s NPU collection, I went with my favourite family: <a href="https://huggingface.co/OpenVINO/LFM3-1.7B-int4-gq-ov" rel="noopener noreferrer" target="_blank"><code class="code-token">LFM3-1.7B-int4-gq-ov</code></a> from Liquid AI, a small model post-trained for agents and tool calls, so exactly the job I had in mind.</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span></figcaption><pre data-language="terminal"><code><div class="ec-line"><div class="code"><span style="--0:#4B7231;--1:#FABD2F">$</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">docker</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">run</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">--rm</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-p</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">127.0.0.1:8000:8000</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--device</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">/dev/accel</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--group-add=</span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#786713;--1:#FE8019">stat</span><span style="--0:#995728;--1:#D4899D"> -c </span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#96574A;--1:#B8BB26">%g</span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#96574A;--1:#B8BB26">/dev/accel/accel0</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--group-add=</span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#786713;--1:#FE8019">stat</span><span style="--0:#995728;--1:#D4899D"> -c </span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#96574A;--1:#B8BB26">%g</span><span style="--0:#96574AFD;--1:#AB9C88">"</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#96574A;--1:#B8BB26">/dev/dri/render</span><span style="--0:#995728;--1:#84A699">*</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#9E5252;--1:#8EC07C">|</span><span style="--0:#995728;--1:#D4899D"> </span><span style="--0:#4B7231;--1:#FABD2F">head</span><span style="--0:#995728;--1:#D4899D"> -n1</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">-u</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#4B7231;--1:#FABD2F">id</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-u</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#96574A;--1:#B8BB26">:</span><span style="--0:#686868;--1:#AB9C88">$(</span><span style="--0:#4B7231;--1:#FABD2F">id</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-g</span><span style="--0:#686868;--1:#AB9C88">)</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">-v</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">./models:/models</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#96574A;--1:#B8BB26">openvino/model_server:weekly</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--rest_port</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#2C7181;--1:#D4899D">8000</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">--model_repository_path</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">/models</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--source_model</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">OpenVINO/LFM3-1.7B-int4-gq-ov</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--cache_dir</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">/models/cache</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--task</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">text_generation</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--max_prompt_len</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#2C7181;--1:#D4899D">7168</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--plugin_config</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574AFD;--1:#AB9C88">'</span><span style="--0:#96574A;--1:#B8BB26">{"GENERATE_HINT": "BEST_PERF"}</span><span style="--0:#96574AFD;--1:#AB9C88">'</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#995728;--1:#D4899D">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#995728;--1:#D4899D">--target_device</span><span style="--0:#393A34;--1:#EBDBB2"> </span><span style="--0:#96574A;--1:#B8BB26">NPU</span></div></div></code></pre></figure></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Flag</th><th>What it does</th></tr></thead><tbody><tr><td><code><span class="code-token">--device</span> <span class="code-token">/dev/accel</span></code> + <code class="code-token">--group-add</code></td><td>Gives the container access to the NPU</td></tr><tr><td><code><span class="code-token">--cache_dir</span> <span class="code-token">/models/cache</span></code></td><td>Keeps the compiled model on disk, so restarts skip the long NPU compile</td></tr><tr><td><code><span class="code-token">--max_prompt_len</span> <span class="code-token">7168</span></code></td><td>The biggest prompt the NPU compiles for (more on that number below)</td></tr><tr><td><code><span class="code-token">GENERATE_HINT:</span> <span class="code-token">BEST_PERF</span></code></td><td>Slower compile, faster decode</td></tr><tr><td><code><span class="code-token">--target_device</span> <span class="code-token">NPU</span></code></td><td>Uses OVMS’s dedicated NPU pipeline</td></tr></tbody></table>
+<p>The result was better than I hoped: <em>24 to 24.8 tok/s</em> of decode and about 2s to the first token. My CPU and GPU stayed free, and the laptop acted as if nothing ran.</p>
+<figure>
+    <img src="https://arthurbrugiere.fr/images/2026/12/openvino-model-server-npu-igpu-lfm3-banner.webp" alt="LFM3 banner" loading="lazy" decoding="async" width="740" height="459">
+    <figcaption>LFM3 banner from Liquid AI</figcaption>
+</figure>
+<h3 id="nothing-more-than-7168-tokens-of-context">Nothing more than 7,168 tokens of context</h3>
+<p>The NPU compiles the model for a fixed prompt size, set as a parameter with <code class="code-token">--max_prompt_len</code>. The default is 1,024 tokens, so my first chat with tools enabled failed straight away:</p>
+<div class="expressive-code"><figure class="frame"><span class="site-code-label">log</span><figcaption class="header"></figcaption><pre data-language="log"><code><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">INVALID_ARGUMENT: CalculatorGraph::Run() failed: Calculator::Process() for node </span><span style="--0:#96574A;--1:#B8BB26">"LLMExecutor"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393A34;--1:#EBDBB2">failed: Input length exceeds the maximum allowed length</span></div></div></code></pre></figure></div>
+<p>Fine, I’ll raise it to 16k to begin with. My usual testing prompt is to ask the model to explain TCP in about 1,000 words, and here’s what it thought about:</p>
+<div class="expressive-code"><figure class="frame"><span class="site-code-label">TXT</span><figcaption class="header"></figcaption><pre data-language="txt"><code><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">We need to understand the user's query. The user said: "What if we were really just</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">sitting here and not going anywhere?" This seems like a philosophical or contemplative</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">statement [...]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">However, the instruction says "You are ChatGPT... Write responses." [...]</span></div></div></code></pre></figure></div>
+<p>Then it wrote me two essays about stillness<sup><a href="#user-content-fn-chatgpt" id="user-content-fnref-chatgpt" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>. Another try, with “What’s this website? <a href="https://arthurbrugiere.fr/" rel="noopener noreferrer" target="_blank">https://arthurbrugiere.fr/</a>”, and its reasoning saw an empty message:</p>
+<div class="expressive-code"><figure class="frame"><span class="site-code-label">TXT</span><figcaption class="header"></figcaption><pre data-language="txt"><code><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">We need to parse the user's message. [...] Let me re-read the user's input:</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">User:</span></div></div><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">User:</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">That looks empty. Maybe they forgot to paste their actual question. [...]</span></div></div></code></pre></figure></div>
+<p>The model misreads the prompt before writing a single word, so a longer chat has nothing to do with it. I bisected <code class="code-token">--max_prompt_len</code>, restarting the server each time and sending the same short prompt (and killing each answer as soon as I could see whether it understood the question):</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Model</th><th><code class="code-token">--max_prompt_len</code></th><th>Response reserve</th><th>Result</th></tr></thead><tbody><tr><td>LFM3-1.7B</td><td>4,096</td><td>default</td><td>OK</td></tr><tr><td>LFM3-1.7B</td><td>4,608</td><td>default</td><td>OK</td></tr><tr><td>LFM3-1.7B</td><td>6,144</td><td>default</td><td>OK</td></tr><tr><td>LFM3-1.7B</td><td>7,168</td><td>default</td><td>OK</td></tr><tr><td>LFM3-1.7B</td><td>7,168</td><td>2,048</td><td>OK</td></tr><tr><td>LFM3-1.7B</td><td>7,680</td><td>default</td><td><strong>Prompt misread</strong></td></tr><tr><td>LFM3-1.7B</td><td>8,192</td><td>default</td><td><strong>Prompt misread</strong></td></tr><tr><td>LFM2.5-1.2B</td><td>8,192</td><td>default</td><td>OK (38.2 tok/s)</td></tr><tr><td>LFM2.5-1.2B</td><td>16,384</td><td>default</td><td><strong>Empty answers</strong></td></tr></tbody></table>
+<p>A few things to get from those tests:</p>
+<ul>
+<li>LFM3 breaks somewhere between a 7,168 and a 7,680 context, regardless of the prompt.</li>
+<li>The older LFM2.5 (no sliding-window layers, but a similar hybrid architecture) passes 8k, so 8k isn’t a hard limit of the NPU. At 16k it only gave me empty answers.</li>
+<li>The 7,168 + 2,048 row matters: the total buffer then holds 9,216 tokens and still works, so the trigger is <code class="code-token">--max_prompt_len</code> itself and not the memory the NPU reserves.</li>
+</ul>
+<p>LFM3 already had a <a href="https://github.com/openvinotoolkit/openvino/issues/39370" rel="noopener noreferrer" target="_blank">sliding-window bug on the NPU</a>, fixed in OpenVINO 2026.5.1, and my 2027.0 image includes that fix. My guess is a second bug in the same LFM3-specific code. I opened <a href="https://github.com/openvinotoolkit/openvino/issues/41292" rel="noopener noreferrer" target="_blank">an issue</a> with the table above.</p>
+<div class="callout" data-callout="tip"><p>I also tried few extra NPU options from the model card and the docs (<code class="code-token">NPUW_LLM_PREFILL_CHUNK_SIZE</code>, <code class="code-token">NPU_TURBO</code>, the <code class="code-token">HFA</code> attention hint, a bigger <code class="code-token">MIN_RESPONSE_LEN</code>). None of them fixed the 8k case, and together they dropped decode from 24.0 to 20.8 tok/s. I kept only <code class="code-token">GENERATE_HINT</code>.</p>
+</div>
+<h3 id="7k-is-not-enough">7k is not enough</h3>
+<p>So the NPU works, as long as the whole conversation stays under 7,168 tokens. Even then, it fails: when Unsloth Studio (my GUI to talk to the LLM) fetched a web page for a search, the page pushed the prompt past the limit and LFM3 answered something unrelated, with no error anywhere. Any harness on top has to count tokens and trim before sending.</p>
+<p>And a 7k agent that reads notes is useless to me: two fat notes and a few tool schemas, and the context is full. LFM2.5 at 8k isn’t an option either, it’s far behind LFM3 on everything agentic<sup><a href="#user-content-fn-lfm25" id="user-content-fnref-lfm25" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>.</p>
+<p>So the goal of using the NPU for a small laptop assistant is still dead for now… 😢</p>
+<h2 id="testing-2-the-same-server-on-the-igpu">Testing 2: the same server on the iGPU</h2>
+<p>Dropping the NPU is a thing, but I’m already running some tiny models on my iGPU with llama.cpp + SYCL (<a href="https://arthurbrugiere.fr/blog/2026/11/small-coding-model-arc-igpu/">explained here</a>). So, after some good performance results with the low-powered NPU, I got interested to see how it compared on iGPU.</p>
+<p>Moving LFM3 to the iGPU is one flag. Or so I thought:</p>
+<ul>
+<li>Need to give the access to the iGPU device (<code class="code-token">/dev/dri</code>);</li>
+<li>the GPU plugin refuses NPU options and stops with <code><span class="code-token">Option</span> <span class="code-token">not</span> <span class="code-token">found:</span> <span class="code-token">GENERATE_HINT</span></code>, so <code class="code-token">--plugin_config</code> goes;</li>
+<li><code class="code-token">--max_prompt_len</code> is NPU-only too, because the GPU allocates its KV cache (the model’s memory of the context) as the conversation grows.</li>
+</ul>
+<div class="expressive-code"><figure class="frame"><span class="site-code-label">term</span><figcaption class="header"></figcaption><pre data-language="term"><code><div class="ec-line"><div class="code"><span style="--0:#393a34;--1:#ebdbb2">$ docker run --rm -p 127.0.0.1:8000:8000 \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">--device /dev/dri \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">--group-add=$(stat -c "%g" /dev/dri/render* | head -n1) \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">-u $(id -u):$(id -g) -v ./models:/models \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">openvino/model_server:weekly \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">--rest_port 8000 --model_repository_path /models --cache_dir /models/cache \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">--source_model OpenVINO/LFM3-1.7B-int4-gq-ov \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">--enable_prefix_caching true \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">--task text_generation \</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#393a34;--1:#ebdbb2">  </span></span><span style="--0:#393a34;--1:#ebdbb2">--target_device GPU</span></div></div></code></pre></figure></div>
+<p><code class="code-token">--enable_prefix_caching</code> keeps the already-read start of a conversation, so each new turn only pays prefill for what’s new. Same question, same chat client, LFM3 on both engines:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>LFM3-1.7B, one chat run</th><th>llama.cpp SYCL (Q6_K)</th><th>OVMS GPU (int4)</th></tr></thead><tbody><tr><td>Prompt eval</td><td>1.02 s</td><td><strong>0.65 s</strong></td></tr><tr><td>Decode</td><td>24.2 t/s</td><td><strong>35.3 t/s</strong></td></tr></tbody></table>
+<p>That’s +46% decode. It’s not an apples-to-apples comparison though: SYCL runs a 6-bit model and OVMS a 4-bit one, so SYCL reads roughly 1.5x more weights for each token. The quant alone could explain the whole gap, and I don’t have a 6-bit version for OVMS to check.</p>
+<h3 id="what-context-costs">What context costs</h3>
+<p>To see how LFM3 holds up as the context grows, I used a small Python script talking to any OpenAI-compatible server. For each size, it sends a prompt of about that many tokens, streams the answer and measures Time to first token (TTFT), prefill and decode. Each prompt starts with a random tag so the prefix cache can’t cheat, thinking is off, temperature is 0, every answer is forced to the same length, and each number is the median of two runs.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>LFM3-1.7B on OVMS GPU</th><th>1k</th><th>8k</th><th>32k</th><th>64k</th></tr></thead><tbody><tr><td>Decode</td><td>36.2 t/s</td><td>36.4 t/s</td><td>34.0 t/s</td><td>27.4 t/s</td></tr><tr><td>Prefill</td><td>3,344 t/s</td><td>3,582 t/s</td><td>2,115 t/s</td><td>1,292 t/s</td></tr><tr><td>TTFT</td><td>0.3 s</td><td>2.3 s</td><td>15.4 s</td><td>50.3 s</td></tr></tbody></table>
+<p>Decode (how fast the model talks) is flat up to 32k. As far as I understand, that’s LFM3’s architecture: only 6 of its 24 layers look at the whole context, 5 others only look at the last 256 tokens, and the rest are convolutions with a fixed-size state. So a new token costs almost the same at 32k as at 1k. Prefill (how fast the model reads your message/file/etc) is where long context hurts, with 15 s of waiting at 32k. In an agent session, prefix caching hides most of it, since each turn only reads the new tokens.</p>
+<h3 id="a-bigger-brain-qwen36-35b-a3b">A bigger brain: Qwen3.6-35B-A3B</h3>
+<p>LFM3 is fast, but it’s a 1.7B model. For the questions that need more brains, I tried Intel’s own <code class="code-token">OpenVINO/Qwen3.6-35B-A3B-int4-ov</code>, the MoE Intel uses in its OVMS demos. It takes about 18 GB of RAM, and the same script gives:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>On OVMS GPU</th><th>LFM3-1.7B</th><th>Qwen3.6-35B-A3B</th></tr></thead><tbody><tr><td>Decode, ~1k</td><td><strong>36.2 t/s</strong></td><td>18.9 t/s</td></tr><tr><td>Decode, ~8k</td><td><strong>36.4 t/s</strong></td><td>19.0 t/s</td></tr><tr><td>Decode, ~30k</td><td><strong>34.0 t/s</strong></td><td>18.0 t/s</td></tr><tr><td>TTFT, ~1k</td><td><strong>0.3 s</strong></td><td>4.2 s</td></tr><tr><td>TTFT, ~8k</td><td><strong>2.3 s</strong></td><td>24.1 s</td></tr><tr><td>TTFT, ~30k</td><td><strong>15.4 s</strong></td><td>109.5 s</td></tr></tbody></table>
+<p>Decode is flat here too (as far as I understand, Qwen3.6 also mixes linear and full attention layers), and 19 tok/s is usable. Prefill runs at 260 to 310 tok/s, so a long document means almost two minutes before the first word. Qwen3.6 is clearly the smarter model, but only for short prompts.</p>
+<h3 id="why-is-the-gpu-only-60-busy">Why is the GPU only ~60% busy?</h3>
+<p>I kept an eye on the laptop’s resource use during all of this, <code class="code-token">gputop</code> showed the compute engine at 58% busy with Qwen3.6 and 63.5% with LFM3. Something was leaving a third of my GPU idle, so I went hunting:</p>
+<ul>
+<li><strong>RAM</strong>: two sticks on two controllers, so dual channel, and <code class="code-token">vmstat</code> showed zero swap. The 16 + 32 GiB mix leaves the last 16 GiB of the big stick in single channel, but the 1 GB LFM3 sits at the same ~60% as the 18 GB Qwen3.6, so RAM isn’t the problem here.</li>
+<li><strong>Slow cores</strong>: the busiest OVMS thread seemed to land on E-cores while the P-cores slept. Pinning the container to the P-cores (<code class="code-token">--cpuset-cpus=0-5</code>) and the performance power profile: less than 1 tok/s difference, so noise.</li>
+<li><strong>Sampling</strong>: greedy decoding (temperature 0) changed nothing.</li>
+</ul>
+<figure>
+    <img src="https://arthurbrugiere.fr/images/2026/12/openvino-model-server-npu-igpu-gputop.webp" alt="gputop showing ovms at about 60% busy" loading="lazy" decoding="async" width="1218" height="860">
+    <figcaption>gputop screenshot during a generation</figcaption>
+</figure>
+<p>I don’t understand this part well enough, so credit where it’s due: the explanation below comes from <a href="https://claude.ai" rel="noopener noreferrer" target="_blank">Claude Opus 5.5</a>:</p>
+<blockquote>
+<p>With the pinned thread at about 64% CPU and the GPU at about 65%, neither side is saturated, so they’re taking turns. Each token, the GPU runs its many small kernels, then waits while the host synchronises and schedules the next step. On a 1.7B model, kernels finish so fast that this fixed overhead becomes a big share of every token. NVIDIA solves it with CUDA graphs, which record a token’s kernel sequence once and replay it. There’s no setting for that on my side, so the 60% stays until Intel’s stack improves.</p>
+</blockquote>
+<h2 id="what-to-use-when-and-for-what-task">What to use when and for what task</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><td></td><th>Model</th><th>Context</th><th>Speed</th><th>For</th></tr></thead><tbody><tr><td>NPU (OVMS)</td><td>LFM3-1.7B</td><td>≤ 7,168 tokens</td><td>~24 t/s</td><td>Short background jobs, at almost no cost</td></tr><tr><td>iGPU (OVMS)</td><td>LFM3-1.7B</td><td>32k and more</td><td>~35 t/s</td><td>Agents, long notes, daily small-model work</td></tr><tr><td>iGPU (OVMS)</td><td>Qwen3.6-35B-A3B</td><td>Short prompts</td><td>&#x3C;20 t/s</td><td>Questions that need more reasoning</td></tr><tr><td>iGPU (OVMS)</td><td>Qwen4-35B-A3B</td><td></td><td>2 to 3.5 t/s</td><td>Nothing yet, too experimental</td></tr></tbody></table>
+<p>Against my five initial goals: the NPU works, but 7k tokens is too short for the agent I wanted, and the bug is now in Intel’s hands. The impossible trio exists on the iGPU instead, with LFM3 at 16k and beyond. Deployment is the best part, one <code><span class="code-token">docker</span> <span class="code-token">run</span></code> per model, no build, no requantization. The laptop stays usable, and the NPU stays a nice bonus for small jobs.</p>
+<p><em>Bref</em>, I came to use the NPU and I’m leaving with a reason to use OpenVINO on the GPU. Nothing is deployed yet (it’s the holidays), but when I set up that vault agent, it’ll most likely be on OVMS, which is not where I expected to land after last month. 🙃</p>
+<!-- --- -->
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Hi there, I know: Ollama bad. Just naming as it’s the better known llama.cpp wrapper :) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-cwgq">
+<p>Both are symmetric INT4. <code class="code-token">cw</code> (channel-wise) shares one scale per output channel: faster, a bit less accurate, recommended for bigger models. <code class="code-token">gq</code> (group quantization) shares one scale per 128 weights: more accurate, recommended for models up to about 4 to 5B. That’s why the small LFM models ship as <code class="code-token">gq</code>. <a href="#user-content-fnref-cwgq" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-chatgpt">
+<p>Yes, my local LFM3 thinks it’s ChatGPT. It’s not the first small model to do that. <a href="#user-content-fnref-chatgpt" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-lfm25">
+<p>Liquid’s own numbers put LFM3-1.7B at 38.42 on WebArena-Verified against 3.02 for the bigger LFM2.5-2.6B. Vendor numbers, so salt to taste, but a gap that size doesn’t come from benchmark tuning alone. <a href="#user-content-fnref-lfm25" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>]]></content>
+	</entry>
 	<entry xml:lang="en">
 		<id>https://arthurbrugiere.fr/blog/2026/12/benchmarking-jdk-25-garbage-collectors-on-gama/</id>
 		<title>Benchmarking every JDK 25 garbage collector on GAMA simulations</title>
